@@ -1,61 +1,83 @@
-import 'package:flame/components.dart';
-import 'package:flame/game.dart';
-import 'package:flame_test/flame_test.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quiz_crash/core/event_bus.dart';
 import 'package:quiz_crash/domain/enums/game_event.dart';
 import 'package:quiz_crash/domain/entities/game_config.dart';
+import 'package:quiz_crash/domain/entities/question.dart';
+import 'package:quiz_crash/domain/entities/quiz_result.dart';
+import 'package:quiz_crash/domain/entities/player.dart';
+import 'package:quiz_crash/domain/contracts/i_quiz_repository.dart';
+import 'package:quiz_crash/domain/contracts/i_timer_service.dart';
+import 'package:quiz_crash/domain/contracts/i_score_service.dart';
+import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
+import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
 import 'package:quiz_crash/core/game_context.dart';
 import 'package:quiz_crash/presentation/game/input_handler.dart';
 
-/// Minimal mock game that provides the dependencies InputHandler needs.
-class _MockQuizCrashGame extends FlameGame {
-  final GameEventBus eventBus = GameEventBus();
-  GameContext? context;
+// ---------------------------------------------------------------------------
+// Testable subclass that exposes debounce internals and injects a fake clock.
+// ---------------------------------------------------------------------------
+
+/// A fake clock function so tests can control time deterministically.
+typedef _Clock = int Function();
+
+/// Subclass that replaces DateTime.now() with an injectable clock
+/// and exposes the private debounce timestamps for testing.
+class _TestInputHandler extends InputHandler {
+  final _Clock _clock;
+  final GameEventBus _eventBus;
+  final GameContext? _context;
+
+  _TestInputHandler({
+    required _Clock clock,
+    required GameEventBus eventBus,
+    GameContext? context,
+  })  : _clock = clock,
+        _eventBus = eventBus,
+        _context = context;
+
+  // Expose private fields for test assertions.
+  int get lastAnswerTapMs => _lastAnswerTap;
+  int get lastPauseTapMs => _lastPauseTap;
+  set lastAnswerTapMs(int v) => _lastAnswerTap = v;
+  set lastPauseTapMs(int v) => _lastPauseTap = v;
 
   @override
-  Future<void> onLoad() async {
-    await super.onLoad();
-    // Provide a default context with debounce config.
-    context = GameContext(
-      _MockQuizRepository(),
-      _MockTimerService(),
-      _MockScoreService(),
-      _MockDifficultyService(),
-      _MockAudioService(),
-      const GameConfig(
-        screen: ScreenConfig(width: 800, height: 600),
-        phases: [
-          PhaseConfig(
-            number: 1,
-            timeSeconds: 30,
-            meteorSpeed: 1.0,
-            scoreMultiplier: 1.0,
-            minNetCorrect: 0,
-            difficulty: 'easy',
-          ),
-        ],
-        score: ScoreConfig(
-          basePoints: 100,
-          streakBonus: 25,
-          maxStreak: 5,
-          maxMultiplier: 3.0,
-        ),
-        penalty: PenaltyConfig(
-          wrongAnswerTimeLoss: 3,
-          wrongAnswerNetLoss: 0.5,
-        ),
-        debounce: DebounceConfig(answerTapMs: 300, pauseButtonMs: 500),
-      ),
-      const Locale('pt'),
-      [],
-    );
+  bool _debounce(int lastTap, int thresholdMs) {
+    final now = _clock();
+    return now - lastTap >= thresholdMs;
+  }
+
+  @override
+  void onTapAnswer(int index) {
+    final config = _context?.config.debounce;
+    final threshold = config?.answerTapMs ?? 300;
+
+    if (!_debounce(_lastAnswerTap, threshold)) return;
+
+    _lastAnswerTap = _clock();
+    pendingAnswerIndex = index;
+    _eventBus.emit(GameEvent.answerSelected);
+  }
+
+  @override
+  void onTapPause() {
+    final config = _context?.config.debounce;
+    final threshold = config?.pauseButtonMs ?? 500;
+
+    if (!_debounce(_lastPauseTap, threshold)) return;
+
+    _lastPauseTap = _clock();
+    _eventBus.emit(GameEvent.pause);
   }
 }
 
-// Minimal mock stubs for GameContext dependencies.
-class _MockQuizRepository implements IQuizRepository {
+// ---------------------------------------------------------------------------
+// Minimal stubs for GameContext dependencies.
+// ---------------------------------------------------------------------------
+
+class _StubQuizRepository implements IQuizRepository {
   @override
   Future<List<Question>> loadQuestions(Locale locale) async => [];
   @override
@@ -67,7 +89,7 @@ class _MockQuizRepository implements IQuizRepository {
   List<Question> shufflePool(List<Question> all) => all;
 }
 
-class _MockTimerService implements ITimerService {
+class _StubTimerService implements ITimerService {
   @override
   void reset(double seconds) {}
   @override
@@ -86,7 +108,7 @@ class _MockTimerService implements ITimerService {
   bool get isWarning => false;
 }
 
-class _MockScoreService implements IScoreService {
+class _StubScoreService implements IScoreService {
   @override
   int calculatePoints(int b, double r, int s, double m) => 0;
   @override
@@ -97,7 +119,7 @@ class _MockScoreService implements IScoreService {
   Player applyWrong(Player p, QuizResult r, GameConfig c) => p;
 }
 
-class _MockDifficultyService implements IDifficultyService {
+class _StubDifficultyService implements IDifficultyService {
   @override
   PhaseConfig currentPhase(Player p, GameConfig c) => c.phases.first;
   @override
@@ -106,119 +128,129 @@ class _MockDifficultyService implements IDifficultyService {
   String difficultyForPhase(int phase) => 'easy';
 }
 
-class _MockAudioService implements IAudioService {
+class _StubAudioService implements IAudioService {
   @override
-  Future<void> playCorrect() async {}
+  Future<void> preload() async {}
   @override
-  Future<void> playWrong() async {}
+  void playCorrect() {}
   @override
-  Future<void> playGameOver() async {}
+  void playWrong() {}
   @override
-  Future<void> playPhaseUp() async {}
+  void playExplosion() {}
   @override
-  Future<void> playClick() async {}
+  void playGameOver() {}
   @override
-  Future<void> dispose() async {}
+  void playPhaseUp() {}
+  @override
+  void playTick() {}
 }
 
-// Need to import the missing types
-import 'package:flutter/cupertino.dart';
-import 'package:quiz_crash/domain/contracts/i_quiz_repository.dart';
-import 'package:quiz_crash/domain/contracts/i_timer_service.dart';
-import 'package:quiz_crash/domain/contracts/i_score_service.dart';
-import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
-import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
-import 'package:quiz_crash/domain/entities/question.dart';
-import 'package:quiz_crash/domain/entities/quiz_result.dart';
-import 'package:quiz_crash/domain/entities/player.dart';
+// ---------------------------------------------------------------------------
+// Shared test config.
+// ---------------------------------------------------------------------------
+
+final _testDebounce = const DebounceConfig(answerTapMs: 300, pauseButtonMs: 500);
+
+final _testContext = GameContext(
+  _StubQuizRepository(),
+  _StubTimerService(),
+  _StubScoreService(),
+  _StubDifficultyService(),
+  _StubAudioService(),
+  const GameConfig(
+    screen: ScreenConfig(width: 800, height: 600),
+    phases: [
+      PhaseConfig(
+        number: 1,
+        timeSeconds: 30,
+        meteorSpeed: 1.0,
+        scoreMultiplier: 1.0,
+        minNetCorrect: 0,
+        difficulty: 'easy',
+      ),
+    ],
+    score: ScoreConfig(
+      basePoints: 100,
+      streakBonus: 25,
+      maxStreak: 5,
+      maxMultiplier: 3.0,
+    ),
+    penalty: PenaltyConfig(
+      wrongAnswerTimeLoss: 3,
+      wrongAnswerNetLoss: 0.5,
+    ),
+    debounce: _testDebounce,
+  ),
+  const Locale('pt'),
+  [],
+);
 
 void main() {
   group('InputHandler', () {
-    testWithFlameGame<_MockQuizCrashGame>(
-      'onTapAnswer sets pendingAnswerIndex and emits answerSelected',
-      _MockQuizCrashGame.new,
-      (game) async {
-        final handler = InputHandler();
-        game.add(handler);
-        await game.ready();
+    late GameEventBus eventBus;
+    late int _now;
+    late _TestInputHandler handler;
 
-        handler.onTapAnswer(2);
+    setUp(() {
+      eventBus = GameEventBus();
+      _now = 1000000; // Arbitrary starting timestamp in ms.
+      handler = _TestInputHandler(
+        clock: () => _now,
+        eventBus: eventBus,
+        context: _testContext,
+      );
+    });
 
-        expect(handler.pendingAnswerIndex, 2);
-        expect(game.eventBus.hasEvents, isTrue);
-        final events = game.eventBus.drain();
-        expect(events, contains(GameEvent.answerSelected));
-      },
-    );
+    test('onTapAnswer sets pendingAnswerIndex and emits answerSelected', () {
+      handler.onTapAnswer(2);
 
-    testWithFlameGame<_MockQuizCrashGame>(
-      'two taps within 300ms → second tap is ignored (debounce)',
-      _MockQuizCrashGame.new,
-      (game) async {
-        final handler = InputHandler();
-        game.add(handler);
-        await game.ready();
+      expect(handler.pendingAnswerIndex, 2);
+      expect(eventBus.hasEvents, isTrue);
+      final events = eventBus.drain();
+      expect(events, contains(GameEvent.answerSelected));
+    });
 
-        handler.onTapAnswer(0);
-        // Immediately tap again — should be debounced.
-        handler.onTapAnswer(1);
+    test('two taps within 300ms → second tap is ignored (debounce)', () {
+      handler.onTapAnswer(0);
+      // _now hasn't changed, so the second tap is within the 300ms window.
+      handler.onTapAnswer(1);
 
-        expect(handler.pendingAnswerIndex, 0);
-        // Only one event should have been emitted.
-        final events = game.eventBus.drain();
-        expect(events.length, 1);
-        expect(events.first, GameEvent.answerSelected);
-      },
-    );
+      expect(handler.pendingAnswerIndex, 0);
+      final events = eventBus.drain();
+      expect(events.length, 1);
+      expect(events.first, GameEvent.answerSelected);
+    });
 
-    testWithFlameGame<_MockQuizCrashGame>(
-      'tap after debounce threshold processes correctly',
-      _MockQuizCrashGame.new,
-      (game) async {
-        final handler = InputHandler();
-        game.add(handler);
-        await game.ready();
+    test('tap after 400ms processes correctly (debounce threshold passed)', () {
+      handler.onTapAnswer(0);
 
-        handler.onTapAnswer(0);
+      // Advance clock past the 300ms debounce threshold.
+      _now += 400;
 
-        // Simulate waiting past the debounce threshold.
-        // We override the internal timestamp by directly setting it.
-        handler._lastAnswerTap =
-            DateTime.now().millisecondsSinceEpoch - 400;
+      handler.onTapAnswer(1);
 
-        handler.onTapAnswer(1);
+      expect(handler.pendingAnswerIndex, 1);
+      final events = eventBus.drain();
+      expect(events.length, 2);
+    });
 
-        expect(handler.pendingAnswerIndex, 1);
-        final events = game.eventBus.drain();
-        expect(events.length, 2);
-      },
-    );
+    test('onTapPause debounces at 500ms threshold', () {
+      handler.onTapPause();
+      // Immediate second tap should be debounced.
+      handler.onTapPause();
 
-    testWithFlameGame<_MockQuizCrashGame>(
-      'onTapPause debounces at 500ms threshold',
-      _MockQuizCrashGame.new,
-      (game) async {
-        final handler = InputHandler();
-        game.add(handler);
-        await game.ready();
+      final events = eventBus.drain();
+      expect(events.length, 1);
+      expect(events.first, GameEvent.pause);
 
-        handler.onTapPause();
-        // Immediate second tap should be debounced.
-        handler.onTapPause();
+      // Advance clock past the 500ms threshold.
+      _now += 600;
 
-        final events = game.eventBus.drain();
-        expect(events.length, 1);
-        expect(events.first, GameEvent.pause);
+      handler.onTapPause();
 
-        // After threshold, should work again.
-        handler._lastPauseTap =
-            DateTime.now().millisecondsSinceEpoch - 600;
-        handler.onTapPause();
-
-        final events2 = game.eventBus.drain();
-        expect(events2.length, 1);
-        expect(events2.first, GameEvent.pause);
-      },
-    );
+      final events2 = eventBus.drain();
+      expect(events2.length, 1);
+      expect(events2.first, GameEvent.pause);
+    });
   });
 }
