@@ -23,8 +23,9 @@ class LoadingState implements IGameState {
     // ignore: avoid_print
     print('LoadingState entered');
 
-    GameContextFactory.create(_locale).then((ctx) {
+    GameContextFactory.create(_locale).then((ctx) async {
       game.context = ctx;
+      await ctx.audioService.preload();
       game.eventBus.emit(GameEvent.loaded);
     }).catchError((Object error) {
       game.lastErrorMessage = error.toString();

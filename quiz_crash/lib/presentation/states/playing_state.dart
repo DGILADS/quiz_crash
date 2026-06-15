@@ -46,6 +46,7 @@ class PlayingState implements IGameState {
   ParticleComponent? _particleComponent;
   double _questionStartMs = 0;
   bool _feedbackActive = false;
+  double _lastTickTime = -5; // ensures first tick plays immediately in warning zone
 
   @override
   void enter(QuizCrashGame game) {
@@ -101,6 +102,18 @@ class PlayingState implements IGameState {
   void update(double dt, QuizCrashGame game) {
     final cappedDt = dt.clamp(0.0, 1.0 / 30.0);
     game.context!.timerService.tick(cappedDt);
+
+    // Play tick sound every second when timer is in warning zone (< 5 s).
+    final remaining = game.context!.timerService.remaining;
+    if (remaining > 0 && remaining <= 5) {
+      _lastTickTime += cappedDt;
+      if (_lastTickTime >= 1.0) {
+        _lastTickTime = 0.0;
+        game.context!.audioService.playTick();
+      }
+    } else {
+      _lastTickTime = -5; // reset when not in warning zone
+    }
 
     // Timer expired → game over.
     if (game.context!.timerService.isExpired) {

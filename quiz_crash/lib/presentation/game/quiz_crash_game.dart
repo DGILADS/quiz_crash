@@ -94,6 +94,14 @@ class QuizCrashGame extends FlameGame {
   /// [GameOverState] can place an explosion at the collision site.
   Vector2? lastMeteorPosition;
 
+  /// The [Player] snapshot captured by [GameOverState], or `null` otherwise.
+  Player? get gameOverPlayer {
+    if (_currentState is GameOverState) {
+      return (_currentState as GameOverState).finalPlayer;
+    }
+    return null;
+  }
+
   /// Whether the game is currently in the [PausedState].
   bool get isPaused => _currentState is PausedState;
 

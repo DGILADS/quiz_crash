@@ -4,18 +4,17 @@ import 'package:quiz_crash/presentation/states/i_game_state.dart';
 
 /// Menu state — the main entry-point after a successful load.
 ///
-/// Rendering is delegated to Flame overlay components (Sprint 7).
-/// For now it only logs entry and validates transitions.
+/// On [enter] it shows the [MenuScreen] overlay.
+/// On [exit] it hides that overlay.
 class MenuState implements IGameState {
   @override
   void enter(QuizCrashGame game) {
-    // ignore: avoid_print
-    print('MenuState entered');
+    game.showOverlay(QuizCrashGame.overlayMenu);
   }
 
   @override
   void exit(QuizCrashGame game) {
-    // No cleanup needed.
+    game.hideOverlay(QuizCrashGame.overlayMenu);
   }
 
   @override

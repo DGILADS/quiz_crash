@@ -10,8 +10,9 @@ import 'package:quiz_crash/presentation/states/i_game_state.dart'
 /// End-of-game state.
 ///
 /// Stores the final [Player] snapshot, plays an explosion animation at the
-/// meteor's last position, and allows restarting ([GameEvent.restart]) or
-/// returning to the menu ([GameEvent.quit]).
+/// meteor's last position, shows the [GameOverScreen] overlay with score
+/// summary and wrong-answer review, and allows restarting
+/// ([GameEvent.restart]) or returning to the menu ([GameEvent.quit]).
 class GameOverState implements IGameState {
   final Player finalPlayer;
 
@@ -19,24 +20,25 @@ class GameOverState implements IGameState {
 
   @override
   void enter(QuizCrashGame game) {
-    // ignore: avoid_print
-    print('GameOverState entered — score: ${finalPlayer.score}');
-
     // Play explosion at the meteor's last known position.
     final meteorPos = game.lastMeteorPosition;
     if (meteorPos != null) {
       final explosion = ExplosionComponent();
       game.add(explosion);
       explosion.play(meteorPos);
-      game.context?.audioService.playExplosion();
-    } else {
-      game.context?.audioService.playGameOver();
     }
+
+    // Audio: play explosion then game-over sound.
+    game.context?.audioService.playExplosion();
+    game.context?.audioService.playGameOver();
+
+    // Show the game-over overlay (score, stats, review).
+    game.showOverlay(QuizCrashGame.overlayGameOver);
   }
 
   @override
   void exit(QuizCrashGame game) {
-    // No cleanup needed.
+    game.hideOverlay(QuizCrashGame.overlayGameOver);
   }
 
   @override
