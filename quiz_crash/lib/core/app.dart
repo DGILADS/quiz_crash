@@ -13,7 +13,12 @@ class QuizCrashApp extends StatelessWidget {
       title: GameConstants.title,
       theme: ThemeData.dark(),
       debugShowCheckedModeBanner: false,
-      home: GameWidget(game: QuizCrashGame()),
+      home: Builder(
+        builder: (context) {
+          final locale = Localizations.localeOf(context);
+          return GameWidget(game: QuizCrashGame(locale: locale));
+        },
+      ),
     );
   }
 }

@@ -47,6 +47,7 @@ class GameContextFactory {
       audioService,
       config,
       locale,
+      questions,
     );
   }
 }
