@@ -1,0 +1,25 @@
+=== AUDIO FILE PLACEHOLDER ===
+
+Formato esperado: MP3 ou OGG (recomendado OGG para melhor compressão)
+Sample rate: 44100 Hz, Mono (SFX), Stereo (Música)
+
+Efeitos Sonoros (SFX):
+-------------------------
+sfx_meteor_explosion.wav  - 1.5s - Explosão de meteorito
+sfx_player_hit.wav        - 0.8s - Jogador atingido
+sfx_correct_answer.wav    - 1.0s - Resposta correta
+sfx_wrong_answer.wav      - 0.8s - Resposta errada
+sfx_streak.wav            - 0.6s - Streak acumulado
+sfx_powerup.wav           - 0.7s - Power-up coletado
+sfx_button_click.wav      - 0.3s - Clique em botão
+sfx_countdown.wav         - 0.5s - Contagem regressiva
+sfx_game_over.wav         - 2.0s - Game over
+sfx_phase_complete.wav    - 2.5s - Fase concluída
+sfx_pause.wav             - 0.3s - Pausar jogo
+
+Música de Fundo (BGM):
+-------------------------
+bgm_menu.mp3          - 30s+  - Tema da tela inicial (loop)
+bgm_gameplay_01.mp3   - 60s+  - Tema de gameplay (loop, fase 1-2)
+bgm_gameplay_02.mp3   - 60s+  - Tema de gameplay (loop, fase 3-5)
+bgm_game_over.mp3     - 20s+  - Tema de game over

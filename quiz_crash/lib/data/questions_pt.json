@@ -1,0 +1,274 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "text": "Qual é o planeta mais próximo do Sol?",
+      "answers": ["Vênus", "Mercúrio", "Terra", "Marte"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Mercúrio é o planeta mais próximo do Sol, orbitando a uma distância média de 57,9 milhões de km."
+    },
+    {
+      "id": 2,
+      "text": "Quantos planetas existem no Sistema Solar?",
+      "answers": ["7", "8", "9", "10"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "O Sistema Solar tem 8 planetas: Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano e Netuno."
+    },
+    {
+      "id": 3,
+      "text": "O que é uma estrela?",
+      "answers": ["Um planeta gasoso", "Uma esfera de plasma que produz luz própria", "Um satélite natural", "Um asteroide em chamas"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Estrelas são esferas de plasma que produzem luz e calor através de reações de fusão nuclear em seus núcleos."
+    },
+    {
+      "id": 4,
+      "text": "Qual é o maior planeta do Sistema Solar?",
+      "answers": ["Saturno", "Netuno", "Júpiter", "Urano"],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Júpiter é o maior planeta do Sistema Solar, com um diâmetro de aproximadamente 139.820 km."
+    },
+    {
+      "id": 5,
+      "text": "O que causa as fases da Lua?",
+      "answers": ["A sombra da Terra", "A rotação da Lua", "A posição relativa entre Sol, Lua e Terra", "As nuvens na atmosfera"],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "As fases da Lua são causadas pela mudança na posição relativa da Lua em relação ao Sol e à Terra."
+    },
+    {
+      "id": 6,
+      "text": "O que é um buraco negro?",
+      "answers": ["Uma estrela morta", "Uma região do espaço com gravidade tão intensa que nada escapa", "Um planeta escuro", "Uma nuvem de poeira cósmica"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Um buraco negro é uma região do espaço-tempo onde a gravidade é tão forte que nem a luz consegue escapar."
+    },
+    {
+      "id": 7,
+      "text": "Qual é a distância aproximada de um ano-luz?",
+      "answers": ["300.000 km", "150 milhões de km", "9,5 trilhões de km", "1 bilhão de km"],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Um ano-luz equivale a aproximadamente 9,5 trilhões de km, que é a distância que a luz percorre em um ano."
+    },
+    {
+      "id": 8,
+      "text": "O que são as manchas solares?",
+      "answers": ["Crateras na superfície do Sol", "Regiões mais frias da fotosfera solar", "Explosões de gás", "Satélites artificiais queimados"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Manchas solares são regiões temporárias na fotosfera solar que aparecem mais escuras por serem mais frias que áreas vizinhas."
+    },
+    {
+      "id": 9,
+      "text": "Qual é o nome da galáxia mais próxima da Via Láctea?",
+      "answers": ["Andrômeda", "Sombreiro", "Triângulo", "Olho Negro"],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "A Galáxia de Andrômeda (M31) é a grande galáxia espiral mais próxima da Via Láctea, a cerca de 2,5 milhões de anos-luz."
+    },
+    {
+      "id": 10,
+      "text": "O que é a matéria escura?",
+      "answers": ["Matéria que não interage com a luz", "Gás interestelar escuro", "Planetas sem atmosfera", "Restos de supernovas"],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Matéria escura é uma forma hipotética de matéria que não emite, absorve ou reflete luz suficiente para ser detectada diretamente."
+    },
+    {
+      "id": 11,
+      "text": "Qual é a unidade básica da vida?",
+      "answers": ["O átomo", "A molécula", "A célula", "O tecido"],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "A célula é a unidade estrutural e funcional fundamental de todos os organismos vivos."
+    },
+    {
+      "id": 12,
+      "text": "Quantos cromossomos os seres humanos possuem?",
+      "answers": ["23", "44", "46", "48"],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Os seres humanos têm 46 cromossomos (23 pares) em cada célula diploide."
+    },
+    {
+      "id": 13,
+      "text": "Qual órgão é responsável por bombear o sangue?",
+      "answers": ["Pulmão", "Coração", "Fígado", "Rim"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "O coração é o órgão muscular responsável por bombear o sangue através do sistema circulatório."
+    },
+    {
+      "id": 14,
+      "text": "O que é fotossíntese?",
+      "answers": ["Respiração das plantas", "Processo de produzir energia usando luz solar", "Absorção de água pelas raízes", "Reprodução das plantas"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Fotossíntese é o processo pelo qual plantas convertem luz solar, água e CO₂ em glicose e oxigênio."
+    },
+    {
+      "id": 15,
+      "text": "Qual é o maior órgão do corpo humano?",
+      "answers": ["Fígado", "Coração", "Pele", "Cérebro"],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "A pele é o maior órgão do corpo humano, representando cerca de 15% do peso corporal total."
+    },
+    {
+      "id": 16,
+      "text": "O que são mitocôndrias?",
+      "answers": ["Organelas responsáveis pela produção de energia", "Estruturas de armazenamento de água", "Partes do núcleo celular", "Proteínas da membrana"],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Mitocôndrias são organelas celulares responsáveis pela produção de ATP através da respiração celular."
+    },
+    {
+      "id": 17,
+      "text": "O que é seleção natural?",
+      "answers": ["Escolha de parceiros pelos animais", "Mecanismo evolutivo onde organismos mais adaptados sobrevivem", "Extinção em massa", "Mutação aleatória"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Seleção natural é o mecanismo central da evolução onde organismos com características vantajosas têm maior chance de sobreviver e reproduzir."
+    },
+    {
+      "id": 18,
+      "text": "Qual é a função do DNA?",
+      "answers": ["Fornecer energia para a célula", "Armazenar e transmitir informação genética", "Produzir proteínas", "Defender contra vírus"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "O DNA (ácido desoxirribonucleico) é a molécula que contém as instruções genéticas para o desenvolvimento e funcionamento dos organismos."
+    },
+    {
+      "id": 19,
+      "text": "O que são neurônios?",
+      "answers": ["Células musculares", "Células do sistema nervoso que transmitem sinais", "Células sanguíneas", "Células da pele"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Neurônios são células especializadas do sistema nervoso que transmitem impulsos elétricos e químicos por todo o corpo."
+    },
+    {
+      "id": 20,
+      "text": "O que é a homeostase?",
+      "answers": ["Estado de equilíbrio interno do organismo", "Crescimento celular", "Divisão celular", "Produção de hormônios"],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Homeostase é a capacidade do organismo de manter um ambiente interno estável apesar das mudanças externas."
+    },
+    {
+      "id": 21,
+      "text": "Qual é a fórmula da água?",
+      "answers": ["CO₂", "H₂O", "NaCl", "CH₄"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A fórmula química da água é H₂O, composta por dois átomos de hidrogênio e um de oxigênio."
+    },
+    {
+      "id": 22,
+      "text": "Qual é a unidade de medida da força?",
+      "answers": ["Watt", "Newton", "Joule", "Pascal"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "O Newton (N) é a unidade de medida de força no Sistema Internacional, equivalente a kg·m/s²."
+    },
+    {
+      "id": 23,
+      "text": "O que diz a primeira lei de Newton?",
+      "answers": ["Toda ação tem reação igual e oposta", "Um corpo em repouso tende a permanecer em repouso", "Força é igual a massa vezes aceleração", "Energia não se cria nem se destrói"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A primeira lei de Newton (Lei da Inércia) afirma que um corpo tende a manter seu estado de repouso ou movimento uniforme a menos que uma força externa atue sobre ele."
+    },
+    {
+      "id": 24,
+      "text": "Qual é a velocidade aproximada da luz no vácuo?",
+      "answers": ["300.000 km/s", "150.000 km/s", "500.000 km/s", "100.000 km/s"],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A velocidade da luz no vácuo é de aproximadamente 299.792.458 m/s, geralmente arredondada para 300.000 km/s."
+    },
+    {
+      "id": 25,
+      "text": "O que mede um termômetro?",
+      "answers": ["Pressão", "Temperatura", "Umidade", "Volume"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Um termômetro é um instrumento utilizado para medir a temperatura de corpos ou ambientes."
+    },
+    {
+      "id": 26,
+      "text": "O que é energia cinética?",
+      "answers": ["Energia armazenada", "Energia do movimento", "Energia térmica", "Energia química"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Energia cinética é a energia associada ao movimento de um corpo, calculada por Ec = ½mv²."
+    },
+    {
+      "id": 27,
+      "text": "Qual é o princípio da conservação da energia?",
+      "answers": ["Energia pode ser criada mas não destruída", "Energia não pode ser criada nem destruída, apenas transformada", "Energia sempre diminui com o tempo", "Energia só existe em sistemas fechados"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "O princípio da conservação da energia estabelece que a energia total de um sistema isolado permanece constante, podendo apenas ser transformada de uma forma para outra."
+    },
+    {
+      "id": 28,
+      "text": "O que é a entropia?",
+      "answers": ["A medida da pressão de um sistema", "A medida da desordem de um sistema", "A quantidade de energia de um sistema", "A temperatura absoluta"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Entropia é uma grandeza termodinâmica que mede o grau de desordem ou aleatoriedade de um sistema físico."
+    },
+    {
+      "id": 29,
+      "text": "O que é a dualidade onda-partícula?",
+      "answers": ["Partículas podem se comportar como ondas e vice-versa", "Ondas e partículas são sempre separadas", "Partículas não podem ser ondas", "Apenas a luz apresenta esse comportamento"],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A dualidade onda-partícula é um conceito da mecânica quântica onde toda partícula apresenta propriedades tanto de partícula quanto de onda."
+    },
+    {
+      "id": 30,
+      "text": "Qual é a lei da gravitação universal de Newton?",
+      "answers": ["A gravidade não existe no espaço", "Dois corpos se atraem com força proporcional ao produto das massas e inversa ao quadrado da distância", "A gravidade depende apenas da massa do maior corpo", "A força gravitacional é sempre repulsiva"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A Lei da Gravitação Universal afirma que dois corpos se atraem com uma força diretamente proporcional ao produto de suas massas e inversamente proporcional ao quadrado da distância entre eles."
+    }
+  ]
+}

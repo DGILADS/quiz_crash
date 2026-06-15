@@ -1,0 +1,62 @@
+{
+  "screen": {
+    "width": 800,
+    "height": 600
+  },
+  "phases": [
+    {
+      "id": 1,
+      "time": 30,
+      "meteor_speed": 1.0,
+      "score_multiplier": 1.0,
+      "min_net_correct": 3,
+      "difficulty": "easy"
+    },
+    {
+      "id": 2,
+      "time": 28,
+      "meteor_speed": 1.2,
+      "score_multiplier": 1.2,
+      "min_net_correct": 3,
+      "difficulty": "easy"
+    },
+    {
+      "id": 3,
+      "time": 25,
+      "meteor_speed": 1.5,
+      "score_multiplier": 1.5,
+      "min_net_correct": 4,
+      "difficulty": "medium"
+    },
+    {
+      "id": 4,
+      "time": 22,
+      "meteor_speed": 1.8,
+      "score_multiplier": 2.0,
+      "min_net_correct": 4,
+      "difficulty": "medium"
+    },
+    {
+      "id": 5,
+      "time": 18,
+      "meteor_speed": 2.2,
+      "score_multiplier": 3.0,
+      "min_net_correct": 5,
+      "difficulty": "hard"
+    }
+  ],
+  "score": {
+    "base_points": 100,
+    "streak_bonus": 25,
+    "max_streak": 5,
+    "max_multiplier": 3.0
+  },
+  "penalty": {
+    "wrong_answer_time_loss": 3,
+    "wrong_answer_net_loss": 0.5
+  },
+  "debounce": {
+    "answer_tap_ms": 300,
+    "pause_button_ms": 500
+  }
+}

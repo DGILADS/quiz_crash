@@ -1,0 +1,22 @@
+=== FONTE PLACEHOLDER ===
+
+Fonte principal: "Orbitron" (Google Fonts)
+  - Pesos requeridos: Regular (400), Medium (500), Bold (700)
+  - Uso: Títulos, HUD, texto do jogo
+  - Arquivos esperados:
+    - Orbitron-Regular.ttf
+    - Orbitron-Medium.ttf
+    - Orbitron-Bold.ttf
+
+Fonte secundária: "Inter" (Google Fonts)
+  - Pesos requeridos: Regular (400), SemiBold (600)
+  - Uso: Menus, textos de instrução, diálogos
+  - Arquivos esperados:
+    - Inter-Regular.ttf
+    - Inter-SemiBold.ttf
+
+Fonte mono: "JetBrains Mono" (Google Fonts)
+  - Peso: Medium (500)
+  - Uso: Debug overlay, contadores
+  - Arquivo esperado:
+    - JetBrainsMono-Medium.ttf
