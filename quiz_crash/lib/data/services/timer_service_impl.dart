@@ -35,6 +35,9 @@ class TimerServiceImpl implements ITimerService {
   double get remaining => max(0, _limit - _elapsed);
 
   @override
+  double get limit => _limit;
+
+  @override
   bool get isExpired => remaining <= 0;
 
   @override

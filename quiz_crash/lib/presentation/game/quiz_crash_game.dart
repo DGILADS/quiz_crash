@@ -7,6 +7,7 @@ import 'package:quiz_crash/core/constants.dart' show GameConstants;
 import 'package:quiz_crash/core/event_bus.dart' show GameEventBus;
 import 'package:quiz_crash/core/game_context.dart' show GameContext;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
+import 'package:quiz_crash/domain/entities/question.dart' show Question;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/components/background_component.dart'
     show BackgroundComponent;
@@ -34,6 +35,50 @@ class QuizCrashGame extends FlameGame {
   QuizCrashGame({required this.locale});
 
   // ---------------------------------------------------------------------------
+  // Overlay identifiers used by the overlayBuilderMap in GameWidget.
+  // ---------------------------------------------------------------------------
+  static const String overlayHud = 'hud';
+  static const String overlayQuestion = 'question';
+  static const String overlayFeedback = 'feedback';
+  static const String overlayPause = 'pause';
+  static const String overlayMenu = 'menu';
+  static const String overlayGameOver = 'gameOver';
+
+  /// Shows the overlay identified by [id].
+  void showOverlay(String id) => overlays.add(id);
+
+  /// Hides the overlay identified by [id].
+  void hideOverlay(String id) => overlays.remove(id);
+
+  // ---------------------------------------------------------------------------
+  // Convenience accessors for overlays
+  // ---------------------------------------------------------------------------
+
+  /// The current [Player] when the game is in [PlayingState], otherwise empty.
+  Player get currentPlayer {
+    if (_currentState is PlayingState) {
+      return (_currentState as PlayingState).player;
+    }
+    return Player();
+  }
+
+  /// The current [Question] when the game is in [PlayingState], otherwise null.
+  Question? get currentQuestion {
+    if (_currentState is PlayingState) {
+      return (_currentState as PlayingState).currentQuestion;
+    }
+    return null;
+  }
+
+  /// Whether the most recent answer was correct, when in [PlayingState].
+  bool? get lastWasCorrect {
+    if (_currentState is PlayingState) {
+      return (_currentState as PlayingState).lastWasCorrect;
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
   // State machine
   // ---------------------------------------------------------------------------
   late final GameEventBus eventBus;
@@ -44,6 +89,13 @@ class QuizCrashGame extends FlameGame {
 
   /// Stored by [LoadingState] when [GameContextFactory.create] fails.
   String lastErrorMessage = '';
+
+  /// Last known meteor position, captured by [PlayingState.exit] so the
+  /// [GameOverState] can place an explosion at the collision site.
+  Vector2? lastMeteorPosition;
+
+  /// Whether the game is currently in the [PausedState].
+  bool get isPaused => _currentState is PausedState;
 
   // ignore: unused_field — retained to prevent garbage collection.
   AppLifecycleListener? _lifecycleListener;

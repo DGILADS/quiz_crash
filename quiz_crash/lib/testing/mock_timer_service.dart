@@ -14,6 +14,9 @@ class MockTimerService implements ITimerService {
   }
 
   @override
+  double get limit => _remaining; // same as remaining for mock
+
+  @override
   bool get isExpired => _isExpired;
 
   set isExpired(bool value) {

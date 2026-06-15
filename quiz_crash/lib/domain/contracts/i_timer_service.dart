@@ -4,6 +4,7 @@ abstract class ITimerService {
   void pause();
   void resume();
   double get remaining;
+  double get limit;
   bool get isExpired;
   bool get isWarning;
 }
