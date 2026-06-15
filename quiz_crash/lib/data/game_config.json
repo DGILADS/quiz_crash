@@ -9,7 +9,7 @@
       "time": 30,
       "meteor_speed": 1.0,
       "score_multiplier": 1.0,
-      "min_net_correct": 3,
+      "min_net_correct": 0,
       "difficulty": "easy"
     },
     {
