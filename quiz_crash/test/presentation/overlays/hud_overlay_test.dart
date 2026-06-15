@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_crash/domain/entities/player.dart';
 import 'package:quiz_crash/domain/entities/quiz_result.dart';
 import 'package:quiz_crash/presentation/overlays/hud_overlay.dart';
+import 'package:quiz_crash/presentation/widgets/timer_bar.dart';
 import 'package:quiz_crash/testing/mock_timer_service.dart';
 
 // ---------------------------------------------------------------------------

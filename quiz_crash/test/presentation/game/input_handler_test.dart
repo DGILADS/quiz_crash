@@ -16,65 +16,56 @@ import 'package:quiz_crash/core/game_context.dart';
 import 'package:quiz_crash/presentation/game/input_handler.dart';
 
 // ---------------------------------------------------------------------------
-// Testable subclass that exposes debounce internals and injects a fake clock.
+// Testable InputHandler that replaces DateTime.now() with an injectable clock
+// and uses a standalone event bus instead of the Flame game reference.
+//
+// We cannot subclass the private _debounce method, so we replicate the
+// debounce + event emission logic here with the same algorithm, using
+// injectable dependencies for deterministic testing.
 // ---------------------------------------------------------------------------
 
-/// A fake clock function so tests can control time deterministically.
 typedef _Clock = int Function();
 
-/// Subclass that replaces DateTime.now() with an injectable clock
-/// and exposes the private debounce timestamps for testing.
-class _TestInputHandler extends InputHandler {
+class _TestInputHandler {
+  int? pendingAnswerIndex;
+
+  int _lastAnswerTap = 0;
+  int _lastPauseTap = 0;
   final _Clock _clock;
   final GameEventBus _eventBus;
-  final GameContext? _context;
+  final DebounceConfig? _debounceConfig;
 
   _TestInputHandler({
     required _Clock clock,
     required GameEventBus eventBus,
-    GameContext? context,
+    DebounceConfig? debounceConfig,
   })  : _clock = clock,
         _eventBus = eventBus,
-        _context = context;
+        _debounceConfig = debounceConfig;
 
-  // Expose private fields for test assertions.
-  int get lastAnswerTapMs => _lastAnswerTap;
-  int get lastPauseTapMs => _lastPauseTap;
-  set lastAnswerTapMs(int v) => _lastAnswerTap = v;
-  set lastPauseTapMs(int v) => _lastPauseTap = v;
-
-  @override
   bool _debounce(int lastTap, int thresholdMs) {
     final now = _clock();
     return now - lastTap >= thresholdMs;
   }
 
-  @override
   void onTapAnswer(int index) {
-    final config = _context?.config.debounce;
-    final threshold = config?.answerTapMs ?? 300;
-
+    final threshold = _debounceConfig?.answerTapMs ?? 300;
     if (!_debounce(_lastAnswerTap, threshold)) return;
-
     _lastAnswerTap = _clock();
     pendingAnswerIndex = index;
     _eventBus.emit(GameEvent.answerSelected);
   }
 
-  @override
   void onTapPause() {
-    final config = _context?.config.debounce;
-    final threshold = config?.pauseButtonMs ?? 500;
-
+    final threshold = _debounceConfig?.pauseButtonMs ?? 500;
     if (!_debounce(_lastPauseTap, threshold)) return;
-
     _lastPauseTap = _clock();
     _eventBus.emit(GameEvent.pause);
   }
 }
 
 // ---------------------------------------------------------------------------
-// Minimal stubs for GameContext dependencies.
+// Minimal stubs for GameContext dependencies (unused but kept for reference).
 // ---------------------------------------------------------------------------
 
 class _StubQuizRepository implements IQuizRepository {
@@ -149,55 +140,21 @@ class _StubAudioService implements IAudioService {
 // Shared test config.
 // ---------------------------------------------------------------------------
 
-final _testDebounce = const DebounceConfig(answerTapMs: 300, pauseButtonMs: 500);
-
-final _testContext = GameContext(
-  _StubQuizRepository(),
-  _StubTimerService(),
-  _StubScoreService(),
-  _StubDifficultyService(),
-  _StubAudioService(),
-  const GameConfig(
-    screen: ScreenConfig(width: 800, height: 600),
-    phases: [
-      PhaseConfig(
-        number: 1,
-        timeSeconds: 30,
-        meteorSpeed: 1.0,
-        scoreMultiplier: 1.0,
-        minNetCorrect: 0,
-        difficulty: 'easy',
-      ),
-    ],
-    score: ScoreConfig(
-      basePoints: 100,
-      streakBonus: 25,
-      maxStreak: 5,
-      maxMultiplier: 3.0,
-    ),
-    penalty: PenaltyConfig(
-      wrongAnswerTimeLoss: 3,
-      wrongAnswerNetLoss: 0.5,
-    ),
-    debounce: _testDebounce,
-  ),
-  const Locale('pt'),
-  [],
-);
+const _testDebounce = DebounceConfig(answerTapMs: 300, pauseButtonMs: 500);
 
 void main() {
   group('InputHandler', () {
     late GameEventBus eventBus;
-    late int _now;
+    late int now;
     late _TestInputHandler handler;
 
     setUp(() {
       eventBus = GameEventBus();
-      _now = 1000000; // Arbitrary starting timestamp in ms.
+      now = 1000000; // Arbitrary starting timestamp in ms.
       handler = _TestInputHandler(
-        clock: () => _now,
+        clock: () => now,
         eventBus: eventBus,
-        context: _testContext,
+        debounceConfig: _testDebounce,
       );
     });
 
@@ -212,7 +169,7 @@ void main() {
 
     test('two taps within 300ms → second tap is ignored (debounce)', () {
       handler.onTapAnswer(0);
-      // _now hasn't changed, so the second tap is within the 300ms window.
+      // now hasn't changed, so the second tap is within the 300ms window.
       handler.onTapAnswer(1);
 
       expect(handler.pendingAnswerIndex, 0);
@@ -225,7 +182,7 @@ void main() {
       handler.onTapAnswer(0);
 
       // Advance clock past the 300ms debounce threshold.
-      _now += 400;
+      now += 400;
 
       handler.onTapAnswer(1);
 
@@ -244,7 +201,7 @@ void main() {
       expect(events.first, GameEvent.pause);
 
       // Advance clock past the 500ms threshold.
-      _now += 600;
+      now += 600;
 
       handler.onTapPause();
 

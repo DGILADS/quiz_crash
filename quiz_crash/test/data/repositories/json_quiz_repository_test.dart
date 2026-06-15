@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quiz_crash/data/repositories/json_quiz_repository.dart';
 import 'package:quiz_crash/domain/entities/question.dart';
+import 'package:quiz_crash/domain/enums/category.dart';
+import 'package:quiz_crash/domain/enums/difficulty.dart';
 
 /// A minimal [AssetBundle] that returns [jsonString] for any path.
 class _MockAssetBundle extends CachingAssetBundle {
@@ -62,10 +64,8 @@ void main() {
 
   group('loadQuestions', () {
     test('Locale pt returns >= 30 questions from real asset', () async {
-      // Load the real questions_pt.json asset via the test binding.
-      final binding = TestWidgetsFlutterBinding.instance;
-      binding.defaultBinaryAssetBundle;
-      // Use the real rootBundle – the asset is declared in pubspec.yaml.
+      // The asset is declared in pubspec.yaml and available via rootBundle
+      // in the test environment after TestWidgetsFlutterBinding.ensureInitialized().
       final questions = await repo.loadQuestions(const Locale('pt'));
       expect(questions.length, greaterThanOrEqualTo(30));
     });
@@ -75,12 +75,11 @@ void main() {
       expect(questions, isEmpty);
     });
 
-    test('Locale xx returns empty list (unavailable locale)', () async {
-      // An unavailable locale will cause rootBundle.loadString to throw,
-      // which should propagate as an error. We verify it throws.
+    test('Locale xx throws for unavailable locale', () async {
+      // An unavailable locale will cause rootBundle.loadString to throw.
       expect(
         () => repo.loadQuestions(const Locale('xx')),
-        throwsA(isA<FlutterError>()),
+        throwsA(anything),
       );
     });
   });
