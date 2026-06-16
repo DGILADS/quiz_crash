@@ -35,8 +35,12 @@ class MeteorComponent extends PositionComponent
     size = Vector2(MeteorConstants.meteorWidth, MeteorConstants.meteorHeight);
     anchor = Anchor.center;
     position = Vector2(meteor.x, meteor.y);
-    _spriteSmall = await Sprite.load('meteor_small.png');
-    _spriteLarge = await Sprite.load('meteor_large.png');
+    final results = await Future.wait([
+      Sprite.load('meteor_small.png'),
+      Sprite.load('meteor_large.png'),
+    ]);
+    _spriteSmall = results[0];
+    _spriteLarge = results[1];
     _applyPhaseColor(meteor.phase);
   }
 

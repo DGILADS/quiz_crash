@@ -13,14 +13,18 @@ class BackgroundComponent extends PositionComponent {
 
   @override
   Future<void> onLoad() async {
-    final stars = SpriteComponent(
-      sprite: await Sprite.load('background_stars.png'),
+    final results = await Future.wait([
+      Sprite.load('background_stars.png'),
+      Sprite.load('background_nebula.png'),
+    ]);
+
+    add(SpriteComponent(
+      sprite: results[0],
       size: Vector2(GameConstants.gameWidth, GameConstants.gameHeight),
-    );
-    add(stars);
+    ));
 
     final nebula = SpriteComponent(
-      sprite: await Sprite.load('background_nebula.png'),
+      sprite: results[1],
       size: Vector2(GameConstants.gameWidth, GameConstants.gameHeight),
     );
     nebula.paint = Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.3);
