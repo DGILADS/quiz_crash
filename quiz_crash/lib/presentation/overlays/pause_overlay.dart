@@ -58,6 +58,7 @@ class _PauseOverlayState extends State<PauseOverlay>
               const Text(
                 'PAUSADO',
                 style: TextStyle(
+                  fontFamily: 'Orbitron',
                   color: Colors.white,
                   fontSize: 40,
                   fontWeight: FontWeight.bold,

@@ -58,6 +58,7 @@ class _MenuScreenState extends State<MenuScreen>
             child: const Text(
               'QUIZ CRASH',
               style: TextStyle(
+                fontFamily: 'Orbitron',
                 color: Colors.white,
                 fontSize: 48,
                 fontWeight: FontWeight.bold,

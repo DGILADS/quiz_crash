@@ -40,6 +40,7 @@ class HudOverlay extends StatelessWidget {
               Text(
                 '${player.score}',
                 style: const TextStyle(
+                  fontFamily: 'Orbitron',
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,

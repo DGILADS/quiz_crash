@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:quiz_crash/core/constants.dart' show GameConstants;
+import 'package:quiz_crash/core/theme.dart' show QuizCrashTheme;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
 import 'package:quiz_crash/presentation/screens/game_screen.dart'
@@ -13,7 +14,7 @@ class QuizCrashApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: GameConstants.title,
-      theme: ThemeData.dark(),
+      theme: QuizCrashTheme.dark,
       debugShowCheckedModeBanner: false,
       home: Builder(
         builder: (context) {

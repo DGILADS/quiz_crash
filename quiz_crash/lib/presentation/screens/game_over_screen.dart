@@ -37,6 +37,7 @@ class GameOverScreen extends StatelessWidget {
             const Text(
               'GAME OVER',
               style: TextStyle(
+                fontFamily: 'Orbitron',
                 color: Colors.white,
                 fontSize: 42,
                 fontWeight: FontWeight.bold,
@@ -48,6 +49,7 @@ class GameOverScreen extends StatelessWidget {
             Text(
               '${player.score}',
               style: const TextStyle(
+                fontFamily: 'Orbitron',
                 color: Colors.amber,
                 fontSize: 48,
                 fontWeight: FontWeight.bold,
@@ -232,14 +234,15 @@ class _StatChip extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          value,
-          style: TextStyle(
-            color: color,
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'Orbitron',
+                color: color,
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
         ),
         Text(
           label,

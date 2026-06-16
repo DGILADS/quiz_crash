@@ -25,7 +25,7 @@ quiz_crash/
 │   └── testing/        # Mock service implementations for tests
 ├── assets/
 │   ├── audio/          # Optional .mp3 files (game runs silently without them)
-│   ├── fonts/          # Custom fonts (unused; all text uses default Material)
+│   ├── fonts/          # Orbitron (titles/HUD), Inter (body/menus), JetBrains Mono (debug)
 │   └── images/         # Placeholder only — all visuals are Canvas-drawn
 └── test/               # 85 tests across 5 subdirectories
 ```

@@ -66,19 +66,21 @@ class _StreakIndicatorState extends State<StreakIndicator>
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          '\u{1F525} x${widget.streak}',
-          style: const TextStyle(
-            color: Colors.orange,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          Text(
+            '\u{1F525} x${widget.streak}',
+            style: const TextStyle(
+              fontFamily: 'Orbitron',
+              color: Colors.orange,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
         ),
         if (widget.multiplier > 1) ...[
           const SizedBox(width: 8),
           Text(
             '${widget.multiplier}x',
             style: const TextStyle(
+              fontFamily: 'Orbitron',
               color: Color(0xFFFFD700),
               fontSize: 18,
               fontWeight: FontWeight.bold,
