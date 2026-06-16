@@ -3,7 +3,12 @@
     {
       "id": 1,
       "text": "Qual é o planeta mais próximo do Sol?",
-      "answers": ["Vênus", "Mercúrio", "Terra", "Marte"],
+      "answers": [
+        "Vênus",
+        "Mercúrio",
+        "Terra",
+        "Marte"
+      ],
       "correct_index": 1,
       "category": "astronomy",
       "difficulty": "easy",
@@ -12,7 +17,12 @@
     {
       "id": 2,
       "text": "Quantos planetas existem no Sistema Solar?",
-      "answers": ["7", "8", "9", "10"],
+      "answers": [
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
       "correct_index": 1,
       "category": "astronomy",
       "difficulty": "easy",
@@ -21,7 +31,12 @@
     {
       "id": 3,
       "text": "O que é uma estrela?",
-      "answers": ["Um planeta gasoso", "Uma esfera de plasma que produz luz própria", "Um satélite natural", "Um asteroide em chamas"],
+      "answers": [
+        "Um planeta gasoso",
+        "Uma esfera de plasma que produz luz própria",
+        "Um satélite natural",
+        "Um asteroide em chamas"
+      ],
       "correct_index": 1,
       "category": "astronomy",
       "difficulty": "easy",
@@ -30,7 +45,12 @@
     {
       "id": 4,
       "text": "Qual é o maior planeta do Sistema Solar?",
-      "answers": ["Saturno", "Netuno", "Júpiter", "Urano"],
+      "answers": [
+        "Saturno",
+        "Netuno",
+        "Júpiter",
+        "Urano"
+      ],
       "correct_index": 2,
       "category": "astronomy",
       "difficulty": "easy",
@@ -39,7 +59,12 @@
     {
       "id": 5,
       "text": "O que causa as fases da Lua?",
-      "answers": ["A sombra da Terra", "A rotação da Lua", "A posição relativa entre Sol, Lua e Terra", "As nuvens na atmosfera"],
+      "answers": [
+        "A sombra da Terra",
+        "A rotação da Lua",
+        "A posição relativa entre Sol, Lua e Terra",
+        "As nuvens na atmosfera"
+      ],
       "correct_index": 2,
       "category": "astronomy",
       "difficulty": "easy",
@@ -48,7 +73,12 @@
     {
       "id": 6,
       "text": "O que é um buraco negro?",
-      "answers": ["Uma estrela morta", "Uma região do espaço com gravidade tão intensa que nada escapa", "Um planeta escuro", "Uma nuvem de poeira cósmica"],
+      "answers": [
+        "Uma estrela morta",
+        "Uma região do espaço com gravidade tão intensa que nada escapa",
+        "Um planeta escuro",
+        "Uma nuvem de poeira cósmica"
+      ],
       "correct_index": 1,
       "category": "astronomy",
       "difficulty": "medium",
@@ -57,7 +87,12 @@
     {
       "id": 7,
       "text": "Qual é a distância aproximada de um ano-luz?",
-      "answers": ["300.000 km", "150 milhões de km", "9,5 trilhões de km", "1 bilhão de km"],
+      "answers": [
+        "300.000 km",
+        "150 milhões de km",
+        "9,5 trilhões de km",
+        "1 bilhão de km"
+      ],
       "correct_index": 2,
       "category": "astronomy",
       "difficulty": "medium",
@@ -66,7 +101,12 @@
     {
       "id": 8,
       "text": "O que são as manchas solares?",
-      "answers": ["Crateras na superfície do Sol", "Regiões mais frias da fotosfera solar", "Explosões de gás", "Satélites artificiais queimados"],
+      "answers": [
+        "Crateras na superfície do Sol",
+        "Regiões mais frias da fotosfera solar",
+        "Explosões de gás",
+        "Satélites artificiais queimados"
+      ],
       "correct_index": 1,
       "category": "astronomy",
       "difficulty": "medium",
@@ -75,7 +115,12 @@
     {
       "id": 9,
       "text": "Qual é o nome da galáxia mais próxima da Via Láctea?",
-      "answers": ["Andrômeda", "Sombreiro", "Triângulo", "Olho Negro"],
+      "answers": [
+        "Andrômeda",
+        "Sombreiro",
+        "Triângulo",
+        "Olho Negro"
+      ],
       "correct_index": 0,
       "category": "astronomy",
       "difficulty": "medium",
@@ -84,7 +129,12 @@
     {
       "id": 10,
       "text": "O que é a matéria escura?",
-      "answers": ["Matéria que não interage com a luz", "Gás interestelar escuro", "Planetas sem atmosfera", "Restos de supernovas"],
+      "answers": [
+        "Matéria que não interage com a luz",
+        "Gás interestelar escuro",
+        "Planetas sem atmosfera",
+        "Restos de supernovas"
+      ],
       "correct_index": 0,
       "category": "astronomy",
       "difficulty": "medium",
@@ -93,7 +143,12 @@
     {
       "id": 11,
       "text": "Qual é a unidade básica da vida?",
-      "answers": ["O átomo", "A molécula", "A célula", "O tecido"],
+      "answers": [
+        "O átomo",
+        "A molécula",
+        "A célula",
+        "O tecido"
+      ],
       "correct_index": 2,
       "category": "biology",
       "difficulty": "easy",
@@ -102,7 +157,12 @@
     {
       "id": 12,
       "text": "Quantos cromossomos os seres humanos possuem?",
-      "answers": ["23", "44", "46", "48"],
+      "answers": [
+        "23",
+        "44",
+        "46",
+        "48"
+      ],
       "correct_index": 2,
       "category": "biology",
       "difficulty": "easy",
@@ -111,7 +171,12 @@
     {
       "id": 13,
       "text": "Qual órgão é responsável por bombear o sangue?",
-      "answers": ["Pulmão", "Coração", "Fígado", "Rim"],
+      "answers": [
+        "Pulmão",
+        "Coração",
+        "Fígado",
+        "Rim"
+      ],
       "correct_index": 1,
       "category": "biology",
       "difficulty": "easy",
@@ -120,7 +185,12 @@
     {
       "id": 14,
       "text": "O que é fotossíntese?",
-      "answers": ["Respiração das plantas", "Processo de produzir energia usando luz solar", "Absorção de água pelas raízes", "Reprodução das plantas"],
+      "answers": [
+        "Respiração das plantas",
+        "Processo de produzir energia usando luz solar",
+        "Absorção de água pelas raízes",
+        "Reprodução das plantas"
+      ],
       "correct_index": 1,
       "category": "biology",
       "difficulty": "easy",
@@ -129,7 +199,12 @@
     {
       "id": 15,
       "text": "Qual é o maior órgão do corpo humano?",
-      "answers": ["Fígado", "Coração", "Pele", "Cérebro"],
+      "answers": [
+        "Fígado",
+        "Coração",
+        "Pele",
+        "Cérebro"
+      ],
       "correct_index": 2,
       "category": "biology",
       "difficulty": "easy",
@@ -138,7 +213,12 @@
     {
       "id": 16,
       "text": "O que são mitocôndrias?",
-      "answers": ["Organelas responsáveis pela produção de energia", "Estruturas de armazenamento de água", "Partes do núcleo celular", "Proteínas da membrana"],
+      "answers": [
+        "Organelas responsáveis pela produção de energia",
+        "Estruturas de armazenamento de água",
+        "Partes do núcleo celular",
+        "Proteínas da membrana"
+      ],
       "correct_index": 0,
       "category": "biology",
       "difficulty": "medium",
@@ -147,7 +227,12 @@
     {
       "id": 17,
       "text": "O que é seleção natural?",
-      "answers": ["Escolha de parceiros pelos animais", "Mecanismo evolutivo onde organismos mais adaptados sobrevivem", "Extinção em massa", "Mutação aleatória"],
+      "answers": [
+        "Escolha de parceiros pelos animais",
+        "Mecanismo evolutivo onde organismos mais adaptados sobrevivem",
+        "Extinção em massa",
+        "Mutação aleatória"
+      ],
       "correct_index": 1,
       "category": "biology",
       "difficulty": "medium",
@@ -156,7 +241,12 @@
     {
       "id": 18,
       "text": "Qual é a função do DNA?",
-      "answers": ["Fornecer energia para a célula", "Armazenar e transmitir informação genética", "Produzir proteínas", "Defender contra vírus"],
+      "answers": [
+        "Fornecer energia para a célula",
+        "Armazenar e transmitir informação genética",
+        "Produzir proteínas",
+        "Defender contra vírus"
+      ],
       "correct_index": 1,
       "category": "biology",
       "difficulty": "medium",
@@ -165,7 +255,12 @@
     {
       "id": 19,
       "text": "O que são neurônios?",
-      "answers": ["Células musculares", "Células do sistema nervoso que transmitem sinais", "Células sanguíneas", "Células da pele"],
+      "answers": [
+        "Células musculares",
+        "Células do sistema nervoso que transmitem sinais",
+        "Células sanguíneas",
+        "Células da pele"
+      ],
       "correct_index": 1,
       "category": "biology",
       "difficulty": "medium",
@@ -174,7 +269,12 @@
     {
       "id": 20,
       "text": "O que é a homeostase?",
-      "answers": ["Estado de equilíbrio interno do organismo", "Crescimento celular", "Divisão celular", "Produção de hormônios"],
+      "answers": [
+        "Estado de equilíbrio interno do organismo",
+        "Crescimento celular",
+        "Divisão celular",
+        "Produção de hormônios"
+      ],
       "correct_index": 0,
       "category": "biology",
       "difficulty": "medium",
@@ -183,7 +283,12 @@
     {
       "id": 21,
       "text": "Qual é a fórmula da água?",
-      "answers": ["CO₂", "H₂O", "NaCl", "CH₄"],
+      "answers": [
+        "CO₂",
+        "H₂O",
+        "NaCl",
+        "CH₄"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "easy",
@@ -192,7 +297,12 @@
     {
       "id": 22,
       "text": "Qual é a unidade de medida da força?",
-      "answers": ["Watt", "Newton", "Joule", "Pascal"],
+      "answers": [
+        "Watt",
+        "Newton",
+        "Joule",
+        "Pascal"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "easy",
@@ -201,7 +311,12 @@
     {
       "id": 23,
       "text": "O que diz a primeira lei de Newton?",
-      "answers": ["Toda ação tem reação igual e oposta", "Um corpo em repouso tende a permanecer em repouso", "Força é igual a massa vezes aceleração", "Energia não se cria nem se destrói"],
+      "answers": [
+        "Toda ação tem reação igual e oposta",
+        "Um corpo em repouso tende a permanecer em repouso",
+        "Força é igual a massa vezes aceleração",
+        "Energia não se cria nem se destrói"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "easy",
@@ -210,7 +325,12 @@
     {
       "id": 24,
       "text": "Qual é a velocidade aproximada da luz no vácuo?",
-      "answers": ["300.000 km/s", "150.000 km/s", "500.000 km/s", "100.000 km/s"],
+      "answers": [
+        "300.000 km/s",
+        "150.000 km/s",
+        "500.000 km/s",
+        "100.000 km/s"
+      ],
       "correct_index": 0,
       "category": "physics",
       "difficulty": "easy",
@@ -219,7 +339,12 @@
     {
       "id": 25,
       "text": "O que mede um termômetro?",
-      "answers": ["Pressão", "Temperatura", "Umidade", "Volume"],
+      "answers": [
+        "Pressão",
+        "Temperatura",
+        "Umidade",
+        "Volume"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "easy",
@@ -228,7 +353,12 @@
     {
       "id": 26,
       "text": "O que é energia cinética?",
-      "answers": ["Energia armazenada", "Energia do movimento", "Energia térmica", "Energia química"],
+      "answers": [
+        "Energia armazenada",
+        "Energia do movimento",
+        "Energia térmica",
+        "Energia química"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "medium",
@@ -237,7 +367,12 @@
     {
       "id": 27,
       "text": "Qual é o princípio da conservação da energia?",
-      "answers": ["Energia pode ser criada mas não destruída", "Energia não pode ser criada nem destruída, apenas transformada", "Energia sempre diminui com o tempo", "Energia só existe em sistemas fechados"],
+      "answers": [
+        "Energia pode ser criada mas não destruída",
+        "Energia não pode ser criada nem destruída, apenas transformada",
+        "Energia sempre diminui com o tempo",
+        "Energia só existe em sistemas fechados"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "medium",
@@ -246,7 +381,12 @@
     {
       "id": 28,
       "text": "O que é a entropia?",
-      "answers": ["A medida da pressão de um sistema", "A medida da desordem de um sistema", "A quantidade de energia de um sistema", "A temperatura absoluta"],
+      "answers": [
+        "A medida da pressão de um sistema",
+        "A medida da desordem de um sistema",
+        "A quantidade de energia de um sistema",
+        "A temperatura absoluta"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "medium",
@@ -255,7 +395,12 @@
     {
       "id": 29,
       "text": "O que é a dualidade onda-partícula?",
-      "answers": ["Partículas podem se comportar como ondas e vice-versa", "Ondas e partículas são sempre separadas", "Partículas não podem ser ondas", "Apenas a luz apresenta esse comportamento"],
+      "answers": [
+        "Partículas podem se comportar como ondas e vice-versa",
+        "Ondas e partículas são sempre separadas",
+        "Partículas não podem ser ondas",
+        "Apenas a luz apresenta esse comportamento"
+      ],
       "correct_index": 0,
       "category": "physics",
       "difficulty": "medium",
@@ -264,11 +409,1696 @@
     {
       "id": 30,
       "text": "Qual é a lei da gravitação universal de Newton?",
-      "answers": ["A gravidade não existe no espaço", "Dois corpos se atraem com força proporcional ao produto das massas e inversa ao quadrado da distância", "A gravidade depende apenas da massa do maior corpo", "A força gravitacional é sempre repulsiva"],
+      "answers": [
+        "A gravidade não existe no espaço",
+        "Dois corpos se atraem com força proporcional ao produto das massas e inversa ao quadrado da distância",
+        "A gravidade depende apenas da massa do maior corpo",
+        "A força gravitacional é sempre repulsiva"
+      ],
       "correct_index": 1,
       "category": "physics",
       "difficulty": "medium",
       "explanation": "A Lei da Gravitação Universal afirma que dois corpos se atraem com uma força diretamente proporcional ao produto de suas massas e inversamente proporcional ao quadrado da distância entre eles."
+    },
+    {
+      "id": 91,
+      "text": "Qual é a unidade de medida da corrente elétrica no Sistema Internacional?",
+      "answers": [
+        "Volt",
+        "Ampere",
+        "Ohm",
+        "Watt"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "O ampere (A) é a unidade de medida da corrente elétrica no Sistema Internacional de Unidades (SI)."
+    },
+    {
+      "id": 92,
+      "text": "Qual fenômeno explica a formação do arco-íris?",
+      "answers": [
+        "Reflexão total da luz",
+        "Refração e dispersão da luz",
+        "Difração da luz",
+        "Polarização da luz"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "O arco-íris é formado pela refração, dispersão e reflexão da luz solar nas gotículas de água na atmosfera."
+    },
+    {
+      "id": 93,
+      "text": "Qual é o ponto de fusão do gelo ao nível do mar?",
+      "answers": [
+        "0 °C",
+        "32 °C",
+        "100 °C",
+        "-4 °C"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "O ponto de fusão do gelo ao nível do mar é de 0 °C sob pressão atmosférica normal."
+    },
+    {
+      "id": 94,
+      "text": "O que mede um barômetro?",
+      "answers": [
+        "Temperatura",
+        "Umidade do ar",
+        "Pressão atmosférica",
+        "Velocidade do vento"
+      ],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "O barômetro é o instrumento utilizado para medir a pressão atmosférica, inventado por Evangelista Torricelli."
+    },
+    {
+      "id": 95,
+      "text": "Qual é a unidade de potência no Sistema Internacional?",
+      "answers": [
+        "Newton",
+        "Joule",
+        "Watt",
+        "Pascal"
+      ],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "O watt (W) é a unidade de potência no SI, equivalente a um joule por segundo (1 W = 1 J/s)."
+    },
+    {
+      "id": 96,
+      "text": "O que são ondas sonoras?",
+      "answers": [
+        "Ondas eletromagnéticas",
+        "Ondas mecânicas longitudinais",
+        "Ondas transversais",
+        "Ondas de rádio"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Ondas sonoras são ondas mecânicas longitudinais que precisam de um meio material para se propagar."
+    },
+    {
+      "id": 97,
+      "text": "Qual processo transmite calor através do contato direto entre corpos?",
+      "answers": [
+        "Convecção",
+        "Condução",
+        "Radiação",
+        "Irradiação"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A condução térmica é a transferência de calor através do contato direto entre partículas de um material."
+    },
+    {
+      "id": 98,
+      "text": "O que é um material condutor elétrico?",
+      "answers": [
+        "Material que bloqueia a passagem de corrente",
+        "Material que permite a passagem de corrente elétrica",
+        "Material que armazena energia elétrica",
+        "Material que gera campo magnético"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Condutores elétricos são materiais que permitem a passagem de corrente elétrica devido à presença de elétrons livres."
+    },
+    {
+      "id": 99,
+      "text": "O que é a inércia?",
+      "answers": [
+        "A tendência de um corpo resistir a mudanças em seu movimento",
+        "A força aplicada a um corpo",
+        "A aceleração da gravidade",
+        "A velocidade máxima de um corpo"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A inércia é a propriedade dos corpos de resistir a mudanças em seu estado de movimento, conforme a primeira lei de Newton."
+    },
+    {
+      "id": 100,
+      "text": "Qual dispositivo converte energia elétrica em energia mecânica?",
+      "answers": [
+        "Gerador",
+        "Transformador",
+        "Motor elétrico",
+        "Resistor"
+      ],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "O motor elétrico converte energia elétrica em energia mecânica através da interação entre campos magnéticos e corrente elétrica."
+    },
+    {
+      "id": 101,
+      "text": "O que é a frequência de uma onda?",
+      "answers": [
+        "A altura da onda",
+        "A distância entre duas cristas",
+        "O número de oscilações por segundo",
+        "A velocidade de propagação"
+      ],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A frequência de uma onda é o número de oscilações completas por unidade de tempo, medida em hertz (Hz)."
+    },
+    {
+      "id": 102,
+      "text": "Qual cientista formulou a lei da gravitação universal?",
+      "answers": [
+        "Galileu Galilei",
+        "Isaac Newton",
+        "Albert Einstein",
+        "Johannes Kepler"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Isaac Newton formulou a lei da gravitação universal, que descreve a força de atração entre corpos com massa."
+    },
+    {
+      "id": 103,
+      "text": "O que estabelece a lei de Ohm?",
+      "answers": [
+        "A resistência é o produto da tensão pela corrente",
+        "A corrente é proporcional à tensão e inversamente proporcional à resistência",
+        "A potência é o produto da tensão pela resistência",
+        "A tensão é a corrente dividida pela resistência"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A lei de Ohm estabelece que a corrente elétrica é diretamente proporcional à tensão e inversamente proporcional à resistência (V = R × I)."
+    },
+    {
+      "id": 104,
+      "text": "O que afirma a segunda lei da termodinâmica?",
+      "answers": [
+        "A energia total do universo é constante",
+        "A entropia de um sistema isolado tende a aumentar",
+        "O calor sempre flui do corpo frio para o quente",
+        "A pressão de um gás é inversamente proporcional ao volume"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A segunda lei da termodinâmica afirma que a entropia de um sistema isolado nunca diminui, tendendo a aumentar com o tempo."
+    },
+    {
+      "id": 105,
+      "text": "O que é o efeito Doppler?",
+      "answers": [
+        "Mudança na frequência de uma onda devido ao movimento relativo entre fonte e observador",
+        "Curvatura da luz ao passar por um campo gravitacional",
+        "Divisão da luz branca em suas cores componentes",
+        "Emissão de elétrons por um metal iluminado"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "O efeito Doppler é a alteração na frequência percebida de uma onda quando há movimento relativo entre a fonte e o observador."
+    },
+    {
+      "id": 106,
+      "text": "O que afirma a lei de Coulomb?",
+      "answers": [
+        "Cargas opostas se repelem e cargas iguais se atraem",
+        "A força entre cargas é proporcional ao produto das cargas e inversa ao quadrado da distância",
+        "A corrente elétrica em um circuito é constante",
+        "O campo elétrico é sempre uniforme"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A lei de Coulomb afirma que a força elétrica entre duas cargas é proporcional ao produto das cargas e inversamente proporcional ao quadrado da distância."
+    },
+    {
+      "id": 107,
+      "text": "O que é o princípio de Arquimedes?",
+      "answers": [
+        "A pressão se transmite igualmente em todas as direções em um fluido",
+        "Um corpo imerso recebe uma força vertical para cima igual ao peso do fluido deslocado",
+        "A velocidade de um fluido aumenta quando a área da seção diminui",
+        "A pressão atmosférica diminui com o aumento da altitude"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "O princípio de Arquimedes estabelece que todo corpo imerso em um fluido sofre uma força de empuxo igual ao peso do volume de fluido deslocado."
+    },
+    {
+      "id": 108,
+      "text": "O que é o índice de refração de um meio?",
+      "answers": [
+        "A razão entre a velocidade da luz no vácuo e a velocidade da luz no meio",
+        "A quantidade de luz absorvida pelo meio",
+        "O ângulo máximo de incidência da luz",
+        "A frequência da onda luminosa no meio"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "O índice de refração (n) de um meio é a razão entre a velocidade da luz no vácuo e a velocidade da luz nesse meio."
+    },
+    {
+      "id": 109,
+      "text": "O que é ressonância em sistemas físicos?",
+      "answers": [
+        "A absorção total de energia por um sistema",
+        "O aumento da amplitude quando a frequência externa coincide com a frequência natural",
+        "A diminuição da frequência natural de oscilação",
+        "A transformação de energia cinética em energia potencial"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Ressonância ocorre quando a frequência de uma força externa coincide com a frequência natural do sistema, amplificando a amplitude."
+    },
+    {
+      "id": 110,
+      "text": "O que é a difração de ondas?",
+      "answers": [
+        "A reflexão de ondas em uma superfície lisa",
+        "O desvio de ondas ao contornar obstáculos ou passar por fendas",
+        "A absorção de ondas pelo meio de propagação",
+        "A mudança de velocidade da onda ao mudar de meio"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Difração é o fenômeno onde ondas se desviam ao contornar obstáculos ou passar por aberturas, característico do comportamento ondulatório."
+    },
+    {
+      "id": 111,
+      "text": "O que é o momento linear de um corpo?",
+      "answers": [
+        "O produto da força pela distância",
+        "O produto da massa pela velocidade",
+        "O produto da aceleração pelo tempo",
+        "A energia cinética do corpo"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "O momento linear (quantidade de movimento) é o produto da massa de um corpo pela sua velocidade (p = m × v)."
+    },
+    {
+      "id": 112,
+      "text": "O que é a força centrípeta?",
+      "answers": [
+        "Força que age para fora do centro da trajetória",
+        "Força que age perpendicularmente à superfície de contato",
+        "Força que aponta para o centro de uma trajetória curvilínea",
+        "Força que depende apenas da massa do corpo"
+      ],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A força centrípeta é a força resultante que aponta para o centro da trajetória curva, mantendo o corpo em movimento circular."
+    },
+    {
+      "id": 113,
+      "text": "O que é a radiação eletromagnética?",
+      "answers": [
+        "Fluxo de partículas carregadas em movimento",
+        "Propagação de campos elétricos e magnéticos oscilantes",
+        "Emissão de partículas alfa por núcleos instáveis",
+        "Movimento ordenado de elétrons em um condutor"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A radiação eletromagnética é a propagação de campos elétricos e magnéticos oscilantes, que não necessita de meio material."
+    },
+    {
+      "id": 114,
+      "text": "O que é a energia potencial elástica?",
+      "answers": [
+        "Energia armazenada em um capacitor elétrico",
+        "Energia armazenada em uma mola deformada",
+        "Energia de um corpo em movimento",
+        "Energia térmica armazenada em um material"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A energia potencial elástica é a energia armazenada em um corpo elástico deformado, como uma mola comprimida ou esticada."
+    },
+    {
+      "id": 115,
+      "text": "O que é um campo elétrico?",
+      "answers": [
+        "Região onde atuam forças magnéticas sobre ímãs",
+        "Região onde uma carga elétrica sofre a ação de uma força elétrica",
+        "Região onde a temperatura de um corpo é constante",
+        "Região onde a luz visível não consegue se propagar"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Campo elétrico é uma região do espaço onde uma carga elétrica sofre a ação de uma força elétrica."
+    },
+    {
+      "id": 116,
+      "text": "O que é o calor específico de uma substância?",
+      "answers": [
+        "Quantidade de calor necessária para derreter 1 kg da substância",
+        "Quantidade de calor para elevar em 1 °C a temperatura de 1 g da substância",
+        "Quantidade total de calor armazenada em um corpo",
+        "Temperatura máxima que a substância suporta sem fundir"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Calor específico é a quantidade de calor necessária para elevar em 1 °C a temperatura de 1 grama de uma substância."
+    },
+    {
+      "id": 117,
+      "text": "O que é a polarização da luz?",
+      "answers": [
+        "Mudança da cor da luz ao atravessar um prisma",
+        "Restrição da direção de vibração do campo elétrico da onda luminosa",
+        "Desvio da luz ao passar de um meio para outro",
+        "Absorção completa da luz por um filtro opaco"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "A polarização da luz é o fenômeno que restringe a direção de vibração do campo elétrico da onda eletromagnética a um plano específico."
+    },
+    {
+      "id": 118,
+      "text": "O que estabelece o princípio da incerteza de Heisenberg?",
+      "answers": [
+        "Não é possível determinar posição e momento de uma partícula com precisão arbitrária simultaneamente",
+        "A energia total de um sistema isolado sempre se conserva",
+        "Toda partícula material apresenta comportamento ondulatório",
+        "O tempo é absoluto e independe do referencial"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "O princípio da incerteza de Heisenberg estabelece que é impossível conhecer simultaneamente e com precisão arbitrária a posição e o momento de uma partícula."
+    },
+    {
+      "id": 119,
+      "text": "O que descreve a equação de Schrödinger?",
+      "answers": [
+        "A propagação de ondas sonoras em meios elásticos",
+        "A evolução temporal da função de onda de um sistema quântico",
+        "A relação entre massa e energia de uma partícula relativística",
+        "O movimento orbital dos planetas ao redor do Sol"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "A equação de Schrödinger é a equação fundamental da mecânica quântica que descreve a evolução da função de onda de um sistema físico."
+    },
+    {
+      "id": 120,
+      "text": "O que é a dilatação temporal na teoria da relatividade restrita?",
+      "answers": [
+        "O tempo passa mais devagar para objetos em movimento em relação a um referencial inercial",
+        "O tempo é absoluto e idêntico para todos os referenciais",
+        "O tempo acelera em campos gravitacionais muito intensos",
+        "O tempo para completamente quando a temperatura atinge o zero absoluto"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "A dilatação temporal é um fenômeno da relatividade restrita onde o tempo passa mais lentamente para um objeto em movimento em relação a um observador inercial."
+    },
+    {
+      "id": 121,
+      "text": "O que é a interação nuclear forte?",
+      "answers": [
+        "Força que mantém elétrons orbitando ao redor do núcleo atômico",
+        "Força que mantém prótons e nêutrons unidos no núcleo atômico",
+        "Força responsável pelo decaimento beta de núcleos instáveis",
+        "Força gravitacional entre partículas subatômicas"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "A interação nuclear forte é a força fundamental que mantém prótons e nêutrons unidos no núcleo, vencendo a repulsão eletrostática."
+    },
+    {
+      "id": 122,
+      "text": "O que estabelece o equivalente mecânico do calor?",
+      "answers": [
+        "Calor e trabalho são formas equivalentes de energia",
+        "Calor só pode ser convertido em trabalho em máquinas térmicas",
+        "A temperatura de um corpo é diretamente medida em calorias",
+        "Toda energia mecânica se transforma integralmente em calor"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "O equivalente mecânico do calor, estabelecido por Joule, demonstra que calor e trabalho são formas equivalentes de energia (1 cal = 4,184 J)."
+    },
+    {
+      "id": 123,
+      "text": "O que é o fator de Lorentz (γ)?",
+      "answers": [
+        "Fator que relaciona a massa e a energia de uma partícula relativística",
+        "Fator que descreve a contração do espaço e dilatação do tempo na relatividade restrita",
+        "Fator que determina a intensidade da força magnética sobre uma carga",
+        "Fator que calcula a resistência elétrica de um condutor"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "O fator de Lorentz (γ) descreve como o tempo se dilata e o comprimento se contrai para objetos em movimento na relatividade restrita."
+    },
+    {
+      "id": 124,
+      "text": "O que é o número de Reynolds?",
+      "answers": [
+        "Número adimensional que determina se o escoamento é laminar ou turbulento",
+        "Número que mede a eficiência térmica de uma máquina",
+        "Número que relaciona a pressão e o volume de um gás ideal",
+        "Número que calcula a força de arrasto sobre um corpo"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "O número de Reynolds é um parâmetro adimensional que determina se o escoamento de um fluido é laminar ou turbulento."
+    },
+    {
+      "id": 125,
+      "text": "O que é um condensado de Bose-Einstein?",
+      "answers": [
+        "Estado da matéria onde bósons ocupam o mesmo estado quântico próximo do zero absoluto",
+        "Gás altamente comprimido mantido a temperatura ambiente",
+        "Líquido resfriado a temperaturas abaixo de seu ponto de congelamento",
+        "Plasma de altíssima temperatura e densidade"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "O condensado de Bose-Einstein é um estado da matéria onde bósons resfriados próximo do zero absoluto ocupam o mesmo estado quântico."
+    },
+    {
+      "id": 126,
+      "text": "O que é a quebra espontânea de simetria na física de partículas?",
+      "answers": [
+        "Quando uma simetria fundamental do sistema deixa de ser válida em baixas energias",
+        "Quando uma partícula instável se divide em partículas menores espontaneamente",
+        "Quando a simetria de um cristal é quebrada pelo aumento de temperatura",
+        "Quando a energia total de um sistema diminui sem causa externa"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "A quebra espontânea de simetria ocorre quando as leis fundamentais têm uma simetria que o estado fundamental não preserva, como no mecanismo de Higgs."
+    },
+    {
+      "id": 127,
+      "text": "O que é a radiação Hawking?",
+      "answers": [
+        "Radiação eletromagnética emitida por estrelas em processo de fusão nuclear",
+        "Radiação térmica teórica emitida por buracos negros devido a efeitos quânticos",
+        "Radiação cósmica de fundo remanescente do Big Bang",
+        "Radiação emitida por materiais radioativos durante o decaimento nuclear"
+      ],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "A radiação Hawking é a emissão teórica de radiação térmica por buracos negros devido a efeitos quânticos próximos ao horizonte de eventos."
+    },
+    {
+      "id": 128,
+      "text": "O que é a invariância CPT?",
+      "answers": [
+        "Princípio de que as leis físicas são invariantes sob inversão simultânea de carga, paridade e tempo",
+        "Teoria que unifica todas as forças fundamentais da natureza",
+        "Lei da conservação da paridade em reações nucleares e decaimentos",
+        "Princípio da relatividade geral aplicado a partículas elementares"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "A invariância CPT afirma que as leis da física permanecem as mesmas sob a aplicação simultânea de carga, paridade e reversão temporal."
+    },
+    {
+      "id": 129,
+      "text": "O que é o bóson de Higgs?",
+      "answers": [
+        "Partícula elementar associada ao campo que confere massa a outras partículas fundamentais",
+        "Partícula mediadora da força nuclear forte entre quarks",
+        "Partícula responsável pela propagação da radiação eletromagnética",
+        "Partícula hipotética que compõe a matéria escura do universo"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "O bóson de Higgs é a partícula elementar associada ao campo de Higgs, responsável por conferir massa a outras partículas fundamentais."
+    },
+    {
+      "id": 130,
+      "text": "O que é a contração do comprimento na relatividade restrita?",
+      "answers": [
+        "Um objeto em movimento tem seu comprimento reduzido na direção do movimento",
+        "Um objeto sólido se contrai termicamente quando resfriado",
+        "A distância entre dois pontos fixos diminui com o passar do tempo",
+        "O comprimento de onda da luz diminui ao se propagar no vácuo"
+      ],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "hard",
+      "explanation": "A contração do comprimento é um fenômeno relativístico onde o comprimento de um objeto é medido como menor na direção do movimento."
+    },
+    {
+      "id": 31,
+      "text": "Qual planeta é conhecido como o 'Planeta Vermelho'?",
+      "answers": [
+        "Vênus",
+        "Marte",
+        "Júpiter",
+        "Saturno"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Marte é chamado de Planeta Vermelho devido à grande quantidade de óxido de ferro (ferrugem) em sua superfície."
+    },
+    {
+      "id": 32,
+      "text": "O que é um satélite natural?",
+      "answers": [
+        "Um veículo espacial tripulado",
+        "Um corpo celeste que orbita um planeta",
+        "Uma estrela de pequeno porte",
+        "Um asteroide que cruza a órbita da Terra"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Satélites naturais são corpos celestes que orbitam planetas, como a Lua orbita a Terra."
+    },
+    {
+      "id": 33,
+      "text": "Qual é o planeta mais quente do Sistema Solar?",
+      "answers": [
+        "Mercúrio",
+        "Vênus",
+        "Marte",
+        "Júpiter"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Vênus é o planeta mais quente devido ao efeito estufa descontrolado, com temperaturas médias de 462°C."
+    },
+    {
+      "id": 34,
+      "text": "O que são estrelas cadentes?",
+      "answers": [
+        "Estrelas que caem do céu",
+        "Meteoros que entram na atmosfera terrestre",
+        "Cometas desintegrando-se",
+        "Satélites artificiais queimando"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Estrelas cadentes são meteoroides que, ao entrar na atmosfera terrestre, se aquecem e produzem um rastro luminoso."
+    },
+    {
+      "id": 35,
+      "text": "Qual planeta tem os anéis mais visíveis?",
+      "answers": [
+        "Júpiter",
+        "Urano",
+        "Netuno",
+        "Saturno"
+      ],
+      "correct_index": 3,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Saturno possui o sistema de anéis mais extenso e visível, composto por bilhões de partículas de gelo e rocha."
+    },
+    {
+      "id": 36,
+      "text": "O que é o Sol?",
+      "answers": [
+        "Um planeta gasoso",
+        "Uma estrela anã amarela",
+        "Uma galáxia anã",
+        "Um buraco negro"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "O Sol é uma estrela anã amarela (classe G2V) que é o centro do Sistema Solar."
+    },
+    {
+      "id": 37,
+      "text": "Quantas luas tem a Terra?",
+      "answers": [
+        "Nenhuma",
+        "Uma",
+        "Duas",
+        "Três"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "A Terra possui um único satélite natural permanente: a Lua."
+    },
+    {
+      "id": 38,
+      "text": "O que é um cometa?",
+      "answers": [
+        "Uma estrela com cauda",
+        "Um corpo gelado que orbita o Sol",
+        "Um planeta anão",
+        "Um meteoro queimando na atmosfera"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Cometas são corpos celestes compostos principalmente de gelo, poeira e rocha que orbitam o Sol."
+    },
+    {
+      "id": 39,
+      "text": "Qual planeta é conhecido como 'Estrela D'Alva'?",
+      "answers": [
+        "Marte",
+        "Mercúrio",
+        "Vênus",
+        "Júpiter"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Vênus é chamado de Estrela D'Alva por ser extremamente brilhante e visível ao amanhecer."
+    },
+    {
+      "id": 40,
+      "text": "O que causa um eclipse solar?",
+      "answers": [
+        "A Lua passa entre a Terra e o Sol",
+        "A Terra passa entre o Sol e a Lua",
+        "O Sol passa entre a Terra e a Lua",
+        "Uma nuvem cobre o Sol"
+      ],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "O eclipse solar ocorre quando a Lua se posiciona entre a Terra e o Sol, bloqueando total ou parcialmente a luz solar."
+    },
+    {
+      "id": 41,
+      "text": "Qual é a estrela mais brilhante do céu noturno?",
+      "answers": [
+        "Betelgeuse",
+        "Sirius",
+        "Vega",
+        "Polaris"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Sirius (Alpha Canis Majoris) é a estrela mais brilhante do céu noturno, com magnitude aparente de -1,46."
+    },
+    {
+      "id": 42,
+      "text": "Quem foi o primeiro ser humano a pisar na Lua?",
+      "answers": [
+        "Buzz Aldrin",
+        "Yuri Gagarin",
+        "Neil Armstrong",
+        "John Glenn"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Neil Armstrong foi o primeiro humano a pisar na Lua em 20 de julho de 1969, durante a missão Apollo 11."
+    },
+    {
+      "id": 43,
+      "text": "O que diferencia um planeta de uma estrela?",
+      "answers": [
+        "Tamanho e cor",
+        "Planetas não produzem luz própria",
+        "Estrelas são sempre maiores",
+        "Planetas têm atmosfera"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "A principal diferença é que estrelas produzem luz própria por fusão nuclear, enquanto planetas refletem a luz das estrelas."
+    },
+    {
+      "id": 44,
+      "text": "O que é uma supernova?",
+      "answers": [
+        "O nascimento de uma estrela",
+        "A explosão de uma estrela no fim de sua vida",
+        "Uma colisão entre galáxias",
+        "A formação de um planeta"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Supernova é uma explosão estelar poderosa que ocorre no estágio final da vida de estrelas massivas."
+    },
+    {
+      "id": 45,
+      "text": "O que é a Via Láctea?",
+      "answers": [
+        "Uma nebulosa",
+        "Uma galáxia espiral",
+        "Um aglomerado estelar",
+        "Uma constelação"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "A Via Láctea é a galáxia espiral que contém o Sistema Solar, com cerca de 100 bilhões de estrelas."
+    },
+    {
+      "id": 46,
+      "text": "Qual é a temperatura aproximada do núcleo do Sol?",
+      "answers": [
+        "5.500°C",
+        "1 milhão de °C",
+        "15 milhões de °C",
+        "100 milhões de °C"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "O núcleo do Sol atinge cerca de 15 milhões de °C, onde ocorrem as reações de fusão nuclear."
+    },
+    {
+      "id": 47,
+      "text": "O que é um exoplaneta?",
+      "answers": [
+        "Um planeta fora do Sistema Solar",
+        "Uma lua de Júpiter",
+        "Um planeta anão",
+        "Um asteroide grande"
+      ],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Exoplanetas são planetas que orbitam estrelas fora do nosso Sistema Solar."
+    },
+    {
+      "id": 48,
+      "text": "Qual é a maior montanha do Sistema Solar?",
+      "answers": [
+        "Monte Everest",
+        "Monte McKinley",
+        "Monte Olimpo (Olympus Mons)",
+        "Mons Huygens"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Olympus Mons em Marte é a maior montanha do Sistema Solar, com cerca de 21,9 km de altura."
+    },
+    {
+      "id": 49,
+      "text": "O que é a radiação cósmica de fundo?",
+      "answers": [
+        "Radiação emitida por buracos negros",
+        "O eco do Big Bang",
+        "Radiação solar refletida",
+        "Luz de todas as estrelas combinadas"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "A radiação cósmica de fundo em micro-ondas é a radiação residual do Big Bang, descoberta em 1965."
+    },
+    {
+      "id": 50,
+      "text": "O que é uma nebulosa?",
+      "answers": [
+        "Uma galáxia distante",
+        "Uma nuvem de gás e poeira no espaço",
+        "Um aglomerado de estrelas",
+        "Um tipo de estrela"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Nebulosas são nuvens interestelares compostas de gás, poeira e plasma, frequentemente regiões de formação estelar."
+    },
+    {
+      "id": 51,
+      "text": "Qual a diferença entre um meteoro e um meteorito?",
+      "answers": [
+        "Meteoros são de gelo, meteoritos são de rocha",
+        "Meteoro é o rastro luminoso; meteorito é o fragmento que atinge o solo",
+        "Meteoros queimam na atmosfera; meteoritos nunca queimam",
+        "Não há diferença"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Meteoro é o fenômeno luminoso na atmosfera; meteorito é o fragmento que atinge o solo."
+    },
+    {
+      "id": 52,
+      "text": "O que é um pulsar?",
+      "answers": [
+        "Uma estrela que pulsa de calor",
+        "Uma estrela de nêutrons que emite radiação pulsante",
+        "Um buraco negro em rotação",
+        "Uma anã branca variável"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Pulsares são estrelas de nêutrons que giram rapidamente e emitem feixes de radiação eletromagnética em pulsos regulares."
+    },
+    {
+      "id": 53,
+      "text": "Qual é a maior lua de Júpiter?",
+      "answers": [
+        "Europa",
+        "Io",
+        "Ganimedes",
+        "Calisto"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Ganimedes é a maior lua de Júpiter e também a maior lua do Sistema Solar, maior que Mercúrio."
+    },
+    {
+      "id": 54,
+      "text": "O que o telescópio James Webb estuda principalmente?",
+      "answers": [
+        "O Sol",
+        "Buracos negros apenas",
+        "O universo infravermelho",
+        "Apenas exoplanetas"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "O Telescópio Espacial James Webb observa o universo principalmente no espectro infravermelho para estudar as primeiras estrelas e galáxias."
+    },
+    {
+      "id": 55,
+      "text": "O que é uma anã branca?",
+      "answers": [
+        "Uma estrela recém-nascida",
+        "O núcleo remanescente de uma estrela de baixa massa",
+        "Uma estrela de nêutrons",
+        "Uma estrela variável"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Uma anã branca é o estágio final de estrelas de massa baixa a média, como o Sol, após a fase de gigante vermelha."
+    },
+    {
+      "id": 56,
+      "text": "O que é a constelação do Zodíaco mais próxima do centro da Via Láctea?",
+      "answers": [
+        "Leão",
+        "Sagitário",
+        "Escorpião",
+        "Gêmeos"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "O centro da Via Láctea está localizado na direção da constelação de Sagitário."
+    },
+    {
+      "id": 57,
+      "text": "O que é o horizonte de eventos de um buraco negro?",
+      "answers": [
+        "A borda externa do disco de acreção",
+        "O ponto de não retorno onde nada escapa",
+        "A singularidade central",
+        "A região onde a matéria é ejetada"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "O horizonte de eventos é o limite ao redor de um buraco negro além do qual nada, nem mesmo a luz, pode escapar."
+    },
+    {
+      "id": 58,
+      "text": "Qual é o principal gás que compõe Júpiter e Saturno?",
+      "answers": [
+        "Oxigênio",
+        "Hélio",
+        "Hidrogênio",
+        "Metano"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "Júpiter e Saturno são compostos majoritariamente por hidrogênio (cerca de 90%) e hélio."
+    },
+    {
+      "id": 59,
+      "text": "O que é a zona habitável de uma estrela?",
+      "answers": [
+        "A região onde planetas têm água líquida",
+        "A órbita onde planetas têm atmosfera",
+        "A região com temperatura adequada para água líquida existir",
+        "A área com maior concentração de asteroides"
+      ],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "A zona habitável é a região ao redor de uma estrela onde as temperaturas permitem a existência de água líquida na superfície de um planeta."
+    },
+    {
+      "id": 60,
+      "text": "O que é a matéria bariônica?",
+      "answers": [
+        "Matéria formada por quarks e léptons",
+        "Matéria escura",
+        "Energia escura",
+        "Radiação de fundo"
+      ],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "Matéria bariônica é a matéria comum feita de prótons, nêutrons e elétrons, que compõe estrelas, planetas e seres vivos."
+    },
+    {
+      "id": 61,
+      "text": "Qual fenômeno prova a expansão do universo?",
+      "answers": [
+        "A radiação cósmica de fundo",
+        "O desvio para o vermelho (redshift) das galáxias",
+        "A existência de buracos negros",
+        "As órbitas planetárias"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "O desvio para o vermelho da luz de galáxias distantes, descoberto por Edwin Hubble, evidencia que o universo está em expansão."
+    },
+    {
+      "id": 62,
+      "text": "O que é a equação de Drake?",
+      "answers": [
+        "Uma fórmula para calcular a idade do universo",
+        "Uma estimativa do número de civilizações extraterrestres comunicativas",
+        "Uma equação da relatividade geral",
+        "Um modelo de evolução estelar"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "A Equação de Drake estima o número potencial de civilizações ativas na Via Láctea capazes de comunicação interestelar."
+    },
+    {
+      "id": 63,
+      "text": "Qual é o efeito de lente gravitacional?",
+      "answers": [
+        "A luz é desviada pela gravidade de objetos massivos",
+        "A gravidade distorce o tempo",
+        "Estrelas se aproximam umas das outras",
+        "Planetas criam anéis de luz"
+      ],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "A lente gravitacional ocorre quando a luz de objetos distantes é curvada pelo campo gravitacional de um objeto massivo entre a fonte e o observador."
+    },
+    {
+      "id": 64,
+      "text": "O que é um quasar?",
+      "answers": [
+        "Uma estrela de quarks",
+        "Um núcleo galáctico ativo extremamente luminoso",
+        "Um tipo de asteroide",
+        "Uma explosão de raios gama"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "Quasares são núcleos galácticos ativos alimentados por buracos negros supermassivos, emitindo enormes quantidades de energia."
+    },
+    {
+      "id": 65,
+      "text": "O que é a paralaxe estelar?",
+      "answers": [
+        "O movimento aparente de uma estrela devido à órbita da Terra",
+        "A órbita de uma estrela ao redor da galáxia",
+        "A variação de brilho de estrelas binárias",
+        "A rotação de estrelas sobre seu eixo"
+      ],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "Paralaxe estelar é o deslocamento aparente na posição de uma estrela próximo vista contra o fundo distante, causado pelo movimento orbital da Terra."
+    },
+    {
+      "id": 66,
+      "text": "O que é a energia escura?",
+      "answers": [
+        "Energia emitida por buracos negros",
+        "Uma força repulsiva que acelera a expansão do universo",
+        "Energia armazenada em estrelas de nêutrons",
+        "Um tipo de radiação cósmica"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "Energia escura é uma forma hipotética de energia que permeia o espaço e é responsável pela expansão acelerada do universo."
+    },
+    {
+      "id": 67,
+      "text": "Qual é o limite de Chandrasekhar?",
+      "answers": [
+        "A massa máxima de uma anã branca",
+        "A distância máxima de um buraco negro",
+        "A temperatura mínima para fusão nuclear",
+        "A velocidade máxima de uma estrela"
+      ],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "O Limite de Chandrasekhar é de aproximadamente 1,4 massas solares, a massa máxima que uma anã branca pode ter antes de colapsar."
+    },
+    {
+      "id": 68,
+      "text": "O que é a missão Artemis da NASA?",
+      "answers": [
+        "Uma missão para Marte",
+        "Um programa para retornar humanos à Lua",
+        "Um telescópio espacial",
+        "Uma sonda para Júpiter"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "O programa Artemis da NASA visa levar a primeira mulher e o próximo homem à Lua, estabelecendo presença lunar sustentável."
+    },
+    {
+      "id": 69,
+      "text": "O que é a Grande Mancha Vermelha de Júpiter?",
+      "answers": [
+        "Uma cratera gigante",
+        "Uma tempestade anticiclônica persistente",
+        "Um vulcão ativo",
+        "Um lago de lava"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "A Grande Mancha Vermelha é uma tempestade gigante em Júpiter, maior que a Terra, que dura há centenas de anos."
+    },
+    {
+      "id": 70,
+      "text": "Qual é a principal diferença entre uma estrela e uma anã marrom?",
+      "answers": [
+        "Tamanho e cor",
+        "Anãs marrons não sustentam fusão de hidrogênio",
+        "Estrelas são feitas de gás, anãs marrons de rocha",
+        "Não há diferença real"
+      ],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "hard",
+      "explanation": "Anãs marrons são 'estrelas fracassadas' que não têm massa suficiente para iniciar a fusão nuclear estável do hidrogênio em seus núcleos."
+    },
+    {
+      "id": 131,
+      "text": "Qual é a função dos glóbulos vermelhos no sangue?",
+      "answers": [
+        "Combater infecções",
+        "Transportar oxigênio",
+        "Produzir hormônios",
+        "Coagular o sangue"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Os glóbulos vermelhos (hemácias) contêm hemoglobina e são responsáveis pelo transporte de oxigênio dos pulmões para os tecidos."
+    },
+    {
+      "id": 132,
+      "text": "Qual é o processo de divisão celular que produz gametas?",
+      "answers": [
+        "Mitose",
+        "Meiose",
+        "Gêmea",
+        "Amitose"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "A meiose é o tipo de divisão celular que reduz o número de cromossomos pela metade, produzindo gametas (óvulos e espermatozoides)."
+    },
+    {
+      "id": 133,
+      "text": "Onde ocorre a produção de urina no corpo humano?",
+      "answers": [
+        "Bexiga",
+        "Fígado",
+        "Rins",
+        "Pâncreas"
+      ],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Os rins filtram o sangue e produzem a urina, que é armazenada na bexiga até ser eliminada."
+    },
+    {
+      "id": 134,
+      "text": "Qual cientista é conhecido como o pai da genética?",
+      "answers": [
+        "Charles Darwin",
+        "Gregor Mendel",
+        "Louis Pasteur",
+        "Robert Hooke"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Gregor Mendel, através de experimentos com ervilhas, estabeleceu as leis fundamentais da hereditariedade, sendo considerado o pai da genética."
+    },
+    {
+      "id": 135,
+      "text": "Qual vitamina é produzida pela pele quando exposta ao sol?",
+      "answers": [
+        "Vitamina A",
+        "Vitamina B12",
+        "Vitamina C",
+        "Vitamina D"
+      ],
+      "correct_index": 3,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "A vitamina D é sintetizada na pele quando exposta à radiação ultravioleta B (UVB) da luz solar."
+    },
+    {
+      "id": 136,
+      "text": "Qual é o nome do processo pelo qual as plantas perdem água em vapor pelas folhas?",
+      "answers": [
+        "Fotossíntese",
+        "Transpiração",
+        "Gutação",
+        "Respiração"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "A transpiração vegetal é a perda de água na forma de vapor através dos estômatos presentes nas folhas."
+    },
+    {
+      "id": 137,
+      "text": "Quantos ossos tem o corpo humano adulto?",
+      "answers": [
+        "106",
+        "206",
+        "306",
+        "150"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "O corpo humano adulto possui 206 ossos. Os bebês nascem com aproximadamente 270 ossos que se fundem com o crescimento."
+    },
+    {
+      "id": 138,
+      "text": "O que é um ecossistema?",
+      "answers": [
+        "Uma comunidade de animais apenas",
+        "Conjunto de seres vivos e o ambiente onde vivem",
+        "Um bioma específico",
+        "A camada de ozônio"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Ecossistema é a unidade formada pela interação entre os seres vivos (bióticos) e o ambiente físico (abiótico)."
+    },
+    {
+      "id": 139,
+      "text": "Qual estrutura celular é conhecida como o 'cérebro' da célula?",
+      "answers": [
+        "Mitocôndria",
+        "Ribossomo",
+        "Núcleo",
+        "Retículo endoplasmático"
+      ],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "O núcleo celular contém o DNA e controla as atividades da célula, sendo considerado seu centro de comando."
+    },
+    {
+      "id": 140,
+      "text": "Qual é o nome do processo de transformação de lagarta em borboleta?",
+      "answers": [
+        "Metamorfose",
+        "Evolução",
+        "Mutação",
+        "Germinação"
+      ],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "A metamorfose é o processo de desenvolvimento pelo qual a lagarta se transforma em pupa e depois em borboleta adulta."
+    },
+    {
+      "id": 141,
+      "text": "Qual glândula é considerada a 'maestra' do sistema endócrino?",
+      "answers": [
+        "Tireoide",
+        "Hipófise",
+        "Pineal",
+        "Suprarrenal"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "A hipófise (pituitária) regula outras glândulas endócrinas e controla crescimento, metabolismo e funções reprodutivas."
+    },
+    {
+      "id": 142,
+      "text": "Qual organela é responsável pela síntese de proteínas?",
+      "answers": [
+        "Lisossomo",
+        "Ribossomo",
+        "Complexo de Golgi",
+        "Peroxissomo"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Os ribossomos são as organelas responsáveis pela síntese de proteínas a partir da informação genética do mRNA."
+    },
+    {
+      "id": 143,
+      "text": "O que são os anticorpos?",
+      "answers": [
+        "Proteínas que atacam vírus e bactérias",
+        "Células que transportam oxigênio",
+        "Enzimas digestivas",
+        "Hormônios do crescimento"
+      ],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Anticorpos (imunoglobulinas) são proteínas produzidas pelo sistema imunológico que neutralizam patógenos como vírus e bactérias."
+    },
+    {
+      "id": 144,
+      "text": "Qual é a função do fígado no corpo humano?",
+      "answers": [
+        "Produzir insulina",
+        "Filtrar toxinas e produzir bile",
+        "Armazenar oxigênio",
+        "Bombear sangue"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "O fígado metaboliza nutrientes, filtra toxinas do sangue, produz bile para digestão de gorduras e armazena vitaminas."
+    },
+    {
+      "id": 145,
+      "text": "Qual é a principal fonte de energia dos seres vivos na cadeia alimentar?",
+      "answers": [
+        "A água",
+        "O solo",
+        "O Sol",
+        "O oxigênio"
+      ],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "O Sol é a principal fonte de energia para a vida na Terra, captada pelos produtores (plantas) através da fotossíntese."
+    },
+    {
+      "id": 146,
+      "text": "O que são seres procariontes?",
+      "answers": [
+        "Seres com núcleo organizado",
+        "Seres sem núcleo definido",
+        "Seres multicelulares",
+        "Seres que realizam fotossíntese"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Seres procariontes, como as bactérias, não possuem núcleo organizado — seu material genético fica disperso no citoplasma."
+    },
+    {
+      "id": 147,
+      "text": "Qual doença é causada pelo Plasmodium e transmitida pelo mosquito Anopheles?",
+      "answers": [
+        "Dengue",
+        "Zika",
+        "Malária",
+        "Chikungunya"
+      ],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "A malária é causada pelo protozoário Plasmodium, transmitido pela picada da fêmea do mosquito Anopheles."
+    },
+    {
+      "id": 148,
+      "text": "O que são fatores abióticos em um ecossistema?",
+      "answers": [
+        "Seres vivos",
+        "Componentes não vivos como luz e temperatura",
+        "Predadores e presas",
+        "Microorganismos do solo"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Fatores abióticos são os componentes físicos e químicos do ambiente, como luz, temperatura, água e solo."
+    },
+    {
+      "id": 149,
+      "text": "Qual parte do cérebro é responsável pelo equilíbrio e coordenação motora?",
+      "answers": [
+        "Cérebro",
+        "Cerebelo",
+        "Tronco encefálico",
+        "Hipotálamo"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "O cerebelo é responsável pela coordenação dos movimentos, equilíbrio e postura corporal."
+    },
+    {
+      "id": 150,
+      "text": "O que estuda a ecologia?",
+      "answers": [
+        "As células e seus componentes",
+        "As relações entre os seres vivos e o meio ambiente",
+        "Os genes e a hereditariedade",
+        "Os fósseis e a evolução"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "A ecologia estuda as interações entre os organismos e destes com o ambiente ao seu redor."
+    },
+    {
+      "id": 151,
+      "text": "Qual é o pigmento responsável pela cor verde das plantas?",
+      "answers": [
+        "Caroteno",
+        "Clorofila",
+        "Antocianina",
+        "Xantofila"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "A clorofila é o pigmento verde presente nos cloroplastos que absorve luz solar para realizar a fotossíntese."
+    },
+    {
+      "id": 152,
+      "text": "O que significa a sigla ATP?",
+      "answers": [
+        "Adenosina Trifosfato",
+        "Ácido Trifosfórico",
+        "Aminoácido Triptofano",
+        "Adrenalina Trifosfatase"
+      ],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "ATP (Adenosina Trifosfato) é a principal molécula usada pelas células para armazenar e transferir energia."
+    },
+    {
+      "id": 153,
+      "text": "Qual grupo de animais é conhecido por ser endotérmico (sangue quente)?",
+      "answers": [
+        "Répteis",
+        "Anfíbios",
+        "Aves",
+        "Peixes"
+      ],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Aves e mamíferos são endotérmicos, mantendo a temperatura corporal constante independentemente do ambiente."
+    },
+    {
+      "id": 154,
+      "text": "O que é uma mutação genética?",
+      "answers": [
+        "Alteração na sequência do DNA",
+        "Divisão celular normal",
+        "Troca de genes entre cromossomos",
+        "Produção de novas proteínas"
+      ],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Mutações são alterações permanentes na sequência de nucleotídeos do DNA, podendo ocorrer espontaneamente ou por agentes externos."
+    },
+    {
+      "id": 155,
+      "text": "Qual médico e cientista desenvolveu a primeira vacina contra a raiva?",
+      "answers": [
+        "Robert Koch",
+        "Louis Pasteur",
+        "Edward Jenner",
+        "Alexander Fleming"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Louis Pasteur desenvolveu a primeira vacina antirrábica em 1885, além de criar o processo de pasteurização."
+    },
+    {
+      "id": 156,
+      "text": "Quantas câmaras tem o coração humano?",
+      "answers": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "O coração humano possui quatro câmaras: dois átrios (superiores) e dois ventrículos (inferiores)."
+    },
+    {
+      "id": 157,
+      "text": "Qual cientista propôs a teoria da evolução por seleção natural?",
+      "answers": [
+        "Lamarck",
+        "Darwin",
+        "Mendel",
+        "Wallace"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Charles Darwin propôs a teoria da evolução por seleção natural em seu livro 'A Origem das Espécies' (1859). Alfred Wallace chegou a conclusões similares independentemente."
+    },
+    {
+      "id": 158,
+      "text": "Qual estrutura dos vegetais é responsável pela absorção de água e minerais?",
+      "answers": [
+        "Caule",
+        "Folha",
+        "Raiz",
+        "Flor"
+      ],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "As raízes são responsáveis por absorver água e sais minerais do solo, além de fixar a planta no substrato."
+    },
+    {
+      "id": 159,
+      "text": "O que é um gene?",
+      "answers": [
+        "Uma proteína",
+        "Um segmento de DNA que codifica uma característica",
+        "Um tipo de RNA",
+        "Um cromossomo inteiro"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "Um gene é uma sequência de DNA que contém as instruções para produzir uma proteína ou RNA funcional, determinando características hereditárias."
+    },
+    {
+      "id": 160,
+      "text": "Qual é a principal função dos linfócitos T no sistema imunológico?",
+      "answers": [
+        "Produzir anticorpos",
+        "Atacar células infectadas diretamente",
+        "Transportar oxigênio",
+        "Fagocitar bactérias"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "Os linfócitos T identificam e destroem células infectadas do próprio corpo, além de coordenar a resposta imune adaptativa."
+    },
+    {
+      "id": 161,
+      "text": "Qual é o processo bioquímico que converte nitrogênio atmosférico em compostos utilizáveis pelas plantas?",
+      "answers": [
+        "Nitrificação",
+        "Fixação de nitrogênio",
+        "Desnitrificação",
+        "Amonificação"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "A fixação de nitrogênio é realizada por bactérias (como Rhizobium) que convertem N₂ atmosférico em amônia, utilizável pelas plantas."
+    },
+    {
+      "id": 162,
+      "text": "O que são as células de Schwann?",
+      "answers": [
+        "Células musculares cardíacas",
+        "Células que formam a bainha de mielina nos neurônios periféricos",
+        "Células do fígado",
+        "Células imunológicas da pele"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "As células de Schwann envolvem os axônios dos neurônios no sistema nervoso periférico, formando a bainha de mielina que acelera a condução nervosa."
+    },
+    {
+      "id": 163,
+      "text": "O que é a reação em cadeia da polimerase (PCR)?",
+      "answers": [
+        "Técnica de clonagem de organismos",
+        "Método para amplificar sequências de DNA",
+        "Processo de sequenciamento de proteínas",
+        "Técnica de coloração celular"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "PCR (Polymerase Chain Reaction) é uma técnica que amplifica milhões de cópias de uma sequência específica de DNA a partir de uma amostra mínima."
+    },
+    {
+      "id": 164,
+      "text": "Qual organela é responsável pela degradação de materiais recicláveis na célula?",
+      "answers": [
+        "Lisossomo",
+        "Núcleo",
+        "Mitocôndria",
+        "Retículo endoplasmático"
+      ],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "Os lisossomos contêm enzimas digestivas que degradam materiais obsoletos, bactérias invasoras e componentes celulares desgastados."
+    },
+    {
+      "id": 165,
+      "text": "O que diferencia um aminoácido essencial de um não essencial?",
+      "answers": [
+        "Essenciais são maiores",
+        "Essenciais não podem ser sintetizados pelo corpo",
+        "Essenciais só existem em vegetais",
+        "Essenciais são produzidos no fígado"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "Aminoácidos essenciais são aqueles que o corpo humano não consegue sintetizar, devendo ser obtidos através da alimentação."
+    },
+    {
+      "id": 166,
+      "text": "Qual é a função do retículo endoplasmático rugoso?",
+      "answers": [
+        "Produzir lipídios",
+        "Sintetizar e modificar proteínas",
+        "Armazenar cálcio",
+        "Digestão celular"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "O retículo endoplasmático rugoso (RER) possui ribossomos aderidos e é responsável pela síntese, dobramento e modificação de proteínas."
+    },
+    {
+      "id": 167,
+      "text": "O que é a teoria endossimbiótica?",
+      "answers": [
+        "Teoria de como as células se dividem",
+        "Explica a origem de mitocôndrias e cloroplastos",
+        "Teoria da evolução humana",
+        "Explica a formação de tecidos"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "Proposta por Lynn Margulis, a teoria endossimbiótica sugere que mitocôndrias e cloroplastos se originaram de bactérias englobadas por células ancestrais."
+    },
+    {
+      "id": 168,
+      "text": "Qual hormônio é responsável pela redução da glicose no sangue?",
+      "answers": [
+        "Glucagon",
+        "Insulina",
+        "Cortisol",
+        "Adrenalina"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "A insulina, produzida pelo pâncreas, reduz a glicemia ao facilitar a entrada de glicose nas células e estimular seu armazenamento como glicogênio."
+    },
+    {
+      "id": 169,
+      "text": "O que são os príons?",
+      "answers": [
+        "Vírus de RNA",
+        "Proteínas infecciosas que causam doenças neurodegenerativas",
+        "Bactérias resistentes a antibióticos",
+        "Fragmentos de DNA bacteriano"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "Príons são proteínas com conformação anormal que induzem outras proteínas a se dobrarem incorretamente, causando doenças como o mal da vaca louca."
+    },
+    {
+      "id": 170,
+      "text": "Qual é a principal diferença entre células vegetais e animais?",
+      "answers": [
+        "Vegetais têm mitocôndrias e animais não",
+        "Vegetais possuem parede celular e cloroplastos",
+        "Animais têm núcleo e vegetais não",
+        "Vegetais têm lisossomos e animais não"
+      ],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "hard",
+      "explanation": "Células vegetais possuem parede celular de celulose, cloroplastos para fotossíntese e vacúolos grandes, estruturas ausentes em células animais."
     }
   ]
 }
