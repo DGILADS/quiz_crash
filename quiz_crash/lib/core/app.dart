@@ -18,7 +18,9 @@ class QuizCrashApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Builder(
         builder: (context) {
-          final locale = Localizations.localeOf(context);
+          // Force Portuguese locale so questions_pt.json is always served,
+          // regardless of the device's system language.
+          const locale = Locale('pt');
           return GameScreen(game: QuizCrashGame(locale: locale));
         },
       ),
