@@ -91,7 +91,7 @@ class _QuestionOverlayState extends State<QuestionOverlay>
                   shrinkWrap: true,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 3.2,
+                  childAspectRatio: 1.5,
                   physics: const NeverScrollableScrollPhysics(),
                   children: List.generate(
                     widget.question.answers.length,
