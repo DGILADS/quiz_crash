@@ -1,4 +1,5 @@
 import 'package:flame/camera.dart' show FixedResolutionViewport;
+import 'package:flame/components.dart' show Anchor;
 import 'package:flame/extensions.dart' show Vector2;
 import 'package:flame/game.dart' show FlameGame;
 import 'package:flutter/widgets.dart' show AppLifecycleListener, Locale;
@@ -118,6 +119,7 @@ class QuizCrashGame extends FlameGame {
     camera.viewport = FixedResolutionViewport(
       resolution: Vector2(GameConstants.gameWidth, GameConstants.gameHeight),
     );
+    camera.viewfinder.anchor = Anchor.topLeft;
 
     eventBus = GameEventBus();
     inputHandler = InputHandler();

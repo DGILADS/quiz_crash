@@ -1,9 +1,10 @@
 import 'dart:math' show Random;
-import 'dart:ui' show Canvas, Color, ColorFilter, Offset, Paint, BlendMode;
+import 'dart:ui' show Canvas, Color, ColorFilter, Paint, BlendMode;
 
 import 'package:flame/components.dart'
     show Anchor, HasGameReference, PositionComponent;
 import 'package:flame/extensions.dart' show Vector2;
+import 'package:flame/sprite.dart' show Sprite;
 
 import 'package:quiz_crash/core/constants.dart'
     show EarthConstants, MeteorConstants;
@@ -19,6 +20,10 @@ class MeteorComponent extends PositionComponent
     ..color = const Color(0xFF808080)
     ..isAntiAlias = true;
 
+  Sprite? _sprite;
+  Sprite? _spriteSmall;
+  Sprite? _spriteLarge;
+
   bool _shaking = false;
   double _shakeTimer = 0;
   final Vector2 _shakeOffset = Vector2.zero();
@@ -30,6 +35,8 @@ class MeteorComponent extends PositionComponent
     size = Vector2(MeteorConstants.meteorWidth, MeteorConstants.meteorHeight);
     anchor = Anchor.center;
     position = Vector2(meteor.x, meteor.y);
+    _spriteSmall = await Sprite.load('meteor_small.png');
+    _spriteLarge = await Sprite.load('meteor_large.png');
     _applyPhaseColor(meteor.phase);
   }
 
@@ -88,10 +95,11 @@ class MeteorComponent extends PositionComponent
       _ => const Color(0xFFFFFFFF), // white (phase 5+)
     };
     _paint.colorFilter = ColorFilter.mode(color, BlendMode.srcATop);
+    _sprite = phase <= 3 ? _spriteSmall : _spriteLarge;
   }
 
   @override
   void render(Canvas canvas) {
-    canvas.drawCircle(Offset.zero, size.x / 2, _paint);
+    _sprite?.render(canvas, size: size, overridePaint: _paint);
   }
 }

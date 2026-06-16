@@ -1,26 +1,22 @@
-import 'dart:ui' show Canvas, Color, Paint, Rect;
-
-import 'package:flame/components.dart' show PositionComponent;
+import 'package:flame/components.dart' show SpriteComponent;
 import 'package:flame/extensions.dart' show Vector2;
+import 'package:flame/sprite.dart' show Sprite;
 
 import 'package:quiz_crash/core/constants.dart'
     show EarthConstants, GameConstants;
 
-class EarthComponent extends PositionComponent {
-  final Paint _paint = Paint()..color = const Color(0xFF2E7D32);
-
+class EarthComponent extends SpriteComponent {
   EarthComponent()
       : super(
           position: Vector2(
             (GameConstants.gameWidth - EarthConstants.earthWidth) / 2,
             EarthConstants.earthY,
           ),
-        ) {
-    size = Vector2(EarthConstants.earthWidth, EarthConstants.earthHeight);
-  }
+          size: Vector2(EarthConstants.earthWidth, EarthConstants.earthHeight),
+        );
 
   @override
-  void render(Canvas canvas) {
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.x, size.y), _paint);
+  Future<void> onLoad() async {
+    sprite = await Sprite.load('meteor_earth.png');
   }
 }
