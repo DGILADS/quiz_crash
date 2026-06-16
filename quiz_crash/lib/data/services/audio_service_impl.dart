@@ -10,12 +10,12 @@ import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
 /// exception is thrown (each play method has a local try/catch).
 class AudioServiceImpl implements IAudioService {
   static const List<String> _assets = [
-    'correct.mp3',
-    'wrong.mp3',
-    'explosion.mp3',
-    'gameover.mp3',
-    'phaseup.mp3',
-    'tick.mp3',
+    'sfx_correct_answer.wav',
+    'sfx_wrong_answer.wav',
+    'sfx_meteor_explosion.wav',
+    'sfx_game_over.wav',
+    'sfx_phase_complete.wav',
+    'sfx_countdown.wav',
   ];
 
   bool _loaded = false;
@@ -33,22 +33,22 @@ class AudioServiceImpl implements IAudioService {
   }
 
   @override
-  void playCorrect() => _safePlay('correct.mp3');
+  void playCorrect() => _safePlay('sfx_correct_answer.wav');
 
   @override
-  void playWrong() => _safePlay('wrong.mp3');
+  void playWrong() => _safePlay('sfx_wrong_answer.wav');
 
   @override
-  void playExplosion() => _safePlay('explosion.mp3');
+  void playExplosion() => _safePlay('sfx_meteor_explosion.wav');
 
   @override
-  void playGameOver() => _safePlay('gameover.mp3');
+  void playGameOver() => _safePlay('sfx_game_over.wav');
 
   @override
-  void playPhaseUp() => _safePlay('phaseup.mp3');
+  void playPhaseUp() => _safePlay('sfx_phase_complete.wav');
 
   @override
-  void playTick() => _safePlay('tick.mp3');
+  void playTick() => _safePlay('sfx_countdown.wav');
 
   /// Calls [FlameAudio.play] inside a try/catch so missing assets or
   /// audio-system failures degrade gracefully.
