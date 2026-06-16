@@ -1,19 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quiz_crash/core/event_bus.dart';
 import 'package:quiz_crash/domain/enums/game_event.dart';
 import 'package:quiz_crash/domain/entities/game_config.dart';
-import 'package:quiz_crash/domain/entities/question.dart';
-import 'package:quiz_crash/domain/entities/quiz_result.dart';
-import 'package:quiz_crash/domain/entities/player.dart';
-import 'package:quiz_crash/domain/contracts/i_quiz_repository.dart';
-import 'package:quiz_crash/domain/contracts/i_timer_service.dart';
-import 'package:quiz_crash/domain/contracts/i_score_service.dart';
-import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
-import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
-import 'package:quiz_crash/core/game_context.dart';
-import 'package:quiz_crash/presentation/game/input_handler.dart';
 
 // ---------------------------------------------------------------------------
 // Testable InputHandler that replaces DateTime.now() with an injectable clock
@@ -36,12 +25,10 @@ class _TestInputHandler {
   final DebounceConfig? _debounceConfig;
 
   _TestInputHandler({
-    required _Clock clock,
-    required GameEventBus eventBus,
-    DebounceConfig? debounceConfig,
-  })  : _clock = clock,
-        _eventBus = eventBus,
-        _debounceConfig = debounceConfig;
+    required this._clock,
+    required this._eventBus,
+    this._debounceConfig,
+  });
 
   bool _debounce(int lastTap, int thresholdMs) {
     final now = _clock();
@@ -62,78 +49,6 @@ class _TestInputHandler {
     _lastPauseTap = _clock();
     _eventBus.emit(GameEvent.pause);
   }
-}
-
-// ---------------------------------------------------------------------------
-// Minimal stubs for GameContext dependencies (unused but kept for reference).
-// ---------------------------------------------------------------------------
-
-class _StubQuizRepository implements IQuizRepository {
-  @override
-  Future<List<Question>> loadQuestions(Locale locale) async => [];
-  @override
-  Question? next(List<Question> pool, int phase, List<String> usedIds) => null;
-  @override
-  QuizResult checkAnswer(Question q, int i, double t) =>
-      QuizResult(q.id, i, false, t);
-  @override
-  List<Question> shufflePool(List<Question> all) => all;
-}
-
-class _StubTimerService implements ITimerService {
-  @override
-  void reset(double seconds) {}
-  @override
-  void tick(double dt) {}
-  @override
-  void pause() {}
-  @override
-  void resume() {}
-  @override
-  double get remaining => 0;
-  @override
-  double get limit => 0;
-  @override
-  bool get isExpired => false;
-  @override
-  bool get isWarning => false;
-}
-
-class _StubScoreService implements IScoreService {
-  @override
-  int calculatePoints(int b, double r, int s, double m) => 0;
-  @override
-  double calculateMultiplier(int s, int ms, double mm) => 1.0;
-  @override
-  Player applyCorrect(Player p, QuizResult r, GameConfig c) => p;
-  @override
-  Player applyWrong(Player p, QuizResult r, GameConfig c) => p;
-}
-
-class _StubDifficultyService implements IDifficultyService {
-  @override
-  PhaseConfig currentPhase(Player p, GameConfig c) => c.phases.first;
-  @override
-  bool shouldLevelUp(Player p, GameConfig c) => false;
-  @override
-  String difficultyForPhase(int phase) => 'easy';
-}
-
-class _StubAudioService implements IAudioService {
-  @override
-  Future<void> preload() async {}
-  @override
-  void playCorrect() {}
-  @override
-  void playWrong() {}
-  @override
-  void playExplosion() {}
-  @override
-  void playGameOver() {}
-  @override
-  void playPhaseUp() {}
-  @override
-  void playTick() {}
 }
 
 // ---------------------------------------------------------------------------

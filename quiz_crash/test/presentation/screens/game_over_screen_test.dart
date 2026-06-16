@@ -1,15 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quiz_crash/core/event_bus.dart';
-import 'package:quiz_crash/core/game_context.dart';
-import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
-import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
-import 'package:quiz_crash/domain/contracts/i_quiz_repository.dart';
-import 'package:quiz_crash/domain/contracts/i_score_service.dart';
-import 'package:quiz_crash/domain/contracts/i_timer_service.dart';
-import 'package:quiz_crash/domain/entities/game_config.dart';
 import 'package:quiz_crash/domain/entities/player.dart';
 import 'package:quiz_crash/domain/entities/question.dart';
 import 'package:quiz_crash/domain/entities/quiz_result.dart';
@@ -17,41 +9,10 @@ import 'package:quiz_crash/domain/enums/category.dart';
 import 'package:quiz_crash/domain/enums/difficulty.dart';
 import 'package:quiz_crash/domain/enums/game_event.dart';
 import 'package:quiz_crash/presentation/screens/game_over_screen.dart';
-import 'package:quiz_crash/testing/mock_audio_service.dart';
-import 'package:quiz_crash/testing/mock_difficulty_service.dart';
-import 'package:quiz_crash/testing/mock_quiz_repository.dart';
-import 'package:quiz_crash/testing/mock_score_service.dart';
-import 'package:quiz_crash/testing/mock_timer_service.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-/// Minimal [GameConfig] for tests.
-GameConfig _makeConfig() => const GameConfig(
-      screen: ScreenConfig(width: 800, height: 600),
-      phases: [
-        PhaseConfig(
-          number: 1,
-          timeSeconds: 30,
-          meteorSpeed: 1.0,
-          scoreMultiplier: 1.0,
-          minNetCorrect: 0,
-          difficulty: 'easy',
-        ),
-      ],
-      score: ScoreConfig(
-        basePoints: 100,
-        streakBonus: 25,
-        maxStreak: 5,
-        maxMultiplier: 2.0,
-      ),
-      penalty: PenaltyConfig(
-        wrongAnswerTimeLoss: 3,
-        wrongAnswerNetLoss: 0.5,
-      ),
-      debounce: DebounceConfig(answerTapMs: 300, pauseButtonMs: 500),
-    );
 
 List<Question> _makeQuestions() => [
       const Question(
@@ -73,22 +34,6 @@ List<Question> _makeQuestions() => [
         explanation: 'Paris is the capital.',
       ),
     ];
-
-/// A fake [QuizCrashGame] that provides just enough for [GameOverScreen].
-///
-/// Since [GameOverScreen] accesses `game.gameOverPlayer`, `game.context`,
-/// and `game.eventBus`, we create a minimal stand-in that exposes these.
-class _FakeQuizCrashGame {
-  final GameEventBus eventBus = GameEventBus();
-  Player? gameOverPlayer;
-  GameContext? context;
-
-  _FakeQuizCrashGame({
-    Player? player,
-    GameContext? gameContext,
-  })  : gameOverPlayer = player,
-        context = gameContext;
-}
 
 /// A wrapper widget that injects the fake game into the widget tree.
 ///

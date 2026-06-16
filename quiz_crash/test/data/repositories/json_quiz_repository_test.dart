@@ -1,57 +1,11 @@
-import 'dart:convert';
+import 'dart:ui' show Locale;
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quiz_crash/data/repositories/json_quiz_repository.dart';
 import 'package:quiz_crash/domain/entities/question.dart';
 import 'package:quiz_crash/domain/enums/category.dart';
 import 'package:quiz_crash/domain/enums/difficulty.dart';
-
-/// A minimal [AssetBundle] that returns [jsonString] for any path.
-class _MockAssetBundle extends CachingAssetBundle {
-  final Map<String, String> assets;
-
-  _MockAssetBundle(this.assets);
-
-  @override
-  Future<String> loadString(String key, {bool cache = true}) async {
-    if (assets.containsKey(key)) return assets[key]!;
-    throw FlutterError('Asset not found: $key');
-  }
-
-  @override
-  Future<ByteData> load(String key) async => ByteData(0);
-}
-
-/// Builds a JSON string representing a list of [Question]s.
-String _encodeQuestions(List<Map<String, dynamic>> questions) {
-  return json.encode({'questions': questions});
-}
-
-/// A valid question map for reuse in tests.
-Map<String, dynamic> _sampleQuestion({
-  String id = 'q1',
-  String text = 'Sample?',
-  List<String>? answers,
-  int correctIndex = 0,
-  String category = 'astronomy',
-  String difficulty = 'easy',
-  String explanation = 'Because.',
-  String? hint,
-}) {
-  return {
-    'id': id,
-    'text': text,
-    'answers': answers ?? ['A', 'B', 'C', 'D'],
-    'correct_index': correctIndex,
-    'category': category,
-    'difficulty': difficulty,
-    'explanation': explanation,
-    if (hint != null) 'hint': hint,
-  };
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,27 +1,16 @@
-import 'package:flutter/cupertino.dart';
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quiz_crash/core/game_context.dart';
-import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
-import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
-import 'package:quiz_crash/domain/contracts/i_quiz_repository.dart';
-import 'package:quiz_crash/domain/contracts/i_score_service.dart';
-import 'package:quiz_crash/domain/contracts/i_timer_service.dart';
 import 'package:quiz_crash/domain/entities/game_config.dart';
 import 'package:quiz_crash/domain/entities/player.dart';
 import 'package:quiz_crash/domain/entities/question.dart';
-import 'package:quiz_crash/domain/entities/quiz_result.dart';
 import 'package:quiz_crash/domain/enums/category.dart';
 import 'package:quiz_crash/domain/enums/difficulty.dart';
 import 'package:quiz_crash/domain/enums/game_event.dart';
 import 'package:quiz_crash/presentation/states/error_state.dart';
 import 'package:quiz_crash/presentation/states/game_over_state.dart';
-import 'package:quiz_crash/presentation/states/i_game_state.dart';
 import 'package:quiz_crash/presentation/states/loading_state.dart';
-import 'package:quiz_crash/presentation/states/menu_state.dart';
-import 'package:quiz_crash/presentation/states/playing_state.dart';
-import 'package:quiz_crash/testing/mock_audio_service.dart';
-import 'package:quiz_crash/testing/mock_difficulty_service.dart';
 import 'package:quiz_crash/testing/mock_quiz_repository.dart';
 import 'package:quiz_crash/testing/mock_score_service.dart';
 import 'package:quiz_crash/testing/mock_timer_service.dart';
@@ -29,71 +18,6 @@ import 'package:quiz_crash/testing/mock_timer_service.dart';
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-GameConfig _makeConfig() => const GameConfig(
-      screen: ScreenConfig(width: 800, height: 600),
-      phases: [
-        PhaseConfig(
-          number: 1,
-          timeSeconds: 30,
-          meteorSpeed: 1.0,
-          scoreMultiplier: 1.0,
-          minNetCorrect: 0,
-          difficulty: 'easy',
-        ),
-        PhaseConfig(
-          number: 2,
-          timeSeconds: 25,
-          meteorSpeed: 1.5,
-          scoreMultiplier: 1.5,
-          minNetCorrect: 3,
-          difficulty: 'medium',
-        ),
-      ],
-      score: ScoreConfig(
-        basePoints: 100,
-        streakBonus: 25,
-        maxStreak: 5,
-        maxMultiplier: 2.0,
-      ),
-      penalty: PenaltyConfig(
-        wrongAnswerTimeLoss: 3,
-        wrongAnswerNetLoss: 0.5,
-      ),
-      debounce: DebounceConfig(answerTapMs: 300, pauseButtonMs: 500),
-    );
-
-List<Question> _makeQuestions() => const [
-      Question(
-        id: 'q1',
-        text: 'What is 2+2?',
-        answers: ['3', '4', '5', '6'],
-        correctIndex: 1,
-        category: Category.astronomy,
-        difficulty: Difficulty.easy,
-        explanation: '2+2=4',
-      ),
-      Question(
-        id: 'q2',
-        text: 'Capital of France?',
-        answers: ['London', 'Paris', 'Berlin', 'Madrid'],
-        correctIndex: 1,
-        category: Category.biology,
-        difficulty: Difficulty.easy,
-        explanation: 'Paris is the capital.',
-      ),
-    ];
-
-GameContext _makeContext() => GameContext(
-      MockQuizRepository(),
-      MockTimerService(),
-      MockScoreService(),
-      MockDifficultyService(),
-      MockAudioService(),
-      _makeConfig(),
-      const Locale('pt'),
-      _makeQuestions(),
-    );
 
 void main() {
   // =========================================================================
@@ -317,12 +241,6 @@ void main() {
   // =========================================================================
   test('Streak multiplier is capped at maxStreak', () {
     final scoreService = MockScoreService();
-    const config = ScoreConfig(
-      basePoints: 100,
-      streakBonus: 25,
-      maxStreak: 5,
-      maxMultiplier: 2.0,
-    );
 
     // Streak of 5 should give max multiplier.
     final mult5 = scoreService.calculateMultiplier(5, 5, 2.0);
@@ -344,12 +262,6 @@ void main() {
 
   test('Player with streak > maxStreak still gets capped multiplier', () {
     final scoreService = MockScoreService();
-    const config = ScoreConfig(
-      basePoints: 100,
-      streakBonus: 25,
-      maxStreak: 5,
-      maxMultiplier: 2.0,
-    );
 
     // A player with streak 10 should get the same multiplier as streak 5.
     final multAt10 = scoreService.calculateMultiplier(10, 5, 2.0);
