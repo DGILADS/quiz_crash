@@ -15,11 +15,12 @@ class ErrorState implements IGameState {
   void enter(QuizCrashGame game) {
     // ignore: avoid_print
     print('ErrorState entered: $message');
+    game.showOverlay(QuizCrashGame.overlayError);
   }
 
   @override
   void exit(QuizCrashGame game) {
-    // No cleanup needed.
+    game.hideOverlay(QuizCrashGame.overlayError);
   }
 
   @override

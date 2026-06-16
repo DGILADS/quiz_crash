@@ -44,6 +44,7 @@ class QuizCrashGame extends FlameGame {
   static const String overlayPause = 'pause';
   static const String overlayMenu = 'menu';
   static const String overlayGameOver = 'gameOver';
+  static const String overlayError = 'error';
 
   /// Shows the overlay identified by [id].
   void showOverlay(String id) => overlays.add(id);

@@ -24,9 +24,10 @@ void main() {
       expect(questions.length, greaterThanOrEqualTo(30));
     });
 
-    test('Locale en returns empty list (empty questions array)', () async {
+    test('Locale en returns >= 30 questions from real asset (now populated)',
+        () async {
       final questions = await repo.loadQuestions(const Locale('en'));
-      expect(questions, isEmpty);
+      expect(questions.length, greaterThanOrEqualTo(30));
     });
 
     test('Locale xx throws for unavailable locale', () async {

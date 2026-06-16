@@ -12,6 +12,8 @@ import 'package:quiz_crash/presentation/overlays/pause_overlay.dart'
     show PauseOverlay;
 import 'package:quiz_crash/presentation/overlays/question_overlay.dart'
     show QuestionOverlay;
+import 'package:quiz_crash/presentation/overlays/error_overlay.dart'
+    show ErrorOverlay;
 import 'package:quiz_crash/presentation/screens/game_over_screen.dart'
     show GameOverScreen;
 import 'package:quiz_crash/presentation/screens/menu_screen.dart'
@@ -50,6 +52,7 @@ class GameScreen extends StatelessWidget {
         QuizCrashGame.overlayPause: (ctx, g) => PauseOverlay(game: g),
         QuizCrashGame.overlayMenu: (ctx, g) => MenuScreen(game: g),
         QuizCrashGame.overlayGameOver: (ctx, g) => GameOverScreen(game: g),
+        QuizCrashGame.overlayError: (ctx, g) => ErrorOverlay(game: g),
       },
     );
   }
