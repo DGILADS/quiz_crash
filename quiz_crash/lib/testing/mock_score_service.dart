@@ -5,8 +5,8 @@ import 'package:quiz_crash/domain/entities/quiz_result.dart';
 
 class MockScoreService implements IScoreService {
   @override
-  int calculatePoints(
-      int basePoints, double remainingRatio, int streak, double multiplier) {
+  int calculatePoints(int basePoints, double remainingRatio, int streak,
+      double multiplier, double maxTimeBonus) {
     final streakBonus = streak * 25;
     return (basePoints * remainingRatio * multiplier).round() + streakBonus;
   }
@@ -19,14 +19,16 @@ class MockScoreService implements IScoreService {
   }
 
   @override
-  Player applyCorrect(Player player, QuizResult result, GameConfig config) {
-    final multiplier =
-        calculateMultiplier(player.streak, config.score.maxStreak, config.score.maxMultiplier);
+  Player applyCorrect(
+      Player player, QuizResult result, double remainingRatio, GameConfig config) {
+    final multiplier = calculateMultiplier(
+        player.streak, config.score.maxStreak, config.score.maxMultiplier);
     final points = calculatePoints(
       config.score.basePoints,
-      1.0,
+      remainingRatio,
       player.streak,
       multiplier,
+      config.score.maxTimeBonus,
     );
     return player.addCorrect(result).copyWith(score: player.score + points);
   }

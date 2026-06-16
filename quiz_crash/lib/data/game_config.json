@@ -6,7 +6,7 @@
   "phases": [
     {
       "id": 1,
-      "time": 30,
+      "time": 60,
       "meteor_speed": 1.0,
       "score_multiplier": 1.0,
       "min_net_correct": 0,
@@ -14,34 +14,34 @@
     },
     {
       "id": 2,
-      "time": 28,
+      "time": 50,
       "meteor_speed": 1.2,
       "score_multiplier": 1.2,
-      "min_net_correct": 3,
+      "min_net_correct": 6,
       "difficulty": "easy"
     },
     {
       "id": 3,
-      "time": 25,
+      "time": 40,
       "meteor_speed": 1.5,
       "score_multiplier": 1.5,
-      "min_net_correct": 4,
+      "min_net_correct": 8,
       "difficulty": "medium"
     },
     {
       "id": 4,
-      "time": 22,
+      "time": 30,
       "meteor_speed": 1.8,
       "score_multiplier": 2.0,
-      "min_net_correct": 4,
+      "min_net_correct": 8,
       "difficulty": "medium"
     },
     {
       "id": 5,
-      "time": 18,
+      "time": 20,
       "meteor_speed": 2.2,
       "score_multiplier": 3.0,
-      "min_net_correct": 5,
+      "min_net_correct": 10,
       "difficulty": "hard"
     }
   ],
@@ -49,10 +49,11 @@
     "base_points": 100,
     "streak_bonus": 25,
     "max_streak": 5,
-    "max_multiplier": 3.0
+    "max_multiplier": 3.0,
+    "max_time_bonus": 60
   },
   "penalty": {
-    "wrong_answer_time_loss": 3,
+    "wrong_answer_time_loss": 5,
     "wrong_answer_net_loss": 0.5
   },
   "debounce": {

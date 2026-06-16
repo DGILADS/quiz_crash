@@ -57,12 +57,14 @@ class ScoreConfig {
   final int streakBonus;
   final int maxStreak;
   final double maxMultiplier;
+  final double maxTimeBonus;
 
   const ScoreConfig({
     required this.basePoints,
     required this.streakBonus,
     required this.maxStreak,
     required this.maxMultiplier,
+    this.maxTimeBonus = 60.0,
   });
 
   factory ScoreConfig.fromJson(Map<String, dynamic> json) => ScoreConfig(
@@ -70,6 +72,7 @@ class ScoreConfig {
         streakBonus: (json['streak_bonus'] as num).toInt(),
         maxStreak: (json['max_streak'] as num).toInt(),
         maxMultiplier: (json['max_multiplier'] as num).toDouble(),
+        maxTimeBonus: (json['max_time_bonus'] as num?)?.toDouble() ?? 60.0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -77,6 +80,7 @@ class ScoreConfig {
         'streak_bonus': streakBonus,
         'max_streak': maxStreak,
         'max_multiplier': maxMultiplier,
+        'max_time_bonus': maxTimeBonus,
       };
 }
 

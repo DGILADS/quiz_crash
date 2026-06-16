@@ -167,8 +167,14 @@ class PlayingState implements IGameState {
     final ctx = game.context!;
     usedQuestionIds.add(currentQuestion!.id);
 
+    // Compute remaining time ratio for score bonus (real timer state, not 1.0).
+    final limit = ctx.timerService.limit;
+    final remainingRatio =
+        limit > 0 ? (ctx.timerService.remaining / limit).clamp(0.0, 1.0) : 0.0;
+
     // Apply score.
-    player = ctx.scoreService.applyCorrect(player, result, ctx.config);
+    player =
+        ctx.scoreService.applyCorrect(player, result, remainingRatio, ctx.config);
 
     // Green particle burst at meteor position.
     _emitParticles(const Color(0xFF4CAF50), 8);

@@ -78,7 +78,7 @@ void main() {
       final player = Player(score: 0, streak: 2, correctAnswers: 5);
       final config = _testConfig();
 
-      final updated = service.applyCorrect(player, _result, config);
+      final updated = service.applyCorrect(player, _result, 1.0, config);
 
       expect(updated.streak, 3);
       expect(updated.correctAnswers, 6);
@@ -101,20 +101,20 @@ void main() {
   });
 
   group('calculatePoints', () {
-    test('ratio=1.0 gives full time bonus', () {
-      // basePoints=100, bonusVelocidade = (1.0 * 100).floor() = 100
+    test('ratio=1.0 gives full time bonus (capped at maxTimeBonus)', () {
+      // basePoints=100, bonusVelocidade = (1.0 * 60).floor() = 60 (capped)
       // bonusStreak = min(3, 5) * 25 = 75
       // multiplier = 1.0 + (3/5)*(3.0-1.0) = 2.2
-      // total = (100 + 100 + 75) * 2.2 = 275 * 2.2 = 605.0 → 605
-      final points = service.calculatePoints(100, 1.0, 3, 2.2);
-      expect(points, 605);
+      // total = (100 + 60 + 75) * 2.2 = 235 * 2.2 = 517.0 → 517
+      final points = service.calculatePoints(100, 1.0, 3, 2.2, 60);
+      expect(points, 517);
     });
 
     test('ratio=0.0 gives no time bonus, just base+streak', () {
-      // basePoints=100, bonusVelocidade = (0.0 * 100).floor() = 0
+      // basePoints=100, bonusVelocidade = (0.0 * 60).floor() = 0
       // bonusStreak = min(3, 5) * 25 = 75
       // total = (100 + 0 + 75) * 2.2 = 175 * 2.2 = 385.0 → 385
-      final points = service.calculatePoints(100, 0.0, 3, 2.2);
+      final points = service.calculatePoints(100, 0.0, 3, 2.2, 60);
       expect(points, 385);
     });
   });

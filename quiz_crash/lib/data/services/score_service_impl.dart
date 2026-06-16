@@ -15,8 +15,11 @@ class ScoreServiceImpl implements IScoreService {
     double remainingRatio,
     int streak,
     double multiplier,
+    double maxTimeBonus,
   ) {
-    final bonusVelocidade = (remainingRatio * 100).floor();
+    final cappedRatio = remainingRatio.clamp(0.0, 1.0);
+    final bonusVelocidade =
+        (cappedRatio * maxTimeBonus).clamp(0.0, maxTimeBonus).floor();
     final bonusStreak = min(streak, _maxStreak) * _streakBonus;
     return ((basePoints + bonusVelocidade + bonusStreak) * multiplier).floor();
   }
@@ -32,7 +35,8 @@ class ScoreServiceImpl implements IScoreService {
   }
 
   @override
-  Player applyCorrect(Player player, QuizResult result, GameConfig config) {
+  Player applyCorrect(
+      Player player, QuizResult result, double remainingRatio, GameConfig config) {
     final multiplier = calculateMultiplier(
       player.streak,
       config.score.maxStreak,
@@ -40,9 +44,10 @@ class ScoreServiceImpl implements IScoreService {
     );
     final points = calculatePoints(
       config.score.basePoints,
-      1.0,
+      remainingRatio,
       player.streak,
       multiplier,
+      config.score.maxTimeBonus,
     );
     return player.addCorrect(result).copyWith(score: player.score + points);
   }
