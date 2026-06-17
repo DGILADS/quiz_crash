@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:quiz_crash/core/app_colors.dart';
+import 'package:quiz_crash/core/motion_constants.dart';
+
 /// Feedback visual breve exibido após o jogador responder uma pergunta.
 ///
 /// Aparece durante [PlayingState] com um debounce visual de 300 ms
@@ -41,10 +44,10 @@ class _FeedbackOverlayState extends State<FeedbackOverlay>
   @override
   void initState() {
     super.initState();
-    // Controlador de animação com duração total de 800 ms.
+    // Controlador de animação com duração total via MotionConstants.
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: MotionConstants.feedbackDurationMs),
     );
 
     // Escala: 0.5 → 1.2 → 1.0 durante os primeiros 37.5% da animação (≈300 ms).
@@ -103,7 +106,7 @@ class _FeedbackOverlayState extends State<FeedbackOverlay>
         child: Text(
           widget.isCorrect ? '\u{2713}' : '\u{2717}',
           style: TextStyle(
-            color: widget.isCorrect ? Colors.green : Colors.red,
+            color: widget.isCorrect ? AppColors.correct : AppColors.wrong,
             fontSize: 80,
             fontWeight: FontWeight.bold,
           ),

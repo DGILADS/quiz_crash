@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:quiz_crash/core/app_colors.dart';
+import 'package:quiz_crash/core/app_spacing.dart';
+import 'package:quiz_crash/core/motion_constants.dart';
+
 /// Indicador de sequência de acertos consecutivos (streak) e
 /// multiplicador de pontuação.
 ///
@@ -56,10 +60,11 @@ class _StreakIndicatorState extends State<StreakIndicator>
     _scaleController?.dispose();
     _scaleController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: MotionConstants.streakScaleMs),
     );
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _scaleController!, curve: Curves.elasticOut),
+      CurvedAnimation(
+          parent: _scaleController!, curve: MotionConstants.elasticCurve),
     );
     _scaleController!.forward();
     setState(() {});
@@ -70,6 +75,36 @@ class _StreakIndicatorState extends State<StreakIndicator>
   void dispose() {
     _scaleController?.dispose();
     super.dispose();
+  }
+
+  /// Escalada de cor do indicador de streak em função do nível de combo.
+  ///
+  /// Tiers (3 níveis, usando os tokens existentes do design system):
+  ///   - streak 0-2 → [AppColors.streakBase]  (orange)   — pegou o ritmo.
+  ///   - streak 3-4 → [AppColors.streakHot]   (deepOrange) — esquentando.
+  ///   - streak 5+  → [AppColors.streakMax]   (red)       — pegando fogo.
+  ///
+  /// O glow é aplicado separadamente por [_streakShadows] para que a
+  /// aura acompanhe a cor do tier ativo.
+  Color _streakColor(int streak) {
+    if (streak >= 5) return AppColors.streakMax;
+    if (streak >= 3) return AppColors.streakHot;
+    return AppColors.streakBase;
+  }
+
+  /// Aura (shadow) ao redor do número de streak em combos altos.
+  ///
+  /// - streak < 3  → sem aura (texto plano).
+  /// - streak 3-4  → glow suave (blurRadius 8) na cor do tier.
+  /// - streak >= 5 → glow intenso (blurRadius 12) na cor do tier.
+  ///
+  /// A cor do shadow sempre reflete o tier atual para que a sensação
+  /// de calor cresça progressivamente com o combo.
+  List<Shadow>? _streakShadows(int streak) {
+    if (streak < 3) return null;
+    final color = _streakColor(streak).withValues(alpha: 0.6);
+    final blur = streak >= 5 ? 12.0 : 8.0;
+    return [Shadow(color: color, blurRadius: blur)];
   }
 
   /// Renderiza o indicador de streak: invisível se streak < 1,
@@ -94,21 +129,22 @@ class _StreakIndicatorState extends State<StreakIndicator>
       children: [
           Text(
             '\u{1F525} x${widget.streak}',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Orbitron',
-              color: Colors.orange,
+              color: _streakColor(widget.streak),
               fontSize: 20,
               fontWeight: FontWeight.bold,
+              shadows: _streakShadows(widget.streak),
             ),
         ),
         // Multiplicador só aparece quando > 1 (ex.: "2x", "3x").
         if (widget.multiplier > 1) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             '${widget.multiplier}x',
             style: const TextStyle(
               fontFamily: 'Orbitron',
-              color: Color(0xFFFFD700), // Dourado para destaque.
+              color: AppColors.gold, // Dourado para destaque.
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:quiz_crash/core/app_colors.dart';
+import 'package:quiz_crash/core/app_spacing.dart';
+import 'package:quiz_crash/core/button_styles.dart';
+import 'package:quiz_crash/core/motion_constants.dart';
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
@@ -33,10 +37,10 @@ class _MenuScreenState extends State<MenuScreen>
     // Animação de fade-in para o título — 800ms com curva easeOut.
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: MotionConstants.menuFadeMs),
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+      CurvedAnimation(parent: _controller, curve: MotionConstants.appearCurve),
     );
     _controller.forward();
   }
@@ -53,8 +57,8 @@ class _MenuScreenState extends State<MenuScreen>
   @override
   Widget build(BuildContext context) {
     return Container(
-      // Fundo preto com 85% de opacidade para manter o jogo visível por trás.
-      color: Colors.black.withValues(alpha: 0.85),
+      // Fundo semi-transparente para manter o jogo visível por trás.
+      color: AppColors.surfaceWithOpacity(0.85),
       child: Column(
         children: [
           const Spacer(flex: 3),
@@ -65,50 +69,48 @@ class _MenuScreenState extends State<MenuScreen>
               'QUIZ CRASH',
               style: TextStyle(
                 fontFamily: 'Orbitron',
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 48,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 4,
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           // Subtítulo descritivo do tema do jogo.
           const Text(
             'Salve a Terra respondendo perguntas de ciência!',
             style: TextStyle(
-              color: Colors.white70,
+              color: AppColors.textSecondary,
               fontSize: 18,
             ),
             textAlign: TextAlign.center,
           ),
-          const Spacer(flex: 2),
+          const Spacer(flex: 1),
           // Botão "JOGAR" — emite GameEvent.start via EventBus para iniciar o jogo.
           // A transição é gerenciada por QuizCrashGame._processEvent() no core.
           ElevatedButton(
             onPressed: () => widget.game.eventBus.emit(GameEvent.start),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 18),
-              textStyle: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+            style: AppButtonStyles.large,
             child: const Text('JOGAR'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          // Botão "COMO JOGAR" — abre o overlay de instruções (F2.6).
+          // O id do overlay é registrado por F2.2 em QuizCrashGame.overlayInstructions.
+          ElevatedButton(
+            onPressed: () => widget.game
+                .showOverlay(QuizCrashGame.overlayInstructions),
+            style: AppButtonStyles.secondary,
+            child: const Text('COMO JOGAR'),
           ),
           const Spacer(flex: 3),
           // Texto de versão fixado no rodapé (cor discreta para não distrair).
           const Padding(
-            padding: EdgeInsets.only(bottom: 24),
+            padding: EdgeInsets.only(bottom: AppSpacing.xl),
             child: Text(
               'versão 1.0.0',
               style: TextStyle(
-                color: Colors.white38,
+                color: AppColors.textMuted,
                 fontSize: 14,
               ),
             ),

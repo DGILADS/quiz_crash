@@ -18,15 +18,16 @@ import 'package:flame/sprite.dart' show Sprite;
 ///
 /// Use [burst] para emitir um conjunto de partículas em [origin].
 class ParticleComponent extends PositionComponent {
+  final Random _rng = Random();
+
   /// Cria [count] partículas em [origin] com a [color] especificada.
   ///
   /// Cada partícula recebe ângulo aleatório (0 a 2π) e velocidade entre
   /// 60 e 180 px/s, resultando em dispersão radial.
   void burst(Vector2 origin, int count, Color color) {
-    final rng = Random();
     for (int i = 0; i < count; i++) {
-      final angle = rng.nextDouble() * 2 * pi;
-      final speed = 60 + rng.nextDouble() * 120;
+      final angle = _rng.nextDouble() * 2 * pi;
+      final speed = 60 + _rng.nextDouble() * 120;
       final velocity = Vector2(cos(angle) * speed, sin(angle) * speed);
       add(_Particle(origin, velocity, color));
     }

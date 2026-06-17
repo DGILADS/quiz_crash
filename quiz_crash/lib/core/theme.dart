@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+import 'app_spacing.dart';
+import 'button_styles.dart';
+import 'motion_constants.dart';
+
 /// Tema escuro customizado do Quiz Crash (Material 3).
 ///
 /// Sistema de fontes:
@@ -30,20 +35,20 @@ class QuizCrashTheme {
           fontWeight: FontWeight.w700,
           fontSize: 48,
           letterSpacing: 4,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         displayMedium: const TextStyle(
           fontFamily: 'Orbitron',
           fontWeight: FontWeight.w700,
           fontSize: 42,
           letterSpacing: 3,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         displaySmall: const TextStyle(
           fontFamily: 'Orbitron',
           fontWeight: FontWeight.w700,
           fontSize: 40,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
 
         // ── HUD / Score (Orbitron Bold, tabular figures) ──
@@ -67,7 +72,7 @@ class QuizCrashTheme {
           fontWeight: FontWeight.w700,
           fontSize: 24,
           fontFeatures: [FontFeature.tabularFigures()],
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
 
         // ── Rótulos de botões (Inter SemiBold) ──
@@ -75,17 +80,17 @@ class QuizCrashTheme {
         labelLarge: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 24,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         labelMedium: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 20,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         labelSmall: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 18,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
 
         // ── Corpo / Instruções (Inter Regular) ──
@@ -93,17 +98,17 @@ class QuizCrashTheme {
         bodyLarge: const TextStyle(
           fontWeight: FontWeight.w400,
           fontSize: 20,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         bodyMedium: const TextStyle(
           fontWeight: FontWeight.w400,
           fontSize: 18,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         bodySmall: const TextStyle(
           fontWeight: FontWeight.w400,
           fontSize: 14,
-          color: Colors.white70,
+          color: AppColors.textSecondary,
         ),
 
         // ── Labels / Chips (Inter SemiBold) ──
@@ -111,14 +116,16 @@ class QuizCrashTheme {
         titleMedium: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 20,
-          color: Colors.white70,
+          color: AppColors.textSecondary,
         ),
         titleSmall: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 16,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
       ),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: AppButtonStyles.primary),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: AppButtonStyles.outlined),
     );
   }
 }

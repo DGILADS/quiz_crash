@@ -84,6 +84,12 @@ class _StateMachineSimulator {
       case GameEvent.answerSelected:
       case GameEvent.phaseUp:
         break;
+      // Internal shortcut events (startPlay, playReady) added in F2.2 are
+      // handled by QuizCrashGame._processEvent before canTransitionTo;
+      // this simulator mirrors only the player-driven transitions and
+      // silently ignores internal events.
+      default:
+        break;
     }
   }
 }

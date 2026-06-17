@@ -42,5 +42,17 @@ enum GameEvent {
 
   /// Erro durante o carregamento dos dados do jogo.
   /// Emitido por [LoadingState] quando o carregamento das perguntas falha.
-  error;
+  error,
+
+  /// Inicia uma nova partida direto, sem passar pelo menu.
+  /// Emitido pelo botão "Jogar Novamente" na [GameOverScreen] para que o
+  /// jogador entre em jogo imediatamente após um game over.
+  startPlay,
+
+  /// Carregamento concluído e o jogo deve começar a jogar.
+  /// Emitido por [LoadingState] quando [LoadingState.playAfterLoad] é
+  /// `true` e as perguntas foram carregadas com sucesso — sinaliza que
+  /// a máquina de estados pode saltar o [MenuState] e ir direto para
+  /// [PlayingState].
+  playReady;
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:quiz_crash/core/app_colors.dart';
+import 'package:quiz_crash/core/app_spacing.dart';
+
 /// Botão de alternativa para uma pergunta do quiz.
 ///
 /// Renderiza o texto da alternativa prefixado com "A)", "B)", "C)" ou "D)"
@@ -20,6 +23,16 @@ class AnswerButton extends StatelessWidget {
   final bool? isCorrect;
 
   static const List<String> _prefixes = ['A', 'B', 'C', 'D'];
+
+  /// Estilo do texto da alternativa — Inter 18 w500 (corpo/legibilidade
+  /// mobile). Reduzido de 20 para 18 para caber melhor no grid 2x2 em
+  /// telas estreitas (~360px).
+  static const TextStyle _answerTextStyle = TextStyle(
+    fontFamily: 'Inter',
+    fontSize: 18,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
 
   const AnswerButton({
     super.key,
@@ -52,19 +65,14 @@ class AnswerButton extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpacing.md),
         ),
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        padding: AppSpacing.buttonPadding,
         child: Text(
           // Prefixo A), B), C) ou D) conforme o índice (0-3).
           '${_prefixes[index]}) $label',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
-            height: 1.2,
-          ),
+          style: _answerTextStyle.copyWith(height: 1.2),
           textAlign: TextAlign.center,
           softWrap: true,
           // Garante altura consistente do texto mesmo com fontes que variam.

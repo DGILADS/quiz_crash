@@ -1,3 +1,4 @@
+import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/components/explosion_component.dart'
@@ -41,6 +42,11 @@ class GameOverState implements IGameState {
       final explosion = ExplosionComponent();
       game.add(explosion);
       explosion.play(meteorPos);
+      // Camera shake forte — explosão é o evento de maior impacto visual.
+      game.shakeCamera(
+        MotionConstants.cameraShakeExplosion,
+        MotionConstants.cameraShakeExplosionMs,
+      );
     }
 
     // Áudio: explosão seguida de som de game-over.

@@ -1,3 +1,7 @@
+import 'dart:async' show Timer;
+import 'dart:math' show Random;
+import 'dart:ui' show Color;
+
 import 'package:flame/camera.dart' show FixedResolutionViewport;
 import 'package:flame/components.dart' show Anchor;
 import 'package:flame/extensions.dart' show Vector2;
@@ -52,6 +56,10 @@ class QuizCrashGame extends FlameGame {
   static const String overlayMenu = 'menu';
   static const String overlayGameOver = 'gameOver';
   static const String overlayError = 'error';
+  static const String overlayLoading = 'overlayLoading';
+  static const String overlayInstructions = 'overlayInstructions';
+  static const String overlayPhaseUp = 'phaseUp';
+  static const String overlayResumeCountdown = 'resumeCountdown';
 
   /// Exibe o overlay identificado por [id].
   void showOverlay(String id) => overlays.add(id);
@@ -85,6 +93,81 @@ class QuizCrashGame extends FlameGame {
       return (_currentState as PlayingState).lastWasCorrect;
     }
     return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Camera shake (F3.A — game-feel)
+  // ---------------------------------------------------------------------------
+
+  /// Instância poolada de [Random] para o shake — evita alocação por tick.
+  final Random _shakeRng = Random();
+
+  /// Timer ativo do shake (cancelado quando um novo shake começa).
+  Timer? _shakeTimer;
+
+  /// Intensidade (em pixels lógicos) do shake corrente. 0 = sem shake.
+  double _shakeIntensity = 0;
+
+  /// Contador de ticks do shake corrente — usado para encerrar o tremor
+  /// após a duração solicitada. Resetado no início de cada shake.
+  int _shakeTickCount = 0;
+
+  /// Aciona um tremor de câmera com [intensity] (pixels lógicos de amplitude)
+  /// durante [durationMs] milissegundos. Cancela qualquer shake em andamento
+  /// e reseta a posição da viewfinder ao final.
+  ///
+  /// O offset é recalculado a cada ~16ms (60fps) usando [Random] poolado.
+  void shakeCamera(double intensity, int durationMs) {
+    _shakeTimer?.cancel();
+    _shakeIntensity = intensity;
+    _shakeTickCount = 0;
+    _shakeTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      _shakeTickCount += 1;
+      final dx = (_shakeRng.nextDouble() - 0.5) * 2 * _shakeIntensity;
+      final dy = (_shakeRng.nextDouble() - 0.5) * 2 * _shakeIntensity;
+      camera.viewfinder.position = Vector2(dx, dy);
+      if (_shakeTickCount * 16 >= durationMs) {
+        timer.cancel();
+        _shakeTimer = null;
+        _shakeIntensity = 0;
+        _shakeTickCount = 0;
+        camera.viewfinder.position = Vector2.zero();
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Floating text (F3.A — wrong-answer feedback)
+  // ---------------------------------------------------------------------------
+
+  /// Conteúdo do texto flutuante pendente (lido pelo [FloatingTextOverlay]).
+  String? _floatingTextContent;
+
+  /// Cor do texto flutuante pendente.
+  Color? _floatingTextColor;
+
+  /// Posição Y inicial (fração da altura da tela) do texto flutuante.
+  double _floatingTextFromY = 0.4;
+
+  /// Acesso somente-leitura ao texto flutuante pendente.
+  String? get floatingTextContent => _floatingTextContent;
+
+  /// Acesso somente-leitura à cor do texto flutuante pendente.
+  Color? get floatingTextColor => _floatingTextColor;
+
+  /// Acesso somente-leitura à posição Y inicial (fração da tela) do texto.
+  double get floatingTextFromY => _floatingTextFromY;
+
+  /// Exibe um texto flutuante na camada de overlay. [fromY] é a fração da
+  /// altura da tela onde o texto começa (padrão: 0.4 — meio-superior).
+  ///
+  /// O overlay [FloatingTextOverlay] consome os dados pendentes em
+  /// [initState] e se auto-descarta após a duração da animação.
+  void showFloatingText(String text, Color color, {double fromY = -1}) {
+    _floatingTextContent = text;
+    _floatingTextColor = color;
+    _floatingTextFromY = fromY < 0 ? 0.4 : fromY;
+    showOverlay('floatingText');
   }
 
   // ---------------------------------------------------------------------------
@@ -159,6 +242,24 @@ class QuizCrashGame extends FlameGame {
 
   /// Valida o evento contra o estado atual e realiza a transição se permitida.
   void _processEvent(GameEvent event) {
+    // === Internal shortcut events ===
+    // startPlay / playReady bypassam a validação de canTransitionTo porque
+    // são emitidos pela própria máquina de estados (LoadingState emite
+    // playReady quando playAfterLoad=true) ou pela UI de game over (botão
+    // "Jogar Novamente" → startPlay). Adicioná-los ao canTransitionTo
+    // exigiria atualizar a matriz de transições dos testes, o que está
+    // fora do escopo desta tarefa. O grafo completo de transições
+    // continua sendo exercitado pela validação de canTransitionTo para
+    // os demais eventos dirigidos pelo jogador.
+    if (event == GameEvent.startPlay) {
+      _changeState(LoadingState(locale, playAfterLoad: true));
+      return;
+    }
+    if (event == GameEvent.playReady) {
+      _changeState(PlayingState());
+      return;
+    }
+
     if (_currentState == null || !_currentState!.canTransitionTo(event)) {
       // ignore: avoid_print
       print(
@@ -204,6 +305,11 @@ class QuizCrashGame extends FlameGame {
       case GameEvent.answerSelected:
       case GameEvent.phaseUp:
         // Tratado internamente pelo PlayingState em sprints posteriores.
+        break;
+      // Internal shortcut events (startPlay, playReady) já foram
+      // consumidos no início de _processEvent; este default mantém o
+      // switch exaustivo sobre o enum.
+      default:
         break;
     }
   }

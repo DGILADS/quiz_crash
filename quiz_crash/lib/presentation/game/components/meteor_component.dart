@@ -46,6 +46,7 @@ class MeteorComponent extends PositionComponent
   bool _shaking = false;
   double _shakeTimer = 0;
   final Vector2 _shakeOffset = Vector2.zero();
+  final Random _shakeRng = Random();
 
   MeteorComponent({required this.meteor}) : super();
 
@@ -76,8 +77,8 @@ class MeteorComponent extends PositionComponent
         _shakeOffset.setValues(0, 0);
       } else {
         _shakeOffset.setValues(
-          (Random().nextDouble() - 0.5) * 10,
-          (Random().nextDouble() - 0.5) * 10,
+          (_shakeRng.nextDouble() - 0.5) * 10,
+          (_shakeRng.nextDouble() - 0.5) * 10,
         );
       }
     }

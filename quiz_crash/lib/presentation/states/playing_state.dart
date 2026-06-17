@@ -1,8 +1,10 @@
 import 'dart:math' show Random;
 import 'dart:ui' show Color;
 
+import 'package:quiz_crash/core/app_colors.dart' show AppColors;
 import 'package:quiz_crash/core/constants.dart'
     show GameConstants, MeteorConstants;
+import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
 import 'package:quiz_crash/domain/entities/meteor.dart' show Meteor;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/entities/question.dart' show Question;
@@ -216,11 +218,23 @@ class PlayingState implements IGameState {
     player =
         ctx.scoreService.applyCorrect(player, result, remainingRatio, ctx.config);
 
+    // Quantidade de partículas escala com o streak atual (após este acerto).
+    // streak 0 → 8 partículas, streak 5 → 18. Reforça visualmente a
+    // "esquentar" do jogador conforme a sequência de acertos cresce.
+    final burstCount =
+        8 + player.streak.clamp(0, 5) * 2;
+
     // Partículas verdes na posição do meteoro — feedback visual de acerto.
-    _emitParticles(const Color(0xFF4CAF50), 8);
+    _emitParticles(const Color(0xFF4CAF50), burstCount);
 
     // Som de acerto.
     ctx.audioService.playCorrect();
+
+    // Camera shake curto — acerto dá um "tap" visual de recompensa.
+    game.shakeCamera(
+      MotionConstants.cameraShakeCorrect,
+      MotionConstants.cameraShakeCorrectMs,
+    );
 
     // Remove o meteoro atual e cria um novo (respawn).
     // O meteoro desaparece ao acertar — recompensa visual.
@@ -236,6 +250,8 @@ class PlayingState implements IGameState {
       ctx.timerService.reset(newPhase.timeSeconds.toDouble());
       ctx.audioService.playPhaseUp();
       game.eventBus.emit(GameEvent.phaseUp);
+      // Banner "FASE N" centralizado com elastic-out — polpa visual.
+      game.showOverlay(QuizCrashGame.overlayPhaseUp);
     }
   }
 
@@ -251,11 +267,23 @@ class PlayingState implements IGameState {
     // Efeito de tremor no meteoro — feedback visual de erro.
     _meteorComponent?.shake();
 
-    // Partículas vermelhas — quantidade menor que acerto (4 vs 8).
+    // Partículas vermelhas — quantidade menor que acerto (4 vs 8+).
     _emitParticles(const Color(0xFFF44336), 4);
 
     // Som de erro.
     ctx.audioService.playWrong();
+
+    // Camera shake mais intenso — erro "sacode" a tela.
+    game.shakeCamera(
+      MotionConstants.cameraShakeWrong,
+      MotionConstants.cameraShakeWrongMs,
+    );
+
+    // Texto flutuante "−Ns" no centro-superior — indica perda de tempo.
+    game.showFloatingText(
+      '−${ctx.config.penalty.wrongAnswerTimeLoss.toInt()}s',
+      AppColors.wrong,
+    );
 
     // Penalidade de tempo: reduz o timer em X segundos (configurável).
     // tick com valor negativo = reduz o tempo restante.

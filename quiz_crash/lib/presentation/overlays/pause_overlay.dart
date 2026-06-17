@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:quiz_crash/core/app_colors.dart';
+import 'package:quiz_crash/core/app_spacing.dart';
+import 'package:quiz_crash/core/button_styles.dart';
+import 'package:quiz_crash/core/motion_constants.dart';
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
@@ -14,7 +18,7 @@ import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
 /// cada frame.
 ///
 /// Layout:
-///   - Fundo preto com 70% de opacidade.
+///   - Fundo dark gray com 70% de opacidade.
 ///   - Texto "PAUSADO" centralizado (fonte Orbitron, 40 px).
 ///   - Botão "Continuar" → emite [GameEvent.resume].
 ///   - Botão "Sair" → emite [GameEvent.quit].
@@ -37,14 +41,14 @@ class _PauseOverlayState extends State<PauseOverlay>
   @override
   void initState() {
     super.initState();
-    // Controlador de animação configurado para 300 ms.
+    // Controlador de animação configurado via MotionConstants.
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: MotionConstants.pauseFadeMs),
     );
-    // Fade-in: opacidade de 0.0 → 1.0 com curva easeIn.
+    // Fade-in: opacidade de 0.0 → 1.0 com curva appearCurve (easeOut).
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
+      CurvedAnimation(parent: _controller, curve: MotionConstants.appearCurve),
     );
     // Dispara a animação assim que o overlay é montado.
     _controller.forward();
@@ -61,8 +65,8 @@ class _PauseOverlayState extends State<PauseOverlay>
     return FadeTransition(
       opacity: _fadeAnimation,
       child: Container(
-        // Fundo preto semitransparente cobre toda a tela do jogo.
-        color: Colors.black.withValues(alpha: 0.7),
+        // Fundo dark gray semitransparente cobre toda a tela do jogo.
+        color: AppColors.withAlpha(AppColors.surfaceDeep, 0.7),
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -72,54 +76,64 @@ class _PauseOverlayState extends State<PauseOverlay>
                 'PAUSADO',
                 style: TextStyle(
                   fontFamily: 'Orbitron',
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 40,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: AppSpacing.huge),
               // Botão "Continuar" — emite GameEvent.resume via eventBus.
               // O estado PausedState faz exit e restaura o PlayingState salvo.
               ElevatedButton(
                 onPressed: () =>
                     widget.game.eventBus.emit(GameEvent.resume),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4CAF50),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 48,
-                    vertical: 16,
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                style: AppButtonStyles.primary,
                 child: const Text('Continuar'),
               ),
-              const SizedBox(height: 20),
-              // Botão "Sair" — emite GameEvent.quit via eventBus.
+              const SizedBox(height: AppSpacing.lg + AppSpacing.xs),
+              // Botão "Sair" — exibe confirmação antes de emitir GameEvent.quit.
               // Retorna ao MenuState, descartando a partida atual.
               ElevatedButton(
-                onPressed: () => widget.game.eventBus.emit(GameEvent.quit),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF44336),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 48,
-                    vertical: 16,
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: AppColors.surface,
+                      title: const Text(
+                        'Sair da partida?',
+                        style: TextStyle(
+                          fontFamily: 'Orbitron',
+                          color: AppColors.textPrimary,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      content: const Text(
+                        'Seu progresso atual será perdido.',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 16,
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          style: AppButtonStyles.outlined,
+                          child: const Text('Cancelar'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            widget.game.eventBus.emit(GameEvent.quit);
+                          },
+                          style: AppButtonStyles.danger,
+                          child: const Text('Sair'),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                style: AppButtonStyles.danger,
                 child: const Text('Sair'),
               ),
             ],

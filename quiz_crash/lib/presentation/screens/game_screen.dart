@@ -6,12 +6,20 @@ import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
 import 'package:quiz_crash/presentation/overlays/feedback_overlay.dart'
     show FeedbackOverlay;
+import 'package:quiz_crash/presentation/overlays/floating_text_overlay.dart'
+    show FloatingTextOverlay;
 import 'package:quiz_crash/presentation/overlays/hud_overlay.dart'
     show HudOverlay;
+import 'package:quiz_crash/presentation/overlays/loading_overlay.dart'
+    show LoadingOverlay;
 import 'package:quiz_crash/presentation/overlays/pause_overlay.dart'
     show PauseOverlay;
+import 'package:quiz_crash/presentation/overlays/phase_up_banner.dart'
+    show PhaseUpBanner;
 import 'package:quiz_crash/presentation/overlays/question_overlay.dart'
     show QuestionOverlay;
+import 'package:quiz_crash/presentation/overlays/resume_countdown_overlay.dart'
+    show ResumeCountdownOverlay;
 import 'package:quiz_crash/presentation/overlays/error_overlay.dart'
     show ErrorOverlay;
 import 'package:quiz_crash/presentation/screens/game_over_screen.dart'
@@ -47,6 +55,7 @@ class GameScreen extends StatelessWidget {
         QuizCrashGame.overlayHud: (ctx, g) => HudOverlay(
               player: g.currentPlayer,
               timerService: g.context!.timerService,
+              onPause: () => game.inputHandler.onTapPause(),
             ),
         // Pergunta: painel com enunciado e alternativas (visível durante PlayingState).
         QuizCrashGame.overlayQuestion: (ctx, g) {
@@ -71,6 +80,23 @@ class GameScreen extends StatelessWidget {
         QuizCrashGame.overlayGameOver: (ctx, g) => GameOverScreen(game: g),
         // Erro: tela de fallback quando os dados não podem ser carregados.
         QuizCrashGame.overlayError: (ctx, g) => ErrorOverlay(game: g),
+        // Loading: indicador de progresso exibido durante o LoadingState.
+        QuizCrashGame.overlayLoading: (ctx, g) => LoadingOverlay(game: g),
+        // Instructions: tutorial de como jogar. TODO(F2.6): substituir
+        // o placeholder SizedBox.shrink() pelo InstructionsOverlay real
+        // quando F2.6 criar a classe.
+        QuizCrashGame.overlayInstructions: (ctx, g) => const SizedBox.shrink(),
+        // Phase-up banner: "FASE N" com elasticOut (F3.A).
+        QuizCrashGame.overlayPhaseUp: (ctx, g) => PhaseUpBanner(
+              game: g,
+              phase: g.currentPlayer.phase + 1,
+            ),
+        // Resume countdown: "3, 2, 1, GO!" exibido ao retomar da pausa (F3.B4).
+        QuizCrashGame.overlayResumeCountdown: (ctx, g) =>
+            ResumeCountdownOverlay(game: g),
+        // Floating text: feedback rápido (ex: "−5s" em resposta errada).
+        // Lê texto/cor/Y do estado pendente de QuizCrashGame.
+        'floatingText': (ctx, g) => FloatingTextOverlay(game: g),
       },
     );
   }

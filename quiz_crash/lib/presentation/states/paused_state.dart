@@ -30,6 +30,10 @@ class PausedState implements IGameState {
 
   @override
   void exit(QuizCrashGame game) {
+    // Mostra a contagem regressiva "3, 2, 1, GO!" sobre o jogo assim
+    // que o jogador retoma. O overlay é auto-descartado pelo widget
+    // após 4 estágios (ver ResumeCountdownOverlay).
+    game.showOverlay(QuizCrashGame.overlayResumeCountdown);
     // Retoma o contador, mesmo se o destino for GameOver ou Menu.
     game.context?.timerService.resume();
     game.hideOverlay(QuizCrashGame.overlayPause);

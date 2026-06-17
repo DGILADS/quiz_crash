@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:quiz_crash/core/app_colors.dart';
+import 'package:quiz_crash/core/app_spacing.dart';
+import 'package:quiz_crash/core/motion_constants.dart';
 import 'package:quiz_crash/domain/entities/question.dart' show Question;
 import 'package:quiz_crash/presentation/widgets/answer_button.dart'
     show AnswerButton;
@@ -45,14 +48,14 @@ class _QuestionOverlayState extends State<QuestionOverlay>
   @override
   void initState() {
     super.initState();
-    // Controlador de animação configurado para 350 ms.
+    // Controlador de animação configurado via MotionConstants.
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: MotionConstants.questionAppearMs),
     );
-    // Fade-in: opacidade de 0.0 → 1.0 com curva easeIn.
+    // Fade-in: opacidade de 0.0 → 1.0 com curva appearCurve (easeOut).
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
+      CurvedAnimation(parent: _controller, curve: MotionConstants.appearCurve),
     );
     // Slide-up: deslocamento vertical de 15% da altura → posição original.
     _slideAnimation = Tween<Offset>(
@@ -77,11 +80,11 @@ class _QuestionOverlayState extends State<QuestionOverlay>
         position: _slideAnimation,
         child: Center(
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 48),
-            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.huge),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              // Fundo preto com 75% de opacidade para contraste com o jogo.
-              color: Colors.black.withValues(alpha: 0.75),
+              // Fundo dark gray 75% opacidade para contraste com o jogo.
+              color: AppColors.withAlpha(AppColors.surfaceDeep, 0.75),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -89,11 +92,13 @@ class _QuestionOverlayState extends State<QuestionOverlay>
               children: [
                 // Texto da pergunta — centralizado, fonte Inter 20 px.
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
+                  padding: const EdgeInsets.only(
+                    bottom: AppSpacing.lg + AppSpacing.xs,
+                  ),
                   child: Text(
                     widget.question.text,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -106,8 +111,8 @@ class _QuestionOverlayState extends State<QuestionOverlay>
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
+                  mainAxisSpacing: AppSpacing.md,
+                  crossAxisSpacing: AppSpacing.md,
                   childAspectRatio: 1.5,
                   physics: const NeverScrollableScrollPhysics(),
                   children: List.generate(
