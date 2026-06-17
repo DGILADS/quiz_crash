@@ -80,9 +80,10 @@ class _QuestionOverlayState extends State<QuestionOverlay>
       child: SlideTransition(
         position: _slideAnimation,
         child: Align(
-          // Posiciona o card na metade inferior da tela (centro em ~67.5%
-          // da altura) para liberar espaço para os meteoros na parte superior.
-          alignment: const Alignment(0, 0.55),
+          // Posiciona o card no terço inferior da tela (~87.5% da altura)
+          // para liberar espaço para os meteoros e HUD na parte superior.
+          // Movido 20% para baixo em relação ao posicionamento original.
+          alignment: const Alignment(0, 0.90),
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 24),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
