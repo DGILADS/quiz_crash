@@ -16,8 +16,10 @@ import 'package:quiz_crash/presentation/widgets/answer_button.dart'
 ///
 /// Layout:
 ///   - Um card semitransparente posicionado na metade inferior da tela.
-///   - Texto da pergunta no topo do card (fonte Inter, 18 px).
-///   - Quatro [AnswerButton]s dispostos em grade 2×2 com aspect ratio 2.5.
+///   - Texto da pergunta no topo do card (fonte Inter, 16 px).
+///   - Quatro [AnswerButton]s em coluna vertical (largura total), sem
+///     clipping — cada botão ocupa a altura necessária para exibir todo
+///     o texto da alternativa, inclusive respostas longas.
 ///
 /// Animação: fade-in + slide-up (350 ms) na primeira renderização.
 class QuestionOverlay extends StatefulWidget {
@@ -89,43 +91,55 @@ class _QuestionOverlayState extends State<QuestionOverlay>
               color: AppColors.withAlpha(AppColors.surfaceDeep, 0.75),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Texto da pergunta — centralizado, fonte Inter 18 px.
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Text(
-                    widget.question.text,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                // Grade 2×2 com os botões de resposta.
-                // Aspect ratio 2.5 mantém os botões compactos e evita que
-                // o card ultrapasse a área do jogo.
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 2.5,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: List.generate(
-                    widget.question.answers.length,
-                    (i) => AnswerButton(
-                      label: widget.question.answers[i],
-                      index: i,
-                      onTap: () => widget.onAnswer(i),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Texto da pergunta — centralizado, fonte Inter 16 px.
+                  // Reduzido de 18 para 16 para dar mais espaço vertical às
+                  // respostas no layout de coluna única.
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      widget.question.text,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
                   ),
-                ),
-              ],
-            ),
+                  // Botões de resposta em coluna (largura total).
+                  // Cada botão ocupa 100% da largura disponível e a altura
+                  // é determinada pelo conteúdo — sem clipping, sem corte
+                  // de texto, mesmo em respostas longas como explicações
+                  // científicas ou definições detalhadas.
+                  AnswerButton(
+                    label: widget.question.answers[0],
+                    index: 0,
+                    onTap: () => widget.onAnswer(0),
+                  ),
+                  const SizedBox(height: 8),
+                  AnswerButton(
+                    label: widget.question.answers[1],
+                    index: 1,
+                    onTap: () => widget.onAnswer(1),
+                  ),
+                  const SizedBox(height: 8),
+                  AnswerButton(
+                    label: widget.question.answers[2],
+                    index: 2,
+                    onTap: () => widget.onAnswer(2),
+                  ),
+                  const SizedBox(height: 8),
+                  AnswerButton(
+                    label: widget.question.answers[3],
+                    index: 3,
+                    onTap: () => widget.onAnswer(3),
+                  ),
+                ],
+              ),
           ),
         ),
       ),
