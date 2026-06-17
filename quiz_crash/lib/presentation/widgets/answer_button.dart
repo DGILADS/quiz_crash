@@ -24,12 +24,12 @@ class AnswerButton extends StatelessWidget {
 
   static const List<String> _prefixes = ['A', 'B', 'C', 'D'];
 
-  /// Estilo do texto da alternativa — Inter 18 w500 (corpo/legibilidade
-  /// mobile). Reduzido de 20 para 18 para caber melhor no grid 2x2 em
-  /// telas estreitas (~360px).
+  /// Estilo do texto da alternativa — Inter 16 w500.
+  /// Reduzido de 18 para 16 para garantir que respostas longas caibam
+  /// no grid 2x2 com o card posicionado na metade inferior.
   static const TextStyle _answerTextStyle = TextStyle(
     fontFamily: 'Inter',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
   );
@@ -68,7 +68,7 @@ class AnswerButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.md),
         ),
         alignment: Alignment.center,
-        padding: AppSpacing.buttonPadding,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Text(
           // Prefixo A), B), C) ou D) conforme o índice (0-3).
           '${_prefixes[index]}) $label',

@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:math' show Random;
 import 'dart:ui' show Color;
 
@@ -67,6 +68,11 @@ class PlayingState implements IGameState {
   /// Se o overlay de feedback está visível no momento.
   bool _feedbackActive = false;
 
+  /// Timer que descarta o overlay de feedback e carrega próxima pergunta
+  /// após ~1.2s. Cancelado em [exit] para evitar execução após a saída do
+  /// estado, prevenindo conflitos com a árvore de widgets durante transições.
+  Timer? _scheduledTimer;
+
   /// Acumulador para controlar o som de tick a cada 1s na zona de warning.
   /// Inicializado em -5 para garantir que o primeiro tick toque imediatamente
   /// ao entrar na zona de warning (timer < 5s).
@@ -105,9 +111,13 @@ class PlayingState implements IGameState {
 
   @override
   void exit(QuizCrashGame game) {
+    // Cancela o timer de feedback pendente — evita que o callback dispare
+    // após a transição, o que poderia corromper a árvore de overlays durante
+    // a desativação dos widgets do estado anterior.
+    _scheduledTimer?.cancel();
+    _scheduledTimer = null;
+
     // Salva a posição do meteoro para a explosão no GameOverState.
-    // Isso permite que a explosão ocorra exatamente onde o meteoro estava
-    // quando o jogo terminou (colisão ou timeout).
     if (_meteorComponent != null) {
       game.lastMeteorPosition = _meteorComponent!.position;
     }
@@ -293,10 +303,15 @@ class PlayingState implements IGameState {
   /// Aguarda ~1.2s para o jogador ver o feedback, depois remove o overlay
   /// de feedback, reseta o estado de resposta e carrega a próxima pergunta.
   ///
+  /// Usa [Timer] em vez de [Future.delayed] para que o callback pendente
+  /// possa ser cancelado em [exit], evitando execução após a saída do estado.
   /// O delay de 1.2s é fixo para dar tempo suficiente de leitura do
   /// feedback sem interromper o fluxo do jogo.
   void _scheduleNextQuestion(QuizCrashGame game) {
-    Future.delayed(const Duration(milliseconds: 1200), () {
+    _scheduledTimer?.cancel();
+    _scheduledTimer = Timer(const Duration(milliseconds: 1200), () {
+      _scheduledTimer = null;
+
       // Se o feedback já foi limpo (ex: exit foi chamado), não faz nada.
       if (!_feedbackActive) return;
       _feedbackActive = false;
@@ -360,6 +375,21 @@ class PlayingState implements IGameState {
     if (_meteorComponent != null && _particleComponent != null) {
       _particleComponent!.burst(_meteorComponent!.position, count, color);
     }
+  }
+
+  /// Restaura os componentes visuais e overlays após retornar de [PausedState].
+  ///
+  /// Quando o jogador pausa, [exit] remove o meteoro, partículas e overlays
+  /// do HUD/pergunta. Como o resume restaura o [PlayingState] salvo sem
+  /// chamar [enter] novamente (para preservar a partida em andamento), este
+  /// método re-adiciona o que foi removido, sem reinicializar o estado do
+  /// jogo (player, perguntas, pontuação).
+  void restore(QuizCrashGame game) {
+    _spawnMeteor(game);
+    _particleComponent = ParticleComponent();
+    game.add(_particleComponent!);
+    game.showOverlay(QuizCrashGame.overlayHud);
+    game.showOverlay(QuizCrashGame.overlayQuestion);
   }
 
   /// Seleciona a próxima pergunta do pool, respeitando a fase atual e

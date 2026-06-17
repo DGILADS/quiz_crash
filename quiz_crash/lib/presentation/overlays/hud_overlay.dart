@@ -16,13 +16,22 @@ import 'package:quiz_crash/presentation/widgets/timer_bar.dart' show TimerBar;
 /// recebidos como props pelo [QuizCrashGame.currentPlayer] e
 /// [QuizCrashGame.context] (Riverpod/Provider).
 ///
-/// Renderizado acima do FlameGame em uma Stack via [GameWidget.overlayBuilderMap].
+/// Renderizado acima do FlameGame em uma Stack via [GameWidget.overlayBuilderMap]
+/// em modo edge-to-edge: a status bar do sistema é transparente (ver
+/// [main]) e o canvas escuro do jogo aparece por trás dela, formando
+/// com o conteúdo desta HUD uma ÚNICA faixa unificada no topo da tela.
 ///
-/// Layout:
-///   - **Topo esquerdo:** [StreakIndicator] (contagem de streak + multiplicador).
-///   - **Topo centro:** [TimerBar] (barra de contagem regressiva).
-///   - **Topo direito:** botão de pausa + placar (texto branco, 24 px).
-///   - **Centro:** indicador de fase "FASE N" (escala de cor por intensidade).
+/// Layout (top → bottom):
+///   - **Linha 1 (HUD principal):** [StreakIndicator] + indicador de
+///     fase "FASE N" + placar tabular + botão de pausa. Englobado por
+///     [FittedBox] para auto-encolhimento em telas estreitas.
+///   - **Linha 2 (timer):** [TimerBar] centralizada, com largura fluida.
+///
+/// O conteúdo é totalmente transparente — nenhum [Container] ou [Scaffold]
+/// é introduzido; o canvas do Flame (espaço sideral + Terra) é o
+/// "background" visual desta overlay. O [SafeArea] superior isola o
+/// conteúdo da área ocupada pela status bar do SO (variável por
+/// dispositivo, tipicamente 24–44px).
 class HudOverlay extends StatefulWidget {
   /// Estado atual do jogador — placar, streak e demais atributos.
   final Player player;
@@ -56,6 +65,11 @@ class _HudOverlayState extends State<HudOverlay>
   /// Animated tween from previous score to current score.
   late Animation<double> _scoreAnimation;
 
+  /// Previous [CurvedAnimation] que precisa ser disposed antes de criar
+  /// um novo em [didUpdateWidget], evitando acúmulo de listeners no
+  /// [_scoreController] ao longo de múltiplas atualizações de score.
+  CurvedAnimation? _previousCurve;
+
   @override
   void initState() {
     super.initState();
@@ -77,19 +91,22 @@ class _HudOverlayState extends State<HudOverlay>
     final oldScore = oldWidget.player.score;
     final newScore = widget.player.score;
     if (oldScore != newScore) {
+      // Descarta o CurvedAnimation anterior para evitar acúmulo de
+      // listeners no _scoreController.
+      _previousCurve?.dispose();
       // Replace the tween and run the controller from 0 with the new range.
       // The tween carries the visible start value; resetting the controller
       // is what re-triggers the animation.
-      _scoreAnimation = _buildScoreTween(oldScore, newScore);
+      final curve = CurvedAnimation(
+        parent: _scoreController,
+        curve: MotionConstants.emphasisCurve,
+      );
+      _previousCurve = curve;
+      _scoreAnimation = curve.drive(
+        Tween<double>(begin: oldScore.toDouble(), end: newScore.toDouble()),
+      );
       _scoreController.forward(from: 0.0);
     }
-  }
-
-  Animation<double> _buildScoreTween(int from, int to) {
-    return CurvedAnimation(
-      parent: _scoreController,
-      curve: MotionConstants.emphasisCurve,
-    ).drive(Tween<double>(begin: from.toDouble(), end: to.toDouble()));
   }
 
   void _onScoreTick() {
@@ -114,73 +131,106 @@ class _HudOverlayState extends State<HudOverlay>
     return AppColors.textMuted;
   }
 
+  /// Padding lateral responsivo: tablets (≥ 600px) ganham respiro extra
+  /// para que o conteúdo não pareça esticado; telefones usam o ritmo
+  /// padrão do design system.
+  double _sidePadding(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    if (width >= 600) return AppSpacing.xl;
+    return AppSpacing.lg;
+  }
+
+  /// Constrói a HUD unificada.
+  ///
+  /// Estrutura:
+  ///   1. [SafeArea] superior — isola o conteúdo da status bar do SO.
+  ///   2. [Padding] lateral responsivo (lg em telefone, xl em tablet).
+  ///   3. [Column] com crossAxisAlignment.stretch para que a linha HUD
+  ///      ocupe toda a largura e o [FittedBox] possa escalá-la.
+  ///   4. Linha 1: [FittedBox] envolvendo [StreakIndicator], "FASE N",
+  ///      placar tabular e botão de pausa. [FittedBox] garante que o
+  ///      conjunto se ajusta em telas ≤ 360px sem overflow.
+  ///   5. Linha 2: [TimerBar] centralizada, com seu próprio [LayoutBuilder].
+  ///
+  /// Nenhum background é aplicado — o canvas do Flame atravessa a overlay.
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.sm,
-        left: AppSpacing.md,
-        right: AppSpacing.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Linha superior: streak | espaçador | botão de pausa | placar
-          Row(
-            children: [
-              StreakIndicator(
-                streak: widget.player.streak,
-                multiplier: _computeMultiplier(widget.player.streak),
-              ),
-              const Spacer(),
-              // Botão de pausa — aciona inputHandler.onTapPause (debounce 500ms).
-              IconButton(
-                icon: const Icon(
-                  Icons.pause,
-                  color: AppColors.textSecondary,
-                  size: 28,
-                ),
-                onPressed: widget.onPause,
-                tooltip: 'Pausar',
-                splashRadius: 24,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              // Placar renderizado com fonte tabular para evitar oscilação de largura.
-              Text(
-                '$_displayedScore',
-                style: const TextStyle(
-                  fontFamily: 'Orbitron',
-                  color: AppColors.textPrimary,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          // Indicador de fase — centralizado, com cor escalável por intensidade.
-          Center(
-            child: Text(
-              'FASE ${widget.player.phase + 1}',
-              style: TextStyle(
-                fontFamily: 'Orbitron',
-                color: _phaseColor(widget.player.phase),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
+    return SafeArea(
+      top: true,
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: _sidePadding(context)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Respiro mínimo entre o final da status bar e a linha HUD.
+            const SizedBox(height: AppSpacing.xs),
+            // Linha HUD principal: streak | fase | placar | pausa.
+            // FittedBox escala o conjunto para baixo em telas estreitas
+            // (≤ 360px) sem disparar overflow; em tablets o conteúdo
+            // permanece no tamanho natural, centralizado.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Streak + multiplicador (invisível se streak < 1).
+                  StreakIndicator(
+                    streak: widget.player.streak,
+                    multiplier: _computeMultiplier(widget.player.streak),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  // Indicador de fase — cor escala por intensidade.
+                  Text(
+                    'FASE ${widget.player.phase + 1}',
+                    style: TextStyle(
+                      fontFamily: 'Orbitron',
+                      color: _phaseColor(widget.player.phase),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  // Placar com figuras tabulares para evitar oscilação
+                  // de largura durante a animação de count-up.
+                  Text(
+                    '$_displayedScore',
+                    style: const TextStyle(
+                      fontFamily: 'Orbitron',
+                      color: AppColors.textPrimary,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  // Botão de pausa — debounce de 500ms aplicado no inputHandler.
+                  IconButton(
+                    icon: const Icon(
+                      Icons.pause,
+                      color: AppColors.textSecondary,
+                      size: 28,
+                    ),
+                    onPressed: widget.onPause,
+                    tooltip: 'Pausar',
+                    splashRadius: 24,
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          // Barra de timer — centralizada horizontalmente.
-          Center(
-            child: TimerBar(
-              remainingSeconds: widget.timerService.remaining,
-              totalSeconds: widget.timerService.limit,
+            const SizedBox(height: AppSpacing.sm),
+            // Barra de tempo regressiva — centralizada, com seu próprio
+            // LayoutBuilder interno para preencher a largura disponível.
+            Center(
+              child: TimerBar(
+                remainingSeconds: widget.timerService.remaining,
+                totalSeconds: widget.timerService.limit,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

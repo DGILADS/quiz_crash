@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
-import 'app_spacing.dart';
 import 'button_styles.dart';
-import 'motion_constants.dart';
 
 /// Tema escuro customizado do Quiz Crash (Material 3).
 ///

@@ -291,6 +291,7 @@ class QuizCrashGame extends FlameGame {
         _currentState?.exit(this);
         if (_savedPlayingState != null) {
           _currentState = _savedPlayingState;
+          _savedPlayingState!.restore(this);
           _savedPlayingState = null;
         } else {
           _changeState(PlayingState());

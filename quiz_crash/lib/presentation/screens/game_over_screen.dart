@@ -264,6 +264,8 @@ class _GameOverScreenState extends State<GameOverScreen>
               child: _buildReviewList(context, player, widget.game),
             ),
             // Botões de ação: "Jogar Novamente" (startPlay) e "Menu" (quit).
+            // Empilhados verticalmente para simetria visual e evitar quebra
+            // de texto no botão mais longo.
             // Ambos emitem eventos via EventBus; a transição é tratada pelo core.
             // Aparecem por último (1400–1700ms) para não competir com o conteúdo.
             FadeTransition(
@@ -273,9 +275,11 @@ class _GameOverScreenState extends State<GameOverScreen>
                   horizontal: AppSpacing.xl,
                   vertical: AppSpacing.lg,
                 ),
-                child: Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
+                    SizedBox(
+                      width: double.infinity,
                       child: ElevatedButton(
                         // Emite GameEvent.startPlay → vai direto para
                         // LoadingState com playAfterLoad=true, pulando
@@ -286,8 +290,9 @@ class _GameOverScreenState extends State<GameOverScreen>
                         child: const Text('Jogar Novamente'),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.lg),
-                    Expanded(
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      width: double.infinity,
                       child: ElevatedButton(
                         // Emite GameEvent.quit → volta ao menu inicial.
                         onPressed: () =>

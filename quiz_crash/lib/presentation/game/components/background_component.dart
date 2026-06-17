@@ -1,32 +1,24 @@
-import 'dart:ui' show Color, Paint;
+import 'dart:ui' show Canvas, Paint;
 
-import 'package:flame/components.dart' show HasGameReference, PositionComponent, SpriteComponent;
+import 'package:flame/components.dart'
+    show HasGameReference, PositionComponent;
 import 'package:flame/extensions.dart' show Vector2;
 import 'package:flame/sprite.dart' show Sprite;
 
 import 'package:quiz_crash/core/constants.dart' show GameConstants;
-import 'package:quiz_crash/presentation/game/quiz_crash_game.dart' show QuizCrashGame;
+import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
+    show QuizCrashGame;
 
-/// Componente de fundo do jogo com parallax horizontal sutil.
+/// Componente de fundo do jogo em tela cheia.
 ///
-/// Renderiza duas camadas sobrepostas: estrelas (opaca) e nebulosa
-/// (semi-transparente com alpha 0.3). Ambas são carregadas como sprites
-/// e adicionadas como [SpriteComponent] filhos — sem override de render.
-/// O fundo ocupa a resolução fixa do jogo ([GameConstants]).
-///
-/// As duas camadas derivam lentamente para a direita em velocidades
-/// diferentes (estrelas mais lentas que nebulosa) para sugerir
-/// profundidade sem distrair o jogador. O drift pausa junto com o jogo
-/// e faz wrap-around em [GameConstants.gameWidth] + 50px como rede
-/// de segurança — nas velocidades atuais isso nunca é visível numa
-/// partida normal.
+/// Renderiza a nebulosa como única camada opaca, ocupando todo o viewport
+/// (800×600). Usa duas cópias lado a lado para cobrir a tela continuamente
+/// durante o drift horizontal sutil.
 class BackgroundComponent extends PositionComponent
     with HasGameReference<QuizCrashGame> {
-  // Velocidades de drift horizontal (px/s) — devem permanecer sutis.
-  static const double _starsDriftSpeed = 0.05;
-  static const double _nebulaDriftSpeed = 0.2;
-  // Margem além da largura da tela antes de fazer wrap-around.
-  static const double _wrapMargin = 50.0;
+  static const double _driftSpeed = 0.1;
+
+  late final _TiledLayer _layer;
 
   BackgroundComponent() : super() {
     size = Vector2(GameConstants.gameWidth, GameConstants.gameHeight);
@@ -34,42 +26,83 @@ class BackgroundComponent extends PositionComponent
 
   @override
   Future<void> onLoad() async {
-    final results = await Future.wait([
-      Sprite.load('background_stars.png'),
-      Sprite.load('background_nebula.png'),
-    ]);
+    final sprite = await Sprite.load('background_nebula.png');
 
-    add(SpriteComponent(
-      sprite: results[0],
-      size: Vector2(GameConstants.gameWidth, GameConstants.gameHeight),
-    ));
-
-    final nebula = SpriteComponent(
-      sprite: results[1],
-      size: Vector2(GameConstants.gameWidth, GameConstants.gameHeight),
+    final spriteSize = Vector2(
+      GameConstants.gameWidth,
+      GameConstants.gameHeight,
     );
-    nebula.paint = Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.3);
-    add(nebula);
+
+    _layer = _TiledLayer(
+      sprite: sprite,
+      spriteSize: spriteSize,
+      paint: Paint(),
+    );
+    add(_layer);
   }
 
   @override
   void update(double dt) {
-    // Pausado: não atualiza posição nem física.
     if (game.isPaused) return;
+    _layer.drift(dt, _driftSpeed);
+  }
+}
+
+/// Uma camada de fundo com 2 tiles que se alternam para cobrir
+/// continuamente a largura da tela durante o drift horizontal.
+class _TiledLayer extends PositionComponent {
+  _TiledLayer({
+    required Sprite sprite,
+    required Vector2 spriteSize,
+    required Paint paint,
+  }) {
+    final w = spriteSize.x;
+    for (int i = 0; i < 2; i++) {
+      add(_Tile(
+        sprite: sprite,
+        size: Vector2(w, spriteSize.y),
+        position: Vector2(i * w - w, 0),
+        paint: paint,
+      ));
+    }
+  }
+
+  void drift(double dt, double speed) {
     if (children.length < 2) return;
+    final w = (children.elementAt(0) as _Tile).size.x;
 
-    final stars = children.elementAt(0) as PositionComponent;
-    final nebula = children.elementAt(1) as PositionComponent;
+    for (int i = 0; i < 2; i++) {
+      final tile = children.elementAt(i) as _Tile;
+      tile.position.x += speed * dt;
 
-    stars.position.x += _starsDriftSpeed * dt;
-    nebula.position.x += _nebulaDriftSpeed * dt;
-
-    final wrapLimit = GameConstants.gameWidth + _wrapMargin;
-    if (stars.position.x > wrapLimit) {
-      stars.position.x = 0;
+      if (tile.position.x >= w) {
+        tile.position.x -= w * 2;
+      } else if (tile.position.x <= -w) {
+        tile.position.x += w * 2;
+      }
     }
-    if (nebula.position.x > wrapLimit) {
-      nebula.position.x = 0;
-    }
+  }
+}
+
+/// Um tile individual que desenha um [Sprite] no canvas.
+class _Tile extends PositionComponent {
+  final Sprite sprite;
+  final Paint _paint;
+
+  _Tile({
+    required this.sprite,
+    required super.size,
+    required super.position,
+    required this._paint,
+  });
+
+  @override
+  void render(Canvas canvas) {
+    sprite.render(
+      canvas,
+      position: Vector2.zero(),
+      size: size,
+      overridePaint: _paint,
+    );
   }
 }

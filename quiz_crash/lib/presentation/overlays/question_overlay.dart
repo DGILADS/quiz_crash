@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:quiz_crash/core/app_colors.dart';
-import 'package:quiz_crash/core/app_spacing.dart';
 import 'package:quiz_crash/core/motion_constants.dart';
 import 'package:quiz_crash/domain/entities/question.dart' show Question;
 import 'package:quiz_crash/presentation/widgets/answer_button.dart'
@@ -16,9 +15,9 @@ import 'package:quiz_crash/presentation/widgets/answer_button.dart'
 /// [GameEventBus] (fila FIFO drenada a cada frame).
 ///
 /// Layout:
-///   - Um card semitransparente centralizado na tela.
-///   - Texto da pergunta no topo do card (fonte Inter, 20 px).
-///   - Quatro [AnswerButton]s dispostos em grade 2×2.
+///   - Um card semitransparente posicionado na metade inferior da tela.
+///   - Texto da pergunta no topo do card (fonte Inter, 18 px).
+///   - Quatro [AnswerButton]s dispostos em grade 2×2 com aspect ratio 2.5.
 ///
 /// Animação: fade-in + slide-up (350 ms) na primeira renderização.
 class QuestionOverlay extends StatefulWidget {
@@ -78,10 +77,13 @@ class _QuestionOverlayState extends State<QuestionOverlay>
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        child: Center(
+        child: Align(
+          // Posiciona o card na metade inferior da tela (centro em ~67.5%
+          // da altura) para liberar espaço para os meteoros na parte superior.
+          alignment: const Alignment(0, 0.55),
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.huge),
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            margin: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             decoration: BoxDecoration(
               // Fundo dark gray 75% opacidade para contraste com o jogo.
               color: AppColors.withAlpha(AppColors.surfaceDeep, 0.75),
@@ -90,30 +92,28 @@ class _QuestionOverlayState extends State<QuestionOverlay>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Texto da pergunta — centralizado, fonte Inter 20 px.
+                // Texto da pergunta — centralizado, fonte Inter 18 px.
                 Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: AppSpacing.lg + AppSpacing.xs,
-                  ),
+                  padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
                     widget.question.text,
                     style: const TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
                   ),
                 ),
                 // Grade 2×2 com os botões de resposta.
-                // Cada AnswerButton recebe o índice e dispara widget.onAnswer(i)
-                // ao ser pressionado, roteando o evento para o PlayingState.
+                // Aspect ratio 2.5 mantém os botões compactos e evita que
+                // o card ultrapasse a área do jogo.
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
-                  mainAxisSpacing: AppSpacing.md,
-                  crossAxisSpacing: AppSpacing.md,
-                  childAspectRatio: 1.5,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 2.5,
                   physics: const NeverScrollableScrollPhysics(),
                   children: List.generate(
                     widget.question.answers.length,

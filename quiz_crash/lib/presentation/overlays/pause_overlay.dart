@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
 import 'package:quiz_crash/core/app_colors.dart';
 import 'package:quiz_crash/core/app_spacing.dart';
@@ -124,7 +125,15 @@ class _PauseOverlayState extends State<PauseOverlay>
                         TextButton(
                           onPressed: () {
                             Navigator.of(ctx).pop();
-                            widget.game.eventBus.emit(GameEvent.quit);
+                            // Aguarda o fim do frame para garantir que o
+                            // overlay do diálogo seja completamente removido
+                            // antes de emitir o evento de transição de estado,
+                            // evitando conflito entre a desativação da rota
+                            // do diálogo e a troca de overlays do jogo.
+                            SchedulerBinding.instance
+                                .addPostFrameCallback((_) {
+                              widget.game.eventBus.emit(GameEvent.quit);
+                            });
                           },
                           style: AppButtonStyles.danger,
                           child: const Text('Sair'),

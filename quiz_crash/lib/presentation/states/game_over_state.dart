@@ -1,3 +1,5 @@
+import 'dart:async' show Timer;
+
 import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
@@ -32,6 +34,11 @@ import 'package:quiz_crash/presentation/states/i_game_state.dart'
 class GameOverState implements IGameState {
   final Player finalPlayer;
 
+  /// Timer que atrasa a exibição do overlay de game-over para que o jogador
+  /// veja a explosão do asteroide com calma. Cancelado em [exit] para evitar
+  /// que o overlay apareça após a transição para outro estado.
+  Timer? _overlayTimer;
+
   GameOverState({required this.finalPlayer});
 
   @override
@@ -53,12 +60,17 @@ class GameOverState implements IGameState {
     game.context?.audioService.playExplosion();
     game.context?.audioService.playGameOver();
 
-    // Overlay com pontuação, estatísticas e revisão de erros.
-    game.showOverlay(QuizCrashGame.overlayGameOver);
+    // Atrasa ~1.5s para o jogador ver a explosão antes do overlay cobrir a tela.
+    _overlayTimer = Timer(const Duration(milliseconds: 1500), () {
+      _overlayTimer = null;
+      game.showOverlay(QuizCrashGame.overlayGameOver);
+    });
   }
 
   @override
   void exit(QuizCrashGame game) {
+    _overlayTimer?.cancel();
+    _overlayTimer = null;
     game.hideOverlay(QuizCrashGame.overlayGameOver);
   }
 
