@@ -23,10 +23,10 @@ class EarthConstants {
 
   // Posição Y do centro da elipse da Terra (próximo à base da tela).
   static const double earthY = 520;
-  // Largura total da elipse da Terra.
-  static const double earthWidth = 200;
-  // Altura total da elipse da Terra (achatada para efeito de perspectiva).
-  static const double earthHeight = 100;
+  // Largura total da Terra (dobrada para o novo sprite animado).
+  static const double earthWidth = 400;
+  // Altura total da Terra (dobrada para o novo sprite animado).
+  static const double earthHeight = 200;
 }
 
 /// Constantes de posicionamento e dimensão dos meteoros.

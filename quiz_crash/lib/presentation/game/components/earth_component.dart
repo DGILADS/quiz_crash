@@ -1,17 +1,18 @@
-import 'package:flame/components.dart' show SpriteComponent;
+import 'package:flame/components.dart'
+    show SpriteAnimation, SpriteAnimationComponent, SpriteAnimationData;
 import 'package:flame/extensions.dart' show Vector2;
-import 'package:flame/sprite.dart' show Sprite;
 
 import 'package:quiz_crash/core/constants.dart'
     show EarthConstants, GameConstants;
 
-/// Componente visual da Terra — o alvo que os meteoros tentam atingir.
+/// Componente visual da Terra animada — o alvo que os meteoros tentam atingir.
 ///
 /// Posicionado no centro inferior do canvas, conforme [EarthConstants].
-/// Extende [SpriteComponent] e carrega a textura `meteor_earth.png` via
-/// `onLoad`. Quando um [MeteorComponent] atinge a coordenada Y da Terra,
+/// Extende [SpriteAnimationComponent] e carrega a spritesheet `earth.png`
+/// com 50 frames de 100×100 para animação contínua em loop.
+/// Quando um [MeteorComponent] atinge a coordenada Y da Terra,
 /// o jogo emite [GameEvent.gameOver].
-class EarthComponent extends SpriteComponent {
+class EarthComponent extends SpriteAnimationComponent {
   EarthComponent()
       : super(
           position: Vector2(
@@ -23,6 +24,13 @@ class EarthComponent extends SpriteComponent {
 
   @override
   Future<void> onLoad() async {
-    sprite = await Sprite.load('meteor_earth.png');
+    animation = await SpriteAnimation.load(
+      'earth.png',
+      SpriteAnimationData.sequenced(
+        amount: 50,
+        stepTime: 0.05,
+        textureSize: Vector2(100, 100),
+      ),
+    );
   }
 }
