@@ -6,14 +6,24 @@ import 'package:quiz_crash/presentation/widgets/streak_indicator.dart'
     show StreakIndicator;
 import 'package:quiz_crash/presentation/widgets/timer_bar.dart' show TimerBar;
 
-/// Heads-up display overlay shown during gameplay.
+/// Overlay da HUD (Heads-Up Display).
+///
+/// Sempre visível durante [PlayingState]. Mostra o placar atual, streak,
+/// tempo restante e fase. Os dados vêm de [Player] e [ITimerService],
+/// recebidos como props pelo [QuizCrashGame.currentPlayer] e
+/// [QuizCrashGame.context] (Riverpod/Provider).
+///
+/// Renderizado acima do FlameGame em uma Stack via [GameWidget.overlayBuilderMap].
 ///
 /// Layout:
-///   - **Top left:** [StreakIndicator] (streak count + multiplier).
-///   - **Top center:** [TimerBar] (count-down timer).
-///   - **Top right:** Score display (white 24 px text).
+///   - **Topo esquerdo:** [StreakIndicator] (contagem de streak + multiplicador).
+///   - **Topo centro:** [TimerBar] (barra de contagem regressiva).
+///   - **Topo direito:** Placar (texto branco, 24 px).
 class HudOverlay extends StatelessWidget {
+  /// Estado atual do jogador — placar, streak e demais atributos.
   final Player player;
+
+  /// Serviço de timer que fornece tempo restante e limite da fase.
   final ITimerService timerService;
 
   const HudOverlay({
@@ -29,7 +39,7 @@ class HudOverlay extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top row: streak | spacer | score
+          // Linha superior: streak | espaçador | placar
           Row(
             children: [
               StreakIndicator(
@@ -37,6 +47,7 @@ class HudOverlay extends StatelessWidget {
                 multiplier: _computeMultiplier(player.streak),
               ),
               const Spacer(),
+              // Placar renderizado com fonte tabular para evitar oscilação de largura.
               Text(
                 '${player.score}',
                 style: const TextStyle(
@@ -50,7 +61,7 @@ class HudOverlay extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          // Timer bar — centered
+          // Barra de timer — centralizada horizontalmente.
           Center(
             child: TimerBar(
               remainingSeconds: timerService.remaining,
@@ -62,10 +73,10 @@ class HudOverlay extends StatelessWidget {
     );
   }
 
-  /// Computes the approximate score multiplier from the streak.
+  /// Calcula o multiplicador aproximado de pontuação a partir do streak.
   ///
-  /// Uses the same formula as [ScoreServiceImpl.calculateMultiplier].
-  /// Defaults: maxStreak = 5, maxMultiplier = 2.0.
+  /// Usa a mesma fórmula de [ScoreServiceImpl.calculateMultiplier].
+  /// Padrões: maxStreak = 5, maxMultiplier = 2.0.
   double _computeMultiplier(int streak) {
     const maxStreak = 5;
     const maxMultiplier = 2.0;

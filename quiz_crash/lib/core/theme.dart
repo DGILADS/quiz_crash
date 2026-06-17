@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Custom dark theme for Quiz Crash.
+/// Tema escuro customizado do Quiz Crash (Material 3).
 ///
-/// Font usage:
-///   - **Inter** (default): menus, instructions, dialogs, body text.
-///   - **Orbitron**: titles, HUD, score, prominent game text.
-///   - **JetBrains Mono**: registered for future debug overlay / counters.
+/// Sistema de fontes:
+///   - **Inter** (padrão): menus, instruções, diálogos, corpo de texto.
+///   - **Orbitron**: títulos, HUD, pontuação, texto de destaque do jogo.
+///   - **JetBrains Mono**: registrada para futuro overlay de debug / contadores.
+///
+/// Usa [ColorScheme.dark] como base e sobrepõe [TextTheme] com as
+/// três fontes customizadas. [FontFeature.tabularFigures] é aplicado
+/// nos textos de HUD/score para que números mantenham largura fixa
+/// e não "dancem" durante atualizações rápidas.
 class QuizCrashTheme {
   QuizCrashTheme._();
 
+  /// Retorna o [ThemeData] escuro completo para o [MaterialApp].
   static ThemeData get dark {
     const colorScheme = ColorScheme.dark();
 
@@ -17,7 +23,8 @@ class QuizCrashTheme {
       colorScheme: colorScheme,
       fontFamily: 'Inter',
       textTheme: TextTheme(
-        // Titles (Orbitron Bold)
+        // ── Títulos (Orbitron Bold) ──
+        // Usados em overlays de menu, game over, pause, etc.
         displayLarge: const TextStyle(
           fontFamily: 'Orbitron',
           fontWeight: FontWeight.w700,
@@ -39,7 +46,9 @@ class QuizCrashTheme {
           color: Colors.white,
         ),
 
-        // HUD / score (Orbitron Bold, tabular figures for numbers)
+        // ── HUD / Score (Orbitron Bold, tabular figures) ──
+        // tabularFigures garante que números não desloquem o layout
+        // durante atualizações rápidas de score e timer.
         headlineLarge: const TextStyle(
           fontFamily: 'Orbitron',
           fontWeight: FontWeight.w700,
@@ -61,7 +70,8 @@ class QuizCrashTheme {
           color: Colors.white,
         ),
 
-        // Button labels (Inter SemiBold)
+        // ── Rótulos de botões (Inter SemiBold) ──
+        // Usados nos botões de resposta (A/B/C/D) e botões de ação.
         labelLarge: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 24,
@@ -78,7 +88,8 @@ class QuizCrashTheme {
           color: Colors.white,
         ),
 
-        // Body / instructions (Inter Regular)
+        // ── Corpo / Instruções (Inter Regular) ──
+        // Texto corrido: enunciado da pergunta, instruções, feedback.
         bodyLarge: const TextStyle(
           fontWeight: FontWeight.w400,
           fontSize: 20,
@@ -95,7 +106,8 @@ class QuizCrashTheme {
           color: Colors.white70,
         ),
 
-        // Labels / chips (Inter)
+        // ── Labels / Chips (Inter SemiBold) ──
+        // Usados para texto secundário como indicadores de fase.
         titleMedium: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 20,

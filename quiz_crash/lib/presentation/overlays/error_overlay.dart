@@ -4,23 +4,38 @@ import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
 
-/// Full-screen error overlay displayed when game initialisation fails.
+/// Overlay de erro em tela cheia exibido quando a inicialização do jogo falha.
 ///
-/// Shows the error message and provides two buttons:
-///   - "Tentar Novamente" → emits [GameEvent.loaded] (retry).
-///   - "Voltar" → emits [GameEvent.quit] (return to menu).
+/// Visível apenas durante [ErrorState]. Disparado por [GameEvent.error],
+/// geralmente quando o carregamento de perguntas ou configuração falha.
+/// Exemplo comum: `questions_en.json` contém array vazio, fazendo o jogo
+/// cair em [ErrorState] por falta de perguntas no idioma selecionado.
+///
+/// A mensagem de erro vem de [QuizCrashGame.lastErrorMessage], populada
+/// pelo [LoadingState] quando [GameContextFactory.create] lança exceção.
+///
+/// Layout:
+///   - Fundo preto com 85% de opacidade.
+///   - Ícone de erro (error_outline, vermelho, 64 px).
+///   - Título "Erro ao carregar o jogo" (fonte Orbitron, 28 px).
+///   - Caixa com a mensagem de erro detalhada (fonte Inter, 14 px).
+///   - Botão "Tentar Novamente" → emite [GameEvent.loaded] (retry).
+///   - Botão "Voltar" → emite [GameEvent.quit] (retorna ao menu).
 class ErrorOverlay extends StatelessWidget {
+  /// Referência ao jogo para acessar a mensagem de erro e o [GameEventBus].
   final QuizCrashGame game;
 
   const ErrorOverlay({super.key, required this.game});
 
   @override
   Widget build(BuildContext context) {
+    // Fallback para mensagem genérica se lastErrorMessage estiver vazia.
     final message = game.lastErrorMessage.isNotEmpty
         ? game.lastErrorMessage
         : 'Erro desconhecido';
 
     return Container(
+      // Fundo escuro com 85% de opacidade para destaque máximo.
       color: Colors.black.withValues(alpha: 0.85),
       child: Center(
         child: Padding(
@@ -28,8 +43,10 @@ class ErrorOverlay extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Ícone de erro grande e visível.
               const Icon(Icons.error_outline, color: Colors.redAccent, size: 64),
               const SizedBox(height: 24),
+              // Título do erro em fonte Orbitron.
               const Text(
                 'Erro ao carregar o jogo',
                 style: TextStyle(
@@ -41,6 +58,7 @@ class ErrorOverlay extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
+              // Caixa com mensagem detalhada do erro.
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -58,9 +76,13 @@ class ErrorOverlay extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
+              // Linha de botões de ação.
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  // Botão "Tentar Novamente" — emite GameEvent.loaded.
+                  // No ErrorState, GameEvent.loaded retorna ao LoadingState
+                  // para tentar carregar as perguntas novamente.
                   ElevatedButton(
                     onPressed: () => game.eventBus.emit(GameEvent.loaded),
                     style: ElevatedButton.styleFrom(
@@ -81,6 +103,8 @@ class ErrorOverlay extends StatelessWidget {
                     child: const Text('Tentar Novamente'),
                   ),
                   const SizedBox(width: 16),
+                  // Botão "Voltar" — emite GameEvent.quit.
+                  // Retorna ao MenuState, permitindo trocar de idioma.
                   OutlinedButton(
                     onPressed: () => game.eventBus.emit(GameEvent.quit),
                     style: OutlinedButton.styleFrom(

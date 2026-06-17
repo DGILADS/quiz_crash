@@ -3,26 +3,31 @@ import 'package:flame/components.dart' show Component, HasGameReference;
 import 'package:quiz_crash/domain/enums/game_event.dart';
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart';
 
-/// Flame component that handles user taps with debounce protection.
+/// Componente Flame que captura toques do jogador com proteção de debounce.
 ///
-/// Each tap action has its own debounce threshold, configured per the
-/// game config's [DebounceConfig]. Taps that arrive before the threshold
-/// elapses are silently ignored.
+/// Cada ação de toque (responder, pausar, retomar, reiniciar) possui seu
+/// próprio limiar de debounce, configurado via [DebounceConfig] (300ms para
+/// resposta, 500ms para pause/resume/restart). Toques que chegam antes do
+/// limiar expirar são silenciosamente ignorados, evitando cliques duplos
+/// acidentais. O handler mapeia cada toque válido para um [GameEvent] e
+/// emite no [GameEventBus] do [QuizCrashGame].
 class InputHandler extends Component with HasGameReference<QuizCrashGame> {
+  /// Índice da resposta pendente de processamento pelo estado atual.
   int? pendingAnswerIndex;
 
+  // Timestamps do último toque válido para cada ação (em ms desde epoch).
   int _lastAnswerTap = 0;
   int _lastPauseTap = 0;
   int _lastResumeTap = 0;
   int _lastRestartTap = 0;
 
-  /// Returns `true` if enough time has passed since [lastTap].
+  /// Retorna `true` se já passou tempo suficiente desde [lastTap].
   bool _debounce(int lastTap, int thresholdMs) {
     final now = DateTime.now().millisecondsSinceEpoch;
     return now - lastTap >= thresholdMs;
   }
 
-  /// Called when the player taps an answer option.
+  /// Chamado quando o jogador toca em uma opção de resposta.
   void onTapAnswer(int index) {
     final config = game.context?.config.debounce;
     final threshold = config?.answerTapMs ?? 300;
@@ -34,7 +39,7 @@ class InputHandler extends Component with HasGameReference<QuizCrashGame> {
     game.eventBus.emit(GameEvent.answerSelected);
   }
 
-  /// Called when the player taps the pause button.
+  /// Chamado quando o jogador toca no botão de pausar.
   void onTapPause() {
     final config = game.context?.config.debounce;
     final threshold = config?.pauseButtonMs ?? 500;
@@ -45,7 +50,7 @@ class InputHandler extends Component with HasGameReference<QuizCrashGame> {
     game.eventBus.emit(GameEvent.pause);
   }
 
-  /// Called when the player taps the resume button.
+  /// Chamado quando o jogador toca no botão de retomar.
   void onTapResume() {
     final config = game.context?.config.debounce;
     final threshold = config?.pauseButtonMs ?? 500;
@@ -56,7 +61,7 @@ class InputHandler extends Component with HasGameReference<QuizCrashGame> {
     game.eventBus.emit(GameEvent.resume);
   }
 
-  /// Called when the player taps the restart button.
+  /// Chamado quando o jogador toca no botão de reiniciar.
   void onTapRestart() {
     final config = game.context?.config.debounce;
     final threshold = config?.pauseButtonMs ?? 500;

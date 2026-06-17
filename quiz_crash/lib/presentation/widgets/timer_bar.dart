@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// A count-down timer bar that visually shows remaining time.
+/// Barra de tempo regressiva que mostra visualmente quanto tempo
+/// resta para responder a pergunta atual.
 ///
-/// The bar fills from 100% down to 0% as time elapses. Colour transitions:
-///   - **Blue** when more than 10 s remain.
-///   - **Yellow** between 5 and 10 s.
-///   - **Red pulsing** during the last 5 s (isWarning).
+/// A barra diminui de 100% a 0% conforme o tempo passa. Transições de cor:
+///   - **Azul** quando restam mais de 10 segundos.
+///   - **Amarelo** entre 5 e 10 segundos.
+///   - **Vermelho pulsante** durante os últimos 5 segundos (warning).
+///
+/// O preenchimento é animado via [AnimatedContainer] (150ms de duração)
+/// para suavizar a transição visual. O pulso é implementado com um
+/// [AnimationController] que faz repeat reverso com opacidade variável.
+///
+/// Usado por [HudOverlay] na barra superior durante o jogo.
 class TimerBar extends StatefulWidget {
   final double remainingSeconds;
   final double totalSeconds;
@@ -24,19 +31,26 @@ class _TimerBarState extends State<TimerBar>
     with SingleTickerProviderStateMixin {
   AnimationController? _pulseController;
 
+  /// Inicializa o estado e verifica se deve iniciar o pulso de warning.
   @override
   void initState() {
     super.initState();
     _maybeStartPulse();
   }
 
+  /// Reavalia o estado de pulso sempre que os segundos restantes mudam.
   @override
   void didUpdateWidget(TimerBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     _maybeStartPulse();
   }
 
-  /// Starts the pulse animation when in warning range, stops otherwise.
+  /// Inicia a animação de pulso quando o tempo está na faixa de warning
+  /// (≤ 5s), ou interrompe quando sai dessa faixa.
+  ///
+  /// O pulso é um [AnimationController] com repeat reverso que varia
+  /// a opacidade de uma camada branca sobre a barra, criando efeito
+  /// de "piscar" para alertar o jogador.
   void _maybeStartPulse() {
     final isWarning = widget.remainingSeconds > 0 &&
         widget.remainingSeconds <= 5;
@@ -54,28 +68,38 @@ class _TimerBarState extends State<TimerBar>
     }
   }
 
+  /// Libera o controlador de pulso ao remover o widget.
   @override
   void dispose() {
     _pulseController?.dispose();
     super.dispose();
   }
 
+  /// Constrói a barra de tempo: trilho de fundo + porção preenchida +
+  /// overlay de pulso (quando em warning).
+  ///
+  /// A largura da porção preenchida é `760 * ratio`, onde ratio é a
+  /// fração de tempo restante. O [AnimatedContainer] suaviza a transição
+  /// em 150ms. Bordas arredondadas à direita só aparecem quando a barra
+  /// está ≥ 99% cheia (evita cantos quebrados durante o preenchimento).
   @override
   Widget build(BuildContext context) {
+    // Calcula a fração de tempo restante (0.0 = vazio, 1.0 = cheio).
     final ratio = (widget.totalSeconds > 0)
         ? (widget.remainingSeconds / widget.totalSeconds).clamp(0.0, 1.0)
         : 0.0;
 
+    // Define a cor da barra conforme o tempo restante.
     final Color barColor;
     if (widget.remainingSeconds > 10) {
-      barColor = Colors.blue;
+      barColor = Colors.blue; // Confortável: > 10s.
     } else if (widget.remainingSeconds > 5) {
-      barColor = Colors.amber;
+      barColor = Colors.amber; // Atenção: entre 5s e 10s.
     } else {
-      barColor = Colors.red;
+      barColor = Colors.red; // Urgente: ≤ 5s.
     }
 
-    // Pulsing overlay — only active during warning (< 5 s).
+    // Opacidade do overlay de pulso — só > 0 durante warning (≤ 5s).
     final pulseOpacity = _pulseController?.value ?? 0.0;
 
     return SizedBox(
@@ -85,19 +109,21 @@ class _TimerBarState extends State<TimerBar>
         borderRadius: BorderRadius.circular(4),
         child: Stack(
           children: [
-            // Background track
+            // Trilho de fundo (cinza escuro, sempre visível).
             Container(
               width: 760,
               height: 20,
               color: const Color(0xFF2A2A2A),
             ),
-            // Filled portion
+            // Porção preenchida — largura animada proporcional ao tempo restante.
             AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               width: 760 * ratio,
               height: 20,
               decoration: BoxDecoration(
                 color: barColor,
+                // Bordas arredondadas condicionais: direita só arredonda quando
+                // a barra está ≥ 99% cheia para evitar aparência quebrada.
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(4),
                   bottomLeft: const Radius.circular(4),
@@ -110,12 +136,14 @@ class _TimerBarState extends State<TimerBar>
                 ),
               ),
             ),
-            // Pulse glow overlay
+            // Overlay de brilho pulsante — só renderizado durante warning.
+            // [IgnorePointer] para não bloquear interações com overlays acima.
             if (pulseOpacity > 0)
               Positioned.fill(
                 child: IgnorePointer(
                   child: Container(
                     decoration: BoxDecoration(
+                      // Opacidade máx de 30% modulada pelo valor do pulso.
                       color: Colors.white.withValues(alpha: pulseOpacity * 0.3),
                       borderRadius: BorderRadius.circular(4),
                     ),

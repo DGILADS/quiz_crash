@@ -7,12 +7,27 @@ import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
 import 'package:quiz_crash/presentation/states/i_game_state.dart'
     show IGameState;
 
-/// End-of-game state.
+/// Estado de fim de partida — exibe pontuação final e revisão de erros.
 ///
-/// Stores the final [Player] snapshot, plays an explosion animation at the
-/// meteor's last position, shows the [GameOverScreen] overlay with score
-/// summary and wrong-answer review, and allows restarting
-/// ([GameEvent.restart]) or returning to the menu ([GameEvent.quit]).
+/// Alcançado quando o tempo da fase esgota ([PlayingState] emite gameOver)
+/// ou quando o jogador encerra pelo menu de pausa ([PausedState] emite
+/// gameOver).
+///
+/// Consome: [GameEvent.restart], [GameEvent.quit].
+/// Emite: —
+/// Transições: GameOver → Loading (restart — reinicia fluxo completo),
+///             GameOver → Menu (quit).
+///
+/// Side-effects no [enter]:
+///   1. Reproduz explosão na última posição conhecida do meteoro (capturada
+///      por [PlayingState.exit] em game.lastMeteorPosition).
+///   2. Toca som de explosão + game-over.
+///   3. Exibe overlay com resumo de pontuação, fase alcançada e perguntas
+///      erradas para revisão.
+///
+/// O [finalPlayer] é um snapshot do [Player] no momento do game-over,
+/// extraído por [QuizCrashGame._resolvePlayerForGameOver] (do PlayingState
+/// ativo ou do _savedPlayingState se o jogador estava pausado).
 class GameOverState implements IGameState {
   final Player finalPlayer;
 
@@ -20,7 +35,7 @@ class GameOverState implements IGameState {
 
   @override
   void enter(QuizCrashGame game) {
-    // Play explosion at the meteor's last known position.
+    // Explosão na última posição conhecida do meteoro.
     final meteorPos = game.lastMeteorPosition;
     if (meteorPos != null) {
       final explosion = ExplosionComponent();
@@ -28,11 +43,11 @@ class GameOverState implements IGameState {
       explosion.play(meteorPos);
     }
 
-    // Audio: play explosion then game-over sound.
+    // Áudio: explosão seguida de som de game-over.
     game.context?.audioService.playExplosion();
     game.context?.audioService.playGameOver();
 
-    // Show the game-over overlay (score, stats, review).
+    // Overlay com pontuação, estatísticas e revisão de erros.
     game.showOverlay(QuizCrashGame.overlayGameOver);
   }
 
@@ -43,11 +58,13 @@ class GameOverState implements IGameState {
 
   @override
   void update(double dt, QuizCrashGame game) {
-    // Waiting for user input; no per-frame work.
+    // Aguardando input do jogador; sem atualização por frame.
   }
 
   @override
   bool canTransitionTo(GameEvent event) {
+    // Reiniciar (volta ao Loading para recarregar perguntas frescas)
+    // ou voltar ao menu principal.
     return event == GameEvent.restart || event == GameEvent.quit;
   }
 }

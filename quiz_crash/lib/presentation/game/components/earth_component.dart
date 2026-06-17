@@ -5,6 +5,12 @@ import 'package:flame/sprite.dart' show Sprite;
 import 'package:quiz_crash/core/constants.dart'
     show EarthConstants, GameConstants;
 
+/// Componente visual da Terra — o alvo que os meteoros tentam atingir.
+///
+/// Posicionado no centro inferior do canvas, conforme [EarthConstants].
+/// Extende [SpriteComponent] e carrega a textura `meteor_earth.png` via
+/// `onLoad`. Quando um [MeteorComponent] atinge a coordenada Y da Terra,
+/// o jogo emite [GameEvent.gameOver].
 class EarthComponent extends SpriteComponent {
   EarthComponent()
       : super(

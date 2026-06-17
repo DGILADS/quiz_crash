@@ -30,13 +30,20 @@ import 'package:quiz_crash/presentation/states/paused_state.dart'
 import 'package:quiz_crash/presentation/states/playing_state.dart'
     show PlayingState;
 
+/// Subclasse do [FlameGame] que gerencia o jogo Quiz Crash.
+///
+/// Atua como o núcleo do jogo: mantém o [GameEventBus] (fila FIFO drenada
+/// a cada frame), orquestra a máquina de estados ([IGameState]) e gerencia
+/// overlays via GameWidget. Todo o ciclo de jogo — entrada, estado, render —
+/// passa por esta classe.
 class QuizCrashGame extends FlameGame {
+  /// Localidade usada para selecionar o idioma das perguntas.
   final Locale locale;
 
   QuizCrashGame({required this.locale});
 
   // ---------------------------------------------------------------------------
-  // Overlay identifiers used by the overlayBuilderMap in GameWidget.
+  // Identificadores de overlay usados pelo overlayBuilderMap no GameWidget.
   // ---------------------------------------------------------------------------
   static const String overlayHud = 'hud';
   static const String overlayQuestion = 'question';
@@ -46,17 +53,17 @@ class QuizCrashGame extends FlameGame {
   static const String overlayGameOver = 'gameOver';
   static const String overlayError = 'error';
 
-  /// Shows the overlay identified by [id].
+  /// Exibe o overlay identificado por [id].
   void showOverlay(String id) => overlays.add(id);
 
-  /// Hides the overlay identified by [id].
+  /// Oculta o overlay identificado por [id].
   void hideOverlay(String id) => overlays.remove(id);
 
   // ---------------------------------------------------------------------------
-  // Convenience accessors for overlays
+  // Acessores de conveniência para overlays
   // ---------------------------------------------------------------------------
 
-  /// The current [Player] when the game is in [PlayingState], otherwise empty.
+  /// [Player] atual quando o jogo está em [PlayingState]; vazio caso contrário.
   Player get currentPlayer {
     if (_currentState is PlayingState) {
       return (_currentState as PlayingState).player;
@@ -64,7 +71,7 @@ class QuizCrashGame extends FlameGame {
     return Player();
   }
 
-  /// The current [Question] when the game is in [PlayingState], otherwise null.
+  /// [Question] atual quando o jogo está em [PlayingState]; nulo caso contrário.
   Question? get currentQuestion {
     if (_currentState is PlayingState) {
       return (_currentState as PlayingState).currentQuestion;
@@ -72,7 +79,7 @@ class QuizCrashGame extends FlameGame {
     return null;
   }
 
-  /// Whether the most recent answer was correct, when in [PlayingState].
+  /// Indica se a última resposta foi correta, quando em [PlayingState].
   bool? get lastWasCorrect {
     if (_currentState is PlayingState) {
       return (_currentState as PlayingState).lastWasCorrect;
@@ -81,7 +88,7 @@ class QuizCrashGame extends FlameGame {
   }
 
   // ---------------------------------------------------------------------------
-  // State machine
+  // Máquina de estados
   // ---------------------------------------------------------------------------
   late final GameEventBus eventBus;
   late final InputHandler inputHandler;
@@ -89,14 +96,14 @@ class QuizCrashGame extends FlameGame {
   IGameState? _currentState;
   PlayingState? _savedPlayingState;
 
-  /// Stored by [LoadingState] when [GameContextFactory.create] fails.
+  /// Armazenado por [LoadingState] quando [GameContextFactory.create] falha.
   String lastErrorMessage = '';
 
-  /// Last known meteor position, captured by [PlayingState.exit] so the
-  /// [GameOverState] can place an explosion at the collision site.
+  /// Última posição conhecida do meteoro, capturada por [PlayingState.exit]
+  /// para que o [GameOverState] possa posicionar a explosão no local da colisão.
   Vector2? lastMeteorPosition;
 
-  /// The [Player] snapshot captured by [GameOverState], or `null` otherwise.
+  /// Snapshot do [Player] capturado pelo [GameOverState], ou `null` caso contrário.
   Player? get gameOverPlayer {
     if (_currentState is GameOverState) {
       return (_currentState as GameOverState).finalPlayer;
@@ -104,14 +111,14 @@ class QuizCrashGame extends FlameGame {
     return null;
   }
 
-  /// Whether the game is currently in the [PausedState].
+  /// Se o jogo está atualmente no estado [PausedState].
   bool get isPaused => _currentState is PausedState;
 
-  // ignore: unused_field — retained to prevent garbage collection.
+  // ignore: unused_field — mantido para evitar garbage collection.
   AppLifecycleListener? _lifecycleListener;
 
   // ---------------------------------------------------------------------------
-  // Lifecycle
+  // Ciclo de vida
   // ---------------------------------------------------------------------------
   @override
   Future<void> onLoad() async {
@@ -139,7 +146,7 @@ class QuizCrashGame extends FlameGame {
 
     _currentState?.update(dt, this);
 
-    // Drain all pending events and process each one in FIFO order.
+    // Drena todos os eventos pendentes e processa cada um em ordem FIFO.
     final events = eventBus.drain();
     for (final event in events) {
       _processEvent(event);
@@ -147,10 +154,10 @@ class QuizCrashGame extends FlameGame {
   }
 
   // ---------------------------------------------------------------------------
-  // State machine internals
+  // Internals da máquina de estados
   // ---------------------------------------------------------------------------
 
-  /// Validates the event against the current state and transitions if allowed.
+  /// Valida o evento contra o estado atual e realiza a transição se permitida.
   void _processEvent(GameEvent event) {
     if (_currentState == null || !_currentState!.canTransitionTo(event)) {
       // ignore: avoid_print
@@ -163,7 +170,7 @@ class QuizCrashGame extends FlameGame {
     switch (event) {
       case GameEvent.loaded:
         if (_currentState is ErrorState) {
-          // Retry: go back to loading.
+          // Retentativa: volta para o carregamento.
           _changeState(LoadingState(locale));
         } else {
           _changeState(MenuState());
@@ -178,8 +185,8 @@ class QuizCrashGame extends FlameGame {
         }
         _changeState(PausedState());
       case GameEvent.resume:
-        // Exit the paused state (resumes the timer), then restore the saved
-        // PlayingState without re-entering it (which would reinitialise).
+        // Sai do estado pausado (retoma o timer) e restaura o PlayingState
+        // salvo sem reentrar nele (o que reinicializaria o estado).
         _currentState?.exit(this);
         if (_savedPlayingState != null) {
           _currentState = _savedPlayingState;
@@ -196,12 +203,12 @@ class QuizCrashGame extends FlameGame {
         _changeState(MenuState());
       case GameEvent.answerSelected:
       case GameEvent.phaseUp:
-        // Handled internally by PlayingState in later sprints.
+        // Tratado internamente pelo PlayingState em sprints posteriores.
         break;
     }
   }
 
-  /// Extracts the current [Player] for the game-over screen.
+  /// Extrai o [Player] atual para a tela de game-over.
   Player _resolvePlayerForGameOver() {
     if (_currentState is PlayingState) {
       return (_currentState as PlayingState).player;
@@ -212,7 +219,7 @@ class QuizCrashGame extends FlameGame {
     return Player();
   }
 
-  /// Transitions to [newState]: exits the current state, reassigns, enters.
+  /// Transita para [newState]: sai do estado atual, reatribui, entra no novo.
   void _changeState(IGameState newState) {
     _currentState?.exit(this);
     _currentState = newState;
@@ -220,7 +227,7 @@ class QuizCrashGame extends FlameGame {
   }
 
   // ---------------------------------------------------------------------------
-  // App lifecycle listener
+  // Listener de ciclo de vida do app
   // ---------------------------------------------------------------------------
   void _registerLifecycleListener() {
     _lifecycleListener = AppLifecycleListener(

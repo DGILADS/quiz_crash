@@ -1,14 +1,32 @@
 import 'package:quiz_crash/domain/enums/category.dart';
 import 'package:quiz_crash/domain/enums/difficulty.dart';
 
+/// Uma questão do quiz com 4 alternativas.
+///
+/// Entidade imutável carregada de questions_pt.json (ou questions_en.json).
+/// Cada questão tem exatamente 4 respostas ([answers]), um índice da correta
+/// ([correctIndex] entre 0 e 3), categoria, dificuldade, explicação e
+/// opcionalmente uma dica.
+///
+/// A validação ocorre no [Question.fromJson]: 4 respostas e correctIndex
+/// no intervalo [0, 3]. Questões inválidas no JSON causam [ArgumentError]
+/// no boot, impedindo o jogo de iniciar com dados corrompidos.
 class Question {
+  /// Identificador único da questão (string do índice no JSON).
   final String id;
+  /// Texto da pergunta exibido ao jogador.
   final String text;
+  /// Lista com exatamente 4 alternativas. Índice 0 = opção A, 3 = opção D.
   final List<String> answers;
+  /// Índice da resposta correta em [answers] (0–3).
   final int correctIndex;
+  /// Categoria da questão (ex: Ciência, História, Esportes).
   final Category category;
+  /// Dificuldade da questão (fácil, médio, difícil).
   final Difficulty difficulty;
+  /// Explicação exibida após responder (acerto ou erro).
   final String explanation;
+  /// Dica opcional exibida antes de responder (pode ser null).
   final String? hint;
 
   const Question({
@@ -22,6 +40,13 @@ class Question {
     this.hint,
   });
 
+  /// Cria uma Question a partir de JSON com validação de integridade.
+  ///
+  /// Regras validadas:
+  /// - [answers] deve ter exatamente 4 itens.
+  /// - [correctIndex] deve estar entre 0 e 3 (inclusive).
+  /// Violações lançam [ArgumentError] — questões malformadas são rejeitadas
+  /// no carregamento, não em runtime.
   factory Question.fromJson(Map<String, dynamic> json) {
     final answers = List<String>.from(json['answers'] as List);
     if (answers.length != 4) {
@@ -59,6 +84,7 @@ class Question {
         'hint': hint,
       };
 
+  /// Cria uma cópia com campos opcionalmente sobrescritos.
   Question copyWith({
     String? id,
     String? text,

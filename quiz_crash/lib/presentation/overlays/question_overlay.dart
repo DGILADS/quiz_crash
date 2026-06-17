@@ -4,16 +4,26 @@ import 'package:quiz_crash/domain/entities/question.dart' show Question;
 import 'package:quiz_crash/presentation/widgets/answer_button.dart'
     show AnswerButton;
 
-/// Overlay that displays the current question and four answer buttons.
+/// Overlay que exibe a pergunta atual e quatro botões de resposta.
+///
+/// Visível durante [PlayingState]. Renderizado sobre o FlameGame em uma Stack.
+/// A [Question] vem de [QuizCrashGame.currentQuestion] e é recebida como prop.
+/// O callback [onAnswer] mapeia o índice da alternativa pressionada para
+/// [GameEvent.answerSelected], que é processado pelo [PlayingState] via
+/// [GameEventBus] (fila FIFO drenada a cada frame).
 ///
 /// Layout:
-///   - A semi-transparent card centred on the screen.
-///   - The question text at the top of the card.
-///   - Four [AnswerButton]s arranged in a 2×2 grid below.
+///   - Um card semitransparente centralizado na tela.
+///   - Texto da pergunta no topo do card (fonte Inter, 20 px).
+///   - Quatro [AnswerButton]s dispostos em grade 2×2.
 ///
-/// Animate: fade-in + slide-up on first build.
+/// Animação: fade-in + slide-up (350 ms) na primeira renderização.
 class QuestionOverlay extends StatefulWidget {
+  /// Pergunta atual com texto e lista de alternativas.
   final Question question;
+
+  /// Callback chamado quando o jogador toca em uma alternativa.
+  /// O índice (`index`) identifica qual [AnswerButton] foi pressionado.
   final void Function(int index) onAnswer;
 
   const QuestionOverlay({
@@ -35,17 +45,21 @@ class _QuestionOverlayState extends State<QuestionOverlay>
   @override
   void initState() {
     super.initState();
+    // Controlador de animação configurado para 350 ms.
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
     );
+    // Fade-in: opacidade de 0.0 → 1.0 com curva easeIn.
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeIn),
     );
+    // Slide-up: deslocamento vertical de 15% da altura → posição original.
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.15),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    // Dispara a animação assim que o overlay é montado.
     _controller.forward();
   }
 
@@ -66,13 +80,14 @@ class _QuestionOverlayState extends State<QuestionOverlay>
             margin: const EdgeInsets.symmetric(horizontal: 48),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
+              // Fundo preto com 75% de opacidade para contraste com o jogo.
               color: Colors.black.withValues(alpha: 0.75),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Question text
+                // Texto da pergunta — centralizado, fonte Inter 20 px.
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
                   child: Text(
@@ -85,7 +100,9 @@ class _QuestionOverlayState extends State<QuestionOverlay>
                     textAlign: TextAlign.center,
                   ),
                 ),
-                // Answer buttons — 2×2 grid
+                // Grade 2×2 com os botões de resposta.
+                // Cada AnswerButton recebe o índice e dispara widget.onAnswer(i)
+                // ao ser pressionado, roteando o evento para o PlayingState.
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,

@@ -2,10 +2,17 @@ import 'package:quiz_crash/domain/enums/game_event.dart';
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart';
 import 'package:quiz_crash/presentation/states/i_game_state.dart';
 
-/// Menu state — the main entry-point after a successful load.
+/// Estado do menu principal — ponto de entrada após carregamento bem-sucedido.
 ///
-/// On [enter] it shows the [MenuScreen] overlay.
-/// On [exit] it hides that overlay.
+/// Exibe o overlay [MenuScreen] com os botões "JOGAR" e "SAIR".
+///
+/// Consome: [GameEvent.start], [GameEvent.quit].
+/// Emite: —
+/// Transições: Menu → Playing (start), Menu → saída do app (quit).
+///
+/// Este estado é reutilizado como destino de [GameEvent.quit] a partir de
+/// [PausedState], [GameOverState] e [ErrorState], funcionando como um hub
+/// central de retorno ao menu.
 class MenuState implements IGameState {
   @override
   void enter(QuizCrashGame game) {
@@ -19,11 +26,12 @@ class MenuState implements IGameState {
 
   @override
   void update(double dt, QuizCrashGame game) {
-    // Waiting for user input; no per-frame work.
+    // Aguardando input do jogador; sem atualização por frame.
   }
 
   @override
   bool canTransitionTo(GameEvent event) {
+    // O menu aceita iniciar partida ou sair do aplicativo.
     return event == GameEvent.start || event == GameEvent.quit;
   }
 }

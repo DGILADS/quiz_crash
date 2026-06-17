@@ -13,9 +13,27 @@ import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
 
+/// Componente visual do meteoro em queda.
+///
+/// Spawna no topo do canvas ([MeteorConstants.spawnY]) e desce em direção
+/// à Terra com velocidade crescente conforme a fase. A trajetória é
+/// puramente vertical (eixo Y) com offset de tremor (`_shakeOffset`) nos
+/// eixos X e Y quando o jogador erra uma resposta.
+///
+/// **Física:** `meteor.y += meteor.speed * dt` — quanto maior a fase,
+/// maior a velocidade. A colisão com a Terra é detectada quando
+/// `meteor.y >= EarthConstants.earthY - 30`, emitindo [GameEvent.gameOver].
+///
+/// **Render:** sprite carregado via [Sprite.load] e renderizado no [Canvas]
+/// com [ColorFilter] aplicado conforme a fase (cinza → laranja → vermelho
+/// → laranja profundo → branco). Fases 1-3 usam sprite pequeno; fases 4+
+/// usam sprite grande.
 class MeteorComponent extends PositionComponent
     with HasGameReference<QuizCrashGame> {
+  /// Entidade de domínio com os dados do meteoro (posição, velocidade, fase).
   final Meteor meteor;
+
+  // Paint com ColorFilter — a cor real é aplicada em _applyPhaseColor().
   final Paint _paint = Paint()
     ..color = const Color(0xFF808080)
     ..isAntiAlias = true;
@@ -24,6 +42,7 @@ class MeteorComponent extends PositionComponent
   Sprite? _spriteSmall;
   Sprite? _spriteLarge;
 
+  // Controle de tremor — ativado quando o jogador erra uma resposta.
   bool _shaking = false;
   double _shakeTimer = 0;
   final Vector2 _shakeOffset = Vector2.zero();
@@ -46,9 +65,10 @@ class MeteorComponent extends PositionComponent
 
   @override
   void update(double dt) {
+    // Pausado: não atualiza posição nem física.
     if (game.isPaused) return;
 
-    // Shake mechanic
+    // Mecânica de tremor — ativada ao errar resposta, dura 300ms.
     if (_shaking) {
       _shakeTimer -= dt;
       if (_shakeTimer <= 0) {
@@ -62,19 +82,22 @@ class MeteorComponent extends PositionComponent
       }
     }
 
-    // Move meteor downward
+    // Move o meteoro para baixo: velocidade × delta time.
     meteor.y += meteor.speed * dt;
     position
       ..x = meteor.x + _shakeOffset.x
       ..y = meteor.y + _shakeOffset.y;
 
-    // Collision with earth
+    // Colisão com a Terra: Y do meteoro >= Y da Terra - margem de 30px.
     if (meteor.y >= EarthConstants.earthY - 30) {
       meteor.hasCollided = true;
       game.eventBus.emit(GameEvent.gameOver);
     }
   }
 
+  /// Reinicia o meteoro para uma nova rodada: redefine posição X, volta ao
+  /// topo ([MeteorConstants.spawnY]), atualiza velocidade e fase, e
+  /// reaplica a cor do sprite conforme a nova fase.
   void reset(double x, double speed, int phase) {
     meteor.x = x;
     meteor.y = MeteorConstants.spawnY;
@@ -85,23 +108,35 @@ class MeteorComponent extends PositionComponent
     _applyPhaseColor(phase);
   }
 
+  /// Ativa o efeito de tremor do meteoro por 300ms.
+  ///
+  /// Disparado quando o jogador erra uma resposta — o offset aleatório
+  /// nos eixos X e Y dá feedback visual de "dano".
   void shake() {
     _shaking = true;
     _shakeTimer = 0.3;
   }
 
+  /// Aplica a cor do meteoro conforme a fase e seleciona o sprite adequado.
+  ///
+  /// Fases 1-3 usam sprite pequeno; fases 4+ usam sprite grande.
+  /// A cor é aplicada via [ColorFilter.mode] com [BlendMode.srcATop].
   void _applyPhaseColor(int phase) {
     final color = switch (phase) {
-      1 => const Color(0xFF9E9E9E), // gray
-      2 => const Color(0xFFFF9800), // orange
-      3 => const Color(0xFFF44336), // red
-      4 => const Color(0xFFFF5722), // deepOrange
-      _ => const Color(0xFFFFFFFF), // white (phase 5+)
+      1 => const Color(0xFF9E9E9E), // cinza
+      2 => const Color(0xFFFF9800), // laranja
+      3 => const Color(0xFFF44336), // vermelho
+      4 => const Color(0xFFFF5722), // laranja profundo
+      _ => const Color(0xFFFFFFFF), // branco (fase 5+)
     };
     _paint.colorFilter = ColorFilter.mode(color, BlendMode.srcATop);
     _sprite = phase <= 3 ? _spriteSmall : _spriteLarge;
   }
 
+  /// Renderiza o sprite do meteoro no [Canvas] com [ColorFilter] da fase.
+  ///
+  /// O [Sprite.render] desenha diretamente no Canvas — sem uso de
+  /// [SpriteComponent] filho.
   @override
   void render(Canvas canvas) {
     _sprite?.render(canvas, size: size, overridePaint: _paint);

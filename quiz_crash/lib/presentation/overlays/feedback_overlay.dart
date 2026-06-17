@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
 
-/// Brief visual feedback shown after the player answers a question.
+/// Feedback visual breve exibido após o jogador responder uma pergunta.
 ///
-///   - `isCorrect == true` → green check-mark (✓).
-///   - `isCorrect == false` → red cross (✗).
+/// Aparece durante [PlayingState] com um debounce visual de 300 ms
+/// (configurado em [GameConstants.answerDebounceMs]) entre respostas.
+/// Usa [QuizCrashGame.lastWasCorrect] como origem dos dados.
 ///
-/// Animation sequence (800 ms total):
-///   1. Scale 0.5 → 1.2 → 1.0 over 300 ms.
-///   2. Fade out over the remaining 500 ms.
-///   3. Calls [onComplete] when finished.
+///   - `isCorrect == true` → check-mark verde (✓).
+///   - `isCorrect == false` → X vermelho (✗).
+///
+/// Sequência de animação (800 ms total):
+///   1. Escala 0.5 → 1.2 → 1.0 durante os primeiros 300 ms (pop-in).
+///   2. Fade-out nos 500 ms restantes.
+///   3. Chama [onComplete] quando a animação termina.
 class FeedbackOverlay extends StatefulWidget {
+  /// Se a resposta do jogador estava correta.
   final bool isCorrect;
+
+  /// Callback chamado ao fim da animação (800 ms).
+  /// Normalmente usado para disparar [GameEvent.answerSelected]
+  /// e avançar para a próxima pergunta.
   final VoidCallback onComplete;
 
   const FeedbackOverlay({
@@ -32,12 +41,13 @@ class _FeedbackOverlayState extends State<FeedbackOverlay>
   @override
   void initState() {
     super.initState();
+    // Controlador de animação com duração total de 800 ms.
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
 
-    // Scale: 0.5 → 1.2 → 1.0 during the first 300 ms.
+    // Escala: 0.5 → 1.2 → 1.0 durante os primeiros 37.5% da animação (≈300 ms).
     _scaleAnimation = TweenSequence<double>([
       TweenSequenceItem(tween: Tween<double>(begin: 0.5, end: 1.2), weight: 0.6),
       TweenSequenceItem(tween: Tween<double>(begin: 1.2, end: 1.0), weight: 0.4),
@@ -48,7 +58,7 @@ class _FeedbackOverlayState extends State<FeedbackOverlay>
       ),
     );
 
-    // Opacity: full during the first 300 ms, then fade out.
+    // Opacidade: cheia nos primeiros 300 ms, fade-out nos 500 ms finais.
     _opacityAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -56,12 +66,14 @@ class _FeedbackOverlayState extends State<FeedbackOverlay>
       ),
     );
 
+    // Notifica o callback ao final da animação para limpar o overlay.
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
         widget.onComplete();
       }
     });
 
+    // Inicia a animação imediatamente.
     _controller.forward();
   }
 
@@ -73,6 +85,8 @@ class _FeedbackOverlayState extends State<FeedbackOverlay>
 
   @override
   Widget build(BuildContext context) {
+    // ListenableBuilder reconstrói a cada tick da animação,
+    // aplicando opacidade e escala ao símbolo de feedback.
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, child) {
@@ -84,6 +98,7 @@ class _FeedbackOverlayState extends State<FeedbackOverlay>
           ),
         );
       },
+      // ✓ (U+2713) para acerto, ✗ (U+2717) para erro.
       child: Center(
         child: Text(
           widget.isCorrect ? '\u{2713}' : '\u{2717}',

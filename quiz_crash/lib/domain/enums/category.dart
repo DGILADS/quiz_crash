@@ -1,6 +1,15 @@
+/// Categoria temática das perguntas do quiz.
+///
+/// Usada para agrupar, filtrar e sortear questões no repositório de perguntas.
+/// Cada pergunta pertence a exatamente uma categoria.
 enum Category {
+  /// Astronomia — perguntas sobre planetas, estrelas, galáxias e corpos celestes.
   astronomy,
+
+  /// Biologia — perguntas sobre seres vivos, ecossistemas, genética e evolução.
   biology,
+
+  /// Física — perguntas sobre forças, energia, movimento e leis da natureza.
   physics;
 
   String get label {

@@ -19,39 +19,57 @@ import 'package:quiz_crash/presentation/screens/game_over_screen.dart'
 import 'package:quiz_crash/presentation/screens/menu_screen.dart'
     show MenuScreen;
 
-/// Wrapper widget that embeds the Flame [GameWidget] with all overlay
-/// builders.
+/// Tela principal que hospeda o jogo Flame e seus overlays.
 ///
-/// Extracted from [QuizCrashApp] so the game screen can be used standalone.
+/// Encapsula um [GameWidget] do Flame e registra todos os overlay builders
+/// que mapeiam overlays (HUD, perguntas, feedback, pausa, menu, game over,
+/// erro) aos respectivos nomes definidos em [QuizCrashGame].
+///
+/// Extraída de [QuizCrashApp] para permitir uso independente da tela de jogo.
+/// Corresponde ao estado de jogo ativo — é onde toda a gameplay acontece.
 class GameScreen extends StatelessWidget {
   final QuizCrashGame game;
 
   const GameScreen({super.key, required this.game});
 
+  /// Constrói o [GameWidget] do Flame com todos os overlay builders mapeados.
+  ///
+  /// Cada overlay builder recebe o contexto Flutter e a instância do jogo,
+  /// retornando o widget correspondente ao estado atual da partida.
   @override
   Widget build(BuildContext context) {
     return GameWidget<QuizCrashGame>(
       game: game,
+      // Mapa de overlays: cada chave corresponde a um overlay definido em QuizCrashGame.
+      // O Flame ativa/desativa overlays conforme o estado do jogo muda.
       overlayBuilderMap: <String, Widget Function(BuildContext, QuizCrashGame)>{
+        // HUD: barra superior com score, timer e streak (visível durante PlayingState).
         QuizCrashGame.overlayHud: (ctx, g) => HudOverlay(
               player: g.currentPlayer,
               timerService: g.context!.timerService,
             ),
+        // Pergunta: painel com enunciado e alternativas (visível durante PlayingState).
         QuizCrashGame.overlayQuestion: (ctx, g) {
           final question = g.currentQuestion;
+          // Se não houver pergunta atual, retorna widget vazio (ocorre durante transições).
           if (question == null) return const SizedBox.shrink();
           return QuestionOverlay(
             question: question,
             onAnswer: g.inputHandler.onTapAnswer,
           );
         },
+        // Feedback: animação de acerto/erro exibida brevemente após cada resposta.
         QuizCrashGame.overlayFeedback: (ctx, g) => FeedbackOverlay(
               isCorrect: g.lastWasCorrect ?? false,
-              onComplete: () {/* timing handled by PlayingState */},
+              onComplete: () {/* tempo controlado por PlayingState */},
             ),
+        // Pausa: overlay de pausa com botão de debounce de 500ms.
         QuizCrashGame.overlayPause: (ctx, g) => PauseOverlay(game: g),
+        // Menu: tela inicial (sobrescreve o jogo quando ativo).
         QuizCrashGame.overlayMenu: (ctx, g) => MenuScreen(game: g),
+        // Game Over: tela de fim de jogo com score e revisão.
         QuizCrashGame.overlayGameOver: (ctx, g) => GameOverScreen(game: g),
+        // Erro: tela de fallback quando os dados não podem ser carregados.
         QuizCrashGame.overlayError: (ctx, g) => ErrorOverlay(game: g),
       },
     );

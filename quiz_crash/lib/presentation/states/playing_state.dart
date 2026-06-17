@@ -17,36 +17,58 @@ import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
 import 'package:quiz_crash/presentation/states/i_game_state.dart'
     show IGameState;
 
-/// Core gameplay state.
+/// Estado principal de gameplay — gerencia a partida em andamento.
 ///
-/// Manages the [player] state, question pool, phase timer, falling meteor,
-/// and particle effects. Integrates quiz answer flow, score calculation,
-/// streak/penalty mechanics, and phase level-up transitions.
+/// Controla: jogador, pool de perguntas, temporizador da fase, meteoro
+/// caindo, partículas de feedback e fluxo de respostas (certo/errado).
 ///
-/// Overlay lifecycle (Sprint 6):
-///   - On [enter]: shows `hud` and `question` overlays.
-///   - On answer: shows `feedback` overlay, reveals correct/wrong on buttons.
-///   - On [exit]: removes `hud`, `question`, and `feedback` overlays.
+/// Consome: [GameEvent.pause], [GameEvent.gameOver] (timer esgotado),
+///          [GameEvent.answerSelected] (processado internamente).
+/// Emite: [GameEvent.gameOver] (ao esgotar o tempo da fase),
+///        [GameEvent.phaseUp] (ao avançar de fase).
+/// Transições: Playing → Paused (pause), Playing → GameOver (gameOver).
+///
+/// Overlays gerenciados:
+///   - Hud: pontuação, fase, timer, streak.
+///   - Question: pergunta atual com botões de alternativa.
+///   - Feedback: indicação visual de acerto/erro (exibido por ~1.2s).
+///
+/// O estado NÃO é reinstanciado ao sair da pausa — a máquina de estados
+/// restaura o [PlayingState] salvo em [_savedPlayingState] sem chamar
+/// [enter] novamente, preservando a partida em andamento.
 class PlayingState implements IGameState {
   Player player = Player();
   List<Question> questionPool = [];
   List<String> usedQuestionIds = [];
   Question? currentQuestion;
 
-  /// The index the player last selected, or `null` before any answer.
+  /// Índice da alternativa selecionada pelo jogador, ou `null` antes da
+  /// primeira resposta. Usado pelo overlay de feedback para destacar a
+  /// escolha do jogador.
   int? lastSelectedIndex;
 
-  /// The index of the correct answer for the most recent question.
+  /// Índice da resposta correta da pergunta mais recente.
+  /// Usado pelo overlay de feedback para revelar a resposta certa.
   int? lastCorrectIndex;
 
-  /// Whether the most recent answer was correct.
+  /// Se a última resposta foi correta. Usado pelo overlay de feedback
+  /// para definir a cor (verde = acerto, vermelho = erro).
   bool? lastWasCorrect;
 
   MeteorComponent? _meteorComponent;
   ParticleComponent? _particleComponent;
+
+  /// Timestamp (ms) de quando a pergunta atual foi exibida.
+  /// Usado para calcular o tempo de resposta no [QuizResult].
   double _questionStartMs = 0;
+
+  /// Se o overlay de feedback está visível no momento.
   bool _feedbackActive = false;
-  double _lastTickTime = -5; // ensures first tick plays immediately in warning zone
+
+  /// Acumulador para controlar o som de tick a cada 1s na zona de warning.
+  /// Inicializado em -5 para garantir que o primeiro tick toque imediatamente
+  /// ao entrar na zona de warning (timer < 5s).
+  double _lastTickTime = -5;
 
   @override
   void enter(QuizCrashGame game) {
@@ -54,32 +76,36 @@ class PlayingState implements IGameState {
     print('PlayingState entered');
 
     final ctx = game.context!;
+
+    // Reinicia o estado do jogador para uma nova partida.
     player = Player();
     questionPool = ctx.quizRepository.shufflePool(ctx.questions);
     usedQuestionIds = [];
 
-    // Reset timer with current phase time.
+    // Configura o temporizador com o tempo da fase inicial.
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
     ctx.timerService.reset(phase.timeSeconds.toDouble());
 
-    // Spawn the meteor.
+    // Cria e posiciona o meteoro.
     _spawnMeteor(game);
 
-    // Add persistent particle component.
+    // Adiciona o sistema de partículas (persiste durante toda a partida).
     _particleComponent = ParticleComponent();
     game.add(_particleComponent!);
 
-    // Show HUD and question overlays.
+    // Exibe os overlays de HUD e pergunta.
     game.showOverlay(QuizCrashGame.overlayHud);
     game.showOverlay(QuizCrashGame.overlayQuestion);
 
-    // Load the first question.
+    // Carrega a primeira pergunta do pool embaralhado.
     _loadNextQuestion(game);
   }
 
   @override
   void exit(QuizCrashGame game) {
-    // Store meteor position for explosion in GameOverState.
+    // Salva a posição do meteoro para a explosão no GameOverState.
+    // Isso permite que a explosão ocorra exatamente onde o meteoro estava
+    // quando o jogo terminou (colisão ou timeout).
     if (_meteorComponent != null) {
       game.lastMeteorPosition = _meteorComponent!.position;
     }
@@ -89,7 +115,7 @@ class PlayingState implements IGameState {
     }
     _particleComponent = null;
 
-    // Remove all overlays managed by this state.
+    // Remove todos os overlays gerenciados por este estado.
     game.hideOverlay(QuizCrashGame.overlayHud);
     game.hideOverlay(QuizCrashGame.overlayQuestion);
     if (_feedbackActive) {
@@ -100,10 +126,14 @@ class PlayingState implements IGameState {
 
   @override
   void update(double dt, QuizCrashGame game) {
+    // Limita dt a 1/30s (~33ms) para evitar spikes de física quando o
+    // jogo volta de background ou sofre lag extremo.
     final cappedDt = dt.clamp(0.0, 1.0 / 30.0);
     game.context!.timerService.tick(cappedDt);
 
-    // Play tick sound every second when timer is in warning zone (< 5 s).
+    // Som de tick a cada 1s quando o timer está abaixo de 5s (zona de warning).
+    // _lastTickTime = -5 garante que o primeiro tick toca imediatamente ao
+    // entrar na zona, criando urgência perceptível.
     final remaining = game.context!.timerService.remaining;
     if (remaining > 0 && remaining <= 5) {
       _lastTickTime += cappedDt;
@@ -112,16 +142,19 @@ class PlayingState implements IGameState {
         game.context!.audioService.playTick();
       }
     } else {
-      _lastTickTime = -5; // reset when not in warning zone
+      _lastTickTime = -5; // reset ao sair da zona de warning
     }
 
-    // Timer expired → game over.
+    // Timer expirado → fim de jogo.
     if (game.context!.timerService.isExpired) {
       game.eventBus.emit(GameEvent.gameOver);
       return;
     }
 
-    // Process pending answer from InputHandler.
+    // Processa resposta pendente do InputHandler.
+    // O InputHandler armazena o índice tocado; o update o consome no próximo
+    // frame, garantindo que a lógica de resposta rode de forma síncrona
+    // dentro do game loop.
     final answerIndex = game.inputHandler.pendingAnswerIndex;
     if (answerIndex != null && currentQuestion != null) {
       game.inputHandler.pendingAnswerIndex = null;
@@ -130,11 +163,14 @@ class PlayingState implements IGameState {
   }
 
   // ---------------------------------------------------------------------------
-  // Answer handling
+  // Fluxo de resposta
   // ---------------------------------------------------------------------------
 
+  /// Processa a resposta do jogador: avalia correção, aplica score/penalidade,
+  /// exibe feedback visual e agenda a próxima pergunta.
   void _handleAnswer(int selectedIndex, QuizCrashGame game) {
     final ctx = game.context!;
+    // Tempo decorrido desde que a pergunta foi exibida (em ms).
     final timeTaken =
         DateTime.now().millisecondsSinceEpoch.toDouble() - _questionStartMs;
 
@@ -144,12 +180,12 @@ class PlayingState implements IGameState {
       timeTaken,
     );
 
-    // Track answer state for overlays.
+    // Armazena estado da resposta para o overlay de feedback.
     lastSelectedIndex = selectedIndex;
     lastCorrectIndex = currentQuestion!.correctIndex;
     lastWasCorrect = result.isCorrect;
 
-    // Show feedback overlay.
+    // Exibe overlay de feedback (verde/vermelho) sobre os botões.
     _feedbackActive = true;
     game.showOverlay(QuizCrashGame.overlayFeedback);
 
@@ -159,34 +195,41 @@ class PlayingState implements IGameState {
       _handleWrong(game, result);
     }
 
-    // Schedule: remove feedback, then load next question.
+    // Agenda remoção do feedback e carregamento da próxima pergunta.
     _scheduleNextQuestion(game);
   }
 
+  /// Aplica pontuação de acerto, partículas verdes e verifica avanço de fase.
   void _handleCorrect(QuizCrashGame game, QuizResult result) {
     final ctx = game.context!;
     usedQuestionIds.add(currentQuestion!.id);
 
-    // Compute remaining time ratio for score bonus (real timer state, not 1.0).
+    // Calcula a proporção de tempo restante para bônus de pontuação.
+    // Quanto mais rápido o jogador responder, maior o bônus.
+    // Usa o estado real do timer (não 1.0 fixo) para refletir fielmente
+    // o momento da resposta.
     final limit = ctx.timerService.limit;
     final remainingRatio =
         limit > 0 ? (ctx.timerService.remaining / limit).clamp(0.0, 1.0) : 0.0;
 
-    // Apply score.
+    // Aplica pontuação com bônus de tempo e streak.
     player =
         ctx.scoreService.applyCorrect(player, result, remainingRatio, ctx.config);
 
-    // Green particle burst at meteor position.
+    // Partículas verdes na posição do meteoro — feedback visual de acerto.
     _emitParticles(const Color(0xFF4CAF50), 8);
 
-    // Audio feedback.
+    // Som de acerto.
     ctx.audioService.playCorrect();
 
-    // Reset meteor (disappears and respawns).
+    // Remove o meteoro atual e cria um novo (respawn).
+    // O meteoro desaparece ao acertar — recompensa visual.
     _removeMeteor(game);
     _spawnMeteor(game);
 
-    // Check phase level-up.
+    // Verifica se o jogador atingiu o mínimo de acertos para avançar de fase.
+    // O phase-up reseta o timer com o tempo da nova fase e emite evento
+    // para o HUD atualizar a indicação de fase.
     if (ctx.difficultyService.shouldLevelUp(player, ctx.config)) {
       final newPhase = ctx.difficultyService.currentPhase(player, ctx.config);
       player = player.copyWith(phase: newPhase.number);
@@ -196,36 +239,43 @@ class PlayingState implements IGameState {
     }
   }
 
+  /// Aplica penalidade de erro: dedução de score, shake do meteoro,
+  /// partículas vermelhas e perda de tempo.
   void _handleWrong(QuizCrashGame game, QuizResult result) {
     final ctx = game.context!;
     usedQuestionIds.add(currentQuestion!.id);
 
-    // Apply penalty to score.
+    // Penalidade de score (inclui reset de streak).
     player = ctx.scoreService.applyWrong(player, result, ctx.config);
 
-    // Shake meteor.
+    // Efeito de tremor no meteoro — feedback visual de erro.
     _meteorComponent?.shake();
 
-    // Red particle burst at meteor position.
+    // Partículas vermelhas — quantidade menor que acerto (4 vs 8).
     _emitParticles(const Color(0xFFF44336), 4);
 
-    // Audio feedback.
+    // Som de erro.
     ctx.audioService.playWrong();
 
-    // Time penalty.
+    // Penalidade de tempo: reduz o timer em X segundos (configurável).
+    // tick com valor negativo = reduz o tempo restante.
     ctx.timerService.tick(ctx.config.penalty.wrongAnswerTimeLoss.toDouble());
   }
 
-  /// Waits ~1.2 s so the player can see the feedback, then removes the
-  /// feedback overlay, resets answer state, and loads the next question.
+  /// Aguarda ~1.2s para o jogador ver o feedback, depois remove o overlay
+  /// de feedback, reseta o estado de resposta e carrega a próxima pergunta.
+  ///
+  /// O delay de 1.2s é fixo para dar tempo suficiente de leitura do
+  /// feedback sem interromper o fluxo do jogo.
   void _scheduleNextQuestion(QuizCrashGame game) {
     Future.delayed(const Duration(milliseconds: 1200), () {
-      if (!_feedbackActive) return; // Already cleaned up (exit).
+      // Se o feedback já foi limpo (ex: exit foi chamado), não faz nada.
+      if (!_feedbackActive) return;
       _feedbackActive = false;
       game.hideOverlay(QuizCrashGame.overlayFeedback);
 
-      // Reset answer state so buttons return to neutral.
-      // The overlay will rebuild with the new question on next frame.
+      // Reseta estado de resposta para que os botões voltem ao neutro.
+      // O overlay será reconstruído com a nova pergunta no próximo frame.
       lastSelectedIndex = null;
       lastCorrectIndex = null;
       lastWasCorrect = null;
@@ -238,10 +288,18 @@ class PlayingState implements IGameState {
   // Helpers
   // ---------------------------------------------------------------------------
 
+  /// Cria e adiciona um meteoro ao mundo do Flame.
+  ///
+  /// A posição X é aleatória dentro dos limites da tela. A velocidade é
+  /// escalada pelo fator da fase atual (fases mais altas = meteoro mais
+  /// rápido). O meteoro é adicionado como componente filho do mundo Flame
+  /// para ser renderizado e atualizado automaticamente.
   void _spawnMeteor(QuizCrashGame game) {
     final ctx = game.context!;
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
 
+    // Garante que o meteoro caia completamente dentro da área visível,
+    // evitando que metade dele fique fora da tela.
     final half = MeteorConstants.meteorWidth / 2;
     final randomX = half +
         Random().nextDouble() *
@@ -257,6 +315,7 @@ class PlayingState implements IGameState {
     game.add(_meteorComponent!);
   }
 
+  /// Remove o meteoro do mundo Flame se estiver montado.
   void _removeMeteor(QuizCrashGame game) {
     if (_meteorComponent != null && _meteorComponent!.isMounted) {
       _meteorComponent!.removeFromParent();
@@ -264,13 +323,22 @@ class PlayingState implements IGameState {
     _meteorComponent = null;
   }
 
+  /// Dispara uma rajada de partículas na posição atual do meteoro.
+  ///
+  /// Verde (8 partículas) para acerto, vermelho (4 partículas) para erro.
+  /// Silenciosamente ignorado se os componentes ainda não estão prontos
+  /// (fase de enter).
   void _emitParticles(Color color, int count) {
     if (_meteorComponent != null && _particleComponent != null) {
       _particleComponent!.burst(_meteorComponent!.position, count, color);
     }
-    // Silent if components are not yet ready (enter phase).
   }
 
+  /// Seleciona a próxima pergunta do pool, respeitando a fase atual e
+  /// excluindo perguntas já usadas.
+  ///
+  /// Registra o timestamp de início para cálculo do tempo de resposta
+  /// (usado no bônus de pontuação).
   void _loadNextQuestion(QuizCrashGame game) {
     final ctx = game.context!;
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
@@ -281,6 +349,8 @@ class PlayingState implements IGameState {
 
   @override
   bool canTransitionTo(GameEvent event) {
+    // answerSelected é processado internamente no update(),
+    // a máquina de estados apenas ignora (break no switch).
     return event == GameEvent.pause ||
         event == GameEvent.gameOver ||
         event == GameEvent.answerSelected;
