@@ -26,6 +26,7 @@ class BackgroundComponent extends PositionComponent
   late final _TiledLayer _layer;
 
   BackgroundComponent() : super() {
+    priority = -10;
     size = Vector2(GameConstants.gameWidth, GameConstants.gameHeight);
   }
 
