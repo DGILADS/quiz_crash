@@ -103,8 +103,13 @@ class MeteorComponent extends PositionComponent
       GameConstants.gameWidth - MeteorConstants.meteorWidth / 2,
     );
 
-    // Colisão com a Terra: centro do meteoro atinge o topo da Terra.
-    if (meteor.y >= EarthConstants.earthY) {
+    // Colisão visual com a Terra: a borda inferior do bounding box do
+    // meteoro atinge o topo do arco visível da Terra ([earthVisualTop]).
+    // Usa-se o bounding box inferior (centro + halfHeight) em vez do
+    // centro porque a área visível do meteoro se estende até muito
+    // próximo da borda do sprite (<2px de margem).
+    final meteorBottom = meteor.y + MeteorConstants.halfHeight;
+    if (meteorBottom >= EarthConstants.earthVisualTop) {
       meteor.hasCollided = true;
       game.eventBus.emit(GameEvent.gameOver);
     }
