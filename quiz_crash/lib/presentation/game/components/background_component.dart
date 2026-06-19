@@ -9,13 +9,18 @@ import 'package:quiz_crash/core/constants.dart' show GameConstants;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
 
-/// Componente de fundo do jogo em tela cheia.
+/// Componente de fundo do jogo.
 ///
-/// Renderiza a nebulosa como única camada opaca, ocupando todo o viewport
-/// (800×600). Usa duas cópias lado a lado para cobrir a tela continuamente
-/// durante o drift horizontal sutil.
+/// Renderiza a nebulosa na porção superior da tela (altura: [nebulaHeight])
+/// para não interferir visualmente com os componentes de pergunta e resposta
+/// do quiz na parte inferior. Usa duas cópias lado a lado para cobrir a tela
+/// continuamente durante o drift horizontal sutil.
 class BackgroundComponent extends PositionComponent
     with HasGameReference<QuizCrashGame> {
+  /// Altura da nebulosa no canvas (px). A área abaixo fica escura/lisa
+  /// para não competir com o overlay de perguntas e respostas.
+  static const double nebulaHeight = 280;
+
   static const double _driftSpeed = 0.1;
 
   late final _TiledLayer _layer;
@@ -30,7 +35,7 @@ class BackgroundComponent extends PositionComponent
 
     final spriteSize = Vector2(
       GameConstants.gameWidth,
-      GameConstants.gameHeight,
+      nebulaHeight,
     );
 
     _layer = _TiledLayer(

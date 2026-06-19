@@ -21,8 +21,8 @@ class GameConstants {
 class EarthConstants {
   EarthConstants._();
 
-  // Posição Y do centro da elipse da Terra (próximo à base da tela).
-  static const double earthY = 520;
+  // Posição Y do topo da Terra (subida para liberar espaço inferior ao quiz).
+  static const double earthY = 320;
   // Largura total da Terra (dobrada para o novo sprite animado).
   static const double earthWidth = 400;
   // Altura total da Terra (dobrada para o novo sprite animado).
