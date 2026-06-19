@@ -7,7 +7,7 @@ import 'package:flame/extensions.dart' show Vector2;
 import 'package:flame/sprite.dart' show Sprite;
 
 import 'package:quiz_crash/core/constants.dart'
-    show EarthConstants, MeteorConstants;
+    show EarthConstants, GameConstants, MeteorConstants;
 import 'package:quiz_crash/domain/entities/meteor.dart' show Meteor;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
@@ -21,8 +21,10 @@ import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
 /// eixos X e Y quando o jogador erra uma resposta.
 ///
 /// **Física:** `meteor.y += meteor.speed * dt` — quanto maior a fase,
-/// maior a velocidade. A colisão com a Terra é detectada quando
-/// `meteor.y >= EarthConstants.earthY - 30`, emitindo [GameEvent.gameOver].
+/// maior a velocidade. A colisão com a Terra é detectada quando o centro
+/// do meteoro atinge `EarthConstants.earthY`, emitindo [GameEvent.gameOver].
+/// A posição X é clampada para manter o meteoro sempre dentro da área
+/// visível da tela, mesmo durante o tremor de erro.
 ///
 /// **Render:** sprite carregado via [Sprite.load] e renderizado no [Canvas]
 /// com [ColorFilter] aplicado conforme a fase (cinza → laranja → vermelho
@@ -69,6 +71,11 @@ class MeteorComponent extends PositionComponent
     // Pausado: não atualiza posição nem física.
     if (game.isPaused) return;
 
+    // Limita dt a 1/30s para evitar que o meteoro atravesse a tela num
+    // único frame durante lag spikes, retorno de pausa, ou primeiro frame
+    // após carregamento — garante que o meteoro seja sempre visível.
+    dt = dt.clamp(0.0, 1.0 / 30.0);
+
     // Mecânica de tremor — ativada ao errar resposta, dura 300ms.
     if (_shaking) {
       _shakeTimer -= dt;
@@ -89,8 +96,15 @@ class MeteorComponent extends PositionComponent
       ..x = meteor.x + _shakeOffset.x
       ..y = meteor.y + _shakeOffset.y;
 
-    // Colisão com a Terra: Y do meteoro >= Y da Terra - margem de 30px.
-    if (meteor.y >= EarthConstants.earthY - 30) {
+    // Garante que o meteoro permaneça dentro da área visível horizontalmente,
+    // mesmo durante o tremor de erro que pode empurrá-lo para fora da tela.
+    position.x = position.x.clamp(
+      MeteorConstants.meteorWidth / 2,
+      GameConstants.gameWidth - MeteorConstants.meteorWidth / 2,
+    );
+
+    // Colisão com a Terra: centro do meteoro atinge o topo da Terra.
+    if (meteor.y >= EarthConstants.earthY) {
       meteor.hasCollided = true;
       game.eventBus.emit(GameEvent.gameOver);
     }

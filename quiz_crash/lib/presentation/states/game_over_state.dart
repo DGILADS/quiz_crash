@@ -1,5 +1,8 @@
 import 'dart:async' show Timer;
 
+import 'package:flame/extensions.dart' show Vector2;
+
+import 'package:quiz_crash/core/constants.dart' show GameConstants;
 import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
@@ -43,12 +46,25 @@ class GameOverState implements IGameState {
 
   @override
   void enter(QuizCrashGame game) {
-    // Explosão na última posição conhecida do meteoro.
+    // Explosão na última posição conhecida do meteoro, com posição
+    // clampada para garantir que a explosão (128×128, anchor.center)
+    // fique sempre dentro da área visível da tela.
     final meteorPos = game.lastMeteorPosition;
     if (meteorPos != null) {
+      const double halfExplosion = 64; // 128 / 2
+      final clampedPos = Vector2(
+        meteorPos.x.clamp(
+          halfExplosion,
+          GameConstants.gameWidth - halfExplosion,
+        ),
+        meteorPos.y.clamp(
+          halfExplosion,
+          GameConstants.gameHeight - halfExplosion,
+        ),
+      );
       final explosion = ExplosionComponent();
       game.add(explosion);
-      explosion.play(meteorPos);
+      explosion.play(clampedPos);
       // Camera shake forte — explosão é o evento de maior impacto visual.
       game.shakeCamera(
         MotionConstants.cameraShakeExplosion,
