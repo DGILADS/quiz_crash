@@ -146,6 +146,11 @@ class PlayingState implements IGameState {
       game.hideOverlay(QuizCrashGame.overlayFeedback);
       _feedbackActive = false;
     }
+    // floatingText é auto-descartado por _dismissTimer dentro do overlay,
+    // mas se o game over ocorrer enquanto está visível o timer ficaria
+    // pendente e dispararia de fora do ciclo de frames — causando o erro
+    // _dependents.isEmpty. Ocultar aqui garante remoção síncrona.
+    game.hideOverlay('floatingText');
   }
 
   @override

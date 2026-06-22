@@ -73,9 +73,7 @@ class GameOverState implements IGameState {
           GameConstants.gameHeight - halfExplosion,
         ),
       );
-      final explosion = ExplosionComponent();
-      game.add(explosion);
-      explosion.play(clampedPos);
+      game.add(ExplosionComponent(clampedPos));
       // Camera shake forte — explosão é o evento de maior impacto visual.
       game.shakeCamera(
         MotionConstants.cameraShakeExplosion,
