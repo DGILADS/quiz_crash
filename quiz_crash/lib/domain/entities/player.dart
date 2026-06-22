@@ -25,8 +25,8 @@ class Player {
   final int wrongAnswers;
   /// Acertos líquidos = corretas − 0.5 × erradas.
   final double netCorrect;
-  /// Acertos consecutivos acumulados na fase atual.
-  /// Zera ao errar ou ao avançar de fase. Controla o avanço de fase:
+  /// Acertos acumulados na fase atual (não precisam ser consecutivos).
+  /// Zera ao avançar de fase. Controla o avanço de fase:
   /// quando atinge [PhaseConfig.correctsToAdvance], o jogador avança.
   final int phaseCorrects;
   /// Histórico de resultados por questão (usado para tela de revisão e analytics).
@@ -64,6 +64,8 @@ class Player {
   /// Retorna um novo Player após errar uma questão.
   ///
   /// Zera o streak, incrementa wrongAnswers e reduz netCorrect (−0.5).
+  /// O contador [phaseCorrects] NÃO é reiniciado — os acertos não precisam
+  /// ser consecutivos para avançar de fase.
   /// Penalidade de tempo (−3s) é aplicada pelo TimerService, não aqui.
   Player addWrong(QuizResult result) {
     return Player(
@@ -73,7 +75,7 @@ class Player {
       correctAnswers: correctAnswers,
       wrongAnswers: wrongAnswers + 1,
       netCorrect: netCorrect - 0.5,
-      phaseCorrects: 0, // Reinicia o contador de acertos da fase ao errar.
+      phaseCorrects: phaseCorrects, // Mantém o contador — acertos não precisam ser consecutivos.
       history: [...history, result],
     );
   }

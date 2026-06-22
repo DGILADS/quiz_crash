@@ -63,15 +63,16 @@ void main() {
   });
 
   // =========================================================================
-  // 3. PlayingState only allows pause/gameOver/answerSelected
+  // 3. PlayingState allows pause/gameOver/answerSelected/win
   // =========================================================================
   group('PlayingState', () {
-    test('canTransitionTo allows pause, gameOver, and answerSelected only', () {
+    test('canTransitionTo allows pause, gameOver, answerSelected, and win', () {
       final state = PlayingState();
 
       expect(state.canTransitionTo(GameEvent.pause), isTrue);
       expect(state.canTransitionTo(GameEvent.gameOver), isTrue);
       expect(state.canTransitionTo(GameEvent.answerSelected), isTrue);
+      expect(state.canTransitionTo(GameEvent.win), isTrue);
 
       // All other events should be rejected.
       expect(state.canTransitionTo(GameEvent.loaded), isFalse);
@@ -174,8 +175,8 @@ void main() {
       for (final state in states) {
         final allEvents = GameEvent.values;
         final allowed = allEvents.where(state.canTransitionTo).toList();
-        // Each state allows at most 3 events.
-        expect(allowed.length, lessThanOrEqualTo(3));
+        // Each state allows at most 4 events (PlayingState has 4 with win).
+        expect(allowed.length, lessThanOrEqualTo(4));
       }
     });
   });
@@ -209,7 +210,7 @@ void main() {
     const expectedTransitions = <Type, Set<GameEvent>>{
       LoadingState: {GameEvent.loaded, GameEvent.error},
       MenuState: {GameEvent.start, GameEvent.quit},
-      PlayingState: {GameEvent.pause, GameEvent.gameOver, GameEvent.answerSelected},
+      PlayingState: {GameEvent.pause, GameEvent.gameOver, GameEvent.answerSelected, GameEvent.win},
       PausedState: {GameEvent.resume, GameEvent.gameOver, GameEvent.quit},
       GameOverState: {GameEvent.restart, GameEvent.quit},
       ErrorState: {GameEvent.loaded, GameEvent.quit},

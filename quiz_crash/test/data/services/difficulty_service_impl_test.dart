@@ -127,7 +127,7 @@ void main() {
 
   group('shouldLevelUp', () {
     test('returns true when phaseCorrects reaches correctsToAdvance', () {
-      // 3 consecutive corrects in phase 1 → should advance
+      // 3 corrects total in phase 1 → should advance
       final player = const Player(phase: 0, phaseCorrects: 3);
       expect(service.shouldLevelUp(player, _testConfig), isTrue);
     });
@@ -152,12 +152,12 @@ void main() {
       expect(service.shouldLevelUp(player, _testConfig), isTrue);
     });
 
-    test('wrong answer resets phaseCorrects so shouldLevelUp returns false', () {
-      // Simulate: 2 corrects then 1 wrong — phaseCorrects resets to 0
+    test('wrong answer does NOT reset phaseCorrects', () {
+      // Simulate: 2 corrects then 1 wrong — phaseCorrects preserved
       var player = const Player(phase: 0, phaseCorrects: 2);
       expect(service.shouldLevelUp(player, _testConfig), isFalse);
-      // Wrong answer resets phaseCorrects via Player.addWrong
-      player = player.copyWith(phaseCorrects: 0);
+      // Wrong answer does NOT reset phaseCorrects (nova regra: não precisa ser consecutivo)
+      player = player.copyWith(phaseCorrects: 2);
       expect(service.shouldLevelUp(player, _testConfig), isFalse);
     });
   });
@@ -185,7 +185,7 @@ void main() {
   });
 
   group('phase progression flow', () {
-    test('3 consecutive corrects in phase 1 triggers level-up', () {
+    test('3 corrects in phase 1 triggers level-up', () {
       var player = const Player(phase: 0, phaseCorrects: 0);
 
       // 1st correct
@@ -206,15 +206,15 @@ void main() {
       expect(service.currentPhase(player, _testConfig).sprite, 'galaxy.png');
     });
 
-    test('wrong answer resets progress toward level-up', () {
+    test('wrong answer does not reset progress toward level-up', () {
       var player = const Player(phase: 0, phaseCorrects: 2);
       expect(service.shouldLevelUp(player, _testConfig), isFalse);
 
-      // Wrong answer → phaseCorrects resets to 0
-      player = player.copyWith(phaseCorrects: 0);
+      // Wrong answer → phaseCorrects preserved (não precisa ser consecutivo)
+      player = player.copyWith(phaseCorrects: 2);
       expect(service.shouldLevelUp(player, _testConfig), isFalse);
 
-      // Must earn 3 corrects again from scratch
+      // Only 1 more correct needed (not 3 from scratch)
       player = player.copyWith(phaseCorrects: 3);
       expect(service.shouldLevelUp(player, _testConfig), isTrue);
     });

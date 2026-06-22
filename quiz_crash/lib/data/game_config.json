@@ -7,7 +7,7 @@
     {
       "id": 1,
       "time": 240,
-      "meteor_speed": 0.5,
+      "meteor_speed": 0.12,
       "score_multiplier": 1.0,
       "min_net_correct": 0,
       "corrects_to_advance": 3,
@@ -17,7 +17,7 @@
     {
       "id": 2,
       "time": 200,
-      "meteor_speed": 0.575,
+      "meteor_speed": 0.138,
       "score_multiplier": 1.2,
       "min_net_correct": 6,
       "corrects_to_advance": 3,
@@ -27,7 +27,7 @@
     {
       "id": 3,
       "time": 160,
-      "meteor_speed": 0.65,
+      "meteor_speed": 0.156,
       "score_multiplier": 1.5,
       "min_net_correct": 8,
       "corrects_to_advance": 3,
@@ -37,7 +37,7 @@
     {
       "id": 4,
       "time": 120,
-      "meteor_speed": 0.725,
+      "meteor_speed": 0.174,
       "score_multiplier": 2.0,
       "min_net_correct": 8,
       "corrects_to_advance": 3,
@@ -47,7 +47,7 @@
     {
       "id": 5,
       "time": 80,
-      "meteor_speed": 0.8,
+      "meteor_speed": 0.192,
       "score_multiplier": 3.0,
       "min_net_correct": 10,
       "corrects_to_advance": 3,

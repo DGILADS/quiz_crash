@@ -20,7 +20,7 @@ class MockDifficultyService implements IDifficultyService {
     return config.phases[phaseIndex];
   }
 
-  /// Verifica se o [player] acumulou acertos consecutivos suficientes na fase atual.
+  /// Verifica se o [player] acumulou acertos suficientes na fase atual (não precisam ser consecutivos).
   ///
   /// Retorna `false` se já estiver na última fase ou se `config.phases` estiver vazio.
   /// Para forçar level-up nos testes, aumente `player.phaseCorrects` até

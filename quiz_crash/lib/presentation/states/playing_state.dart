@@ -269,9 +269,9 @@ class PlayingState implements IGameState {
     _removeMeteor(game);
     _spawnMeteor(game);
 
-    // Verifica se o jogador acumulou acertos consecutivos suficientes para
-    // avançar de fase. O phase-up: incrementa player.phase, reinicia
-    // phaseCorrects, reseta o timer e troca o sprite do objeto central.
+    // Verifica se o jogador acumulou acertos suficientes para avançar de fase
+    // (fases 1-4). O phase-up: incrementa player.phase, reinicia phaseCorrects,
+    // reseta o timer e troca o sprite do objeto central.
     if (ctx.difficultyService.shouldLevelUp(player, ctx.config)) {
       player = player.copyWith(
         phase: player.phase + 1,
@@ -285,6 +285,18 @@ class PlayingState implements IGameState {
       game.showOverlay(QuizCrashGame.overlayPhaseUp);
       // Troca o sprite do objeto central para o da nova fase.
       game.earthComponent?.changeToSprite(newPhase.sprite);
+      return;
+    }
+
+    // Win condition: última fase (fase 5) completada com acertos suficientes.
+    // shouldLevelUp retorna false para a última fase; verificamos manualmente.
+    final isLastPhase = player.phase >= ctx.config.phases.length - 1;
+    if (isLastPhase) {
+      final phaseConfig = ctx.difficultyService.currentPhase(player, ctx.config);
+      if (player.phaseCorrects >= phaseConfig.correctsToAdvance) {
+        game.eventBus.emit(GameEvent.win);
+        return;
+      }
     }
   }
 
@@ -438,8 +450,10 @@ class PlayingState implements IGameState {
   bool canTransitionTo(GameEvent event) {
     // answerSelected é processado internamente no update(),
     // a máquina de estados apenas ignora (break no switch).
+    // win é emitido por _handleCorrect quando a última fase é completada.
     return event == GameEvent.pause ||
         event == GameEvent.gameOver ||
-        event == GameEvent.answerSelected;
+        event == GameEvent.answerSelected ||
+        event == GameEvent.win;
   }
 }

@@ -15,6 +15,8 @@ import 'package:quiz_crash/presentation/game/quiz_crash_game.dart';
 /// Fluxo completo da máquina de estados:
 ///   Loading → Menu → Playing ⇄ Paused → GameOver
 ///                                        ↳ Menu (quit)
+///                              ↘ Win → Loading (restart)
+///                                      ↳ Menu (quit)
 ///   Loading → Error (falha de carregamento)
 ///   Error → Loading (retry via loaded)
 ///

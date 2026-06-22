@@ -2,12 +2,12 @@ import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
 import 'package:quiz_crash/domain/entities/game_config.dart';
 import 'package:quiz_crash/domain/entities/player.dart';
 
-/// Implementação do [IDifficultyService] baseada em acertos consecutivos por fase.
+/// Implementação do [IDifficultyService] baseada em acertos acumulados por fase.
 ///
 /// A fase atual é determinada diretamente por [Player.phase] (índice 0-based
 /// em [GameConfig.phases]). O avanço de fase ocorre quando o jogador acumula
-/// [PhaseConfig.correctsToAdvance] acertos consecutivos na fase atual —
-/// erros reiniciam o contador ([Player.phaseCorrects] zera em [Player.addWrong]).
+/// [PhaseConfig.correctsToAdvance] acertos na fase atual —
+/// erros NÃO reiniciam o contador ([Player.phaseCorrects] é preservado em [Player.addWrong]).
 class DifficultyServiceImpl implements IDifficultyService {
   /// Retorna a [PhaseConfig] da fase atual usando [Player.phase] como índice.
   ///
@@ -23,6 +23,7 @@ class DifficultyServiceImpl implements IDifficultyService {
   ///
   /// Retorna true quando [player.phaseCorrects] atinge o limiar da fase atual
   /// ([PhaseConfig.correctsToAdvance]) e o jogador ainda não está na última fase.
+  /// Os acertos não precisam ser consecutivos — erros não resetam o contador.
   @override
   bool shouldLevelUp(Player player, GameConfig config) {
     if (player.phase >= config.phases.length - 1) return false;

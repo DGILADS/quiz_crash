@@ -48,12 +48,14 @@ class EarthComponent extends SpriteAnimationComponent {
 
     // Star e Earth usam a spritesheet completa (50 frames em loop).
     // A star cicla os 50 frames para animar os elementos internos
-    // (rotação original do asset, frame a frame).
+    // (rotação original do asset, frame a frame). O earth_gas usa
+    // stepTime mais lento (0.12) para que a rotação 3D pareça
+    // contínua em vez de uma troca brusca de frames.
     animation = await SpriteAnimation.load(
       assetName,
       SpriteAnimationData.sequenced(
         amount: cfg.amount,
-        stepTime: _isStar ? 0.08 : 0.05,
+        stepTime: cfg.stepTime,
         textureSize: cfg.textureSize,
       ),
     );
@@ -75,24 +77,28 @@ class EarthComponent extends SpriteAnimationComponent {
   /// Retorna os parâmetros de spritesheet e tamanho de exibição por asset.
   ///
   /// star.png: frame 140×140 (cortado de 200×200, ~51% menos transparência), display 400×400.
-  /// earth_gas.png: frame 300×300, display 400×200.
+  /// earth_gas.png: frame 221×187 (cortado de 300×300, ~54% menos transparência), display 400×200.
   /// demais: frame 100×100, display 400×200.
-  static ({int amount, Vector2 textureSize, Vector2 displaySize}) _configFor(
+  static ({int amount, double stepTime, Vector2 textureSize, Vector2 displaySize})
+  _configFor(
     String assetName,
   ) {
     return switch (assetName) {
       'star.png' => (
           amount: 50,
+          stepTime: 0.08,
           textureSize: Vector2(140, 140),
           displaySize: Vector2(400, 400),
         ),
       'earth_gas.png' => (
           amount: 50,
-          textureSize: Vector2(300, 300),
+          stepTime: 0.12,
+          textureSize: Vector2(221, 187),
           displaySize: Vector2(400, 200),
         ),
       _ => (
           amount: 50,
+          stepTime: 0.05,
           textureSize: Vector2(100, 100),
           displaySize: Vector2(400, 200),
         ),

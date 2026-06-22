@@ -26,6 +26,8 @@ import 'package:quiz_crash/presentation/overlays/error_overlay.dart'
     show ErrorOverlay;
 import 'package:quiz_crash/presentation/screens/game_over_screen.dart'
     show GameOverScreen;
+import 'package:quiz_crash/presentation/screens/win_screen.dart'
+    show WinScreen;
 import 'package:quiz_crash/presentation/screens/login_screen.dart'
     show LoginScreen;
 import 'package:quiz_crash/presentation/screens/menu_screen.dart'
@@ -84,6 +86,8 @@ class GameScreen extends StatelessWidget {
         QuizCrashGame.overlayMenu: (ctx, g) => MenuScreen(game: g),
         // Game Over: tela de fim de jogo com score e revisão.
         QuizCrashGame.overlayGameOver: (ctx, g) => GameOverScreen(game: g),
+        // Win: tela de vitória ao completar todas as fases.
+        QuizCrashGame.overlayWin: (ctx, g) => WinScreen(game: g),
         // Erro: tela de fallback quando os dados não podem ser carregados.
         QuizCrashGame.overlayError: (ctx, g) => ErrorOverlay(game: g),
         // Loading: indicador de progresso exibido durante o LoadingState.

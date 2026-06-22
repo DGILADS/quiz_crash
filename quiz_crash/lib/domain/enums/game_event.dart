@@ -54,5 +54,10 @@ enum GameEvent {
   /// `true` e as perguntas foram carregadas com sucesso — sinaliza que
   /// a máquina de estados pode saltar o [MenuState] e ir direto para
   /// [PlayingState].
-  playReady;
+  playReady,
+
+  /// Jogador completou todas as fases (3 acertos na fase 5).
+  /// Emitido por [PlayingState] quando o jogador atinge o número de
+  /// acertos necessário na última fase — encerra a partida com vitória.
+  win;
 }

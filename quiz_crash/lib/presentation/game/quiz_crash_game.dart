@@ -34,6 +34,8 @@ import 'package:quiz_crash/presentation/states/paused_state.dart'
     show PausedState;
 import 'package:quiz_crash/presentation/states/playing_state.dart'
     show PlayingState;
+import 'package:quiz_crash/presentation/states/win_state.dart'
+    show WinState;
 
 /// Subclasse do [FlameGame] que gerencia o jogo Quiz Crash.
 ///
@@ -63,6 +65,7 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
   static const String overlayResumeCountdown = 'resumeCountdown';
   static const String overlayLogin = 'login';
   static const String overlayProfile = 'profile';
+  static const String overlayWin = 'win';
 
   /// Exibe o overlay identificado por [id].
   void showOverlay(String id) => overlays.add(id);
@@ -193,6 +196,14 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
   Player? get gameOverPlayer {
     if (_currentState is GameOverState) {
       return (_currentState as GameOverState).finalPlayer;
+    }
+    return null;
+  }
+
+  /// Snapshot do [Player] capturado pelo [WinState], ou `null` caso contrário.
+  Player? get gameWinPlayer {
+    if (_currentState is WinState) {
+      return (_currentState as WinState).finalPlayer;
     }
     return null;
   }
@@ -341,6 +352,9 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
       case GameEvent.gameOver:
         final player = _resolvePlayerForGameOver();
         _changeState(GameOverState(finalPlayer: player));
+      case GameEvent.win:
+        final player = _resolvePlayerForGameOver();
+        _changeState(WinState(finalPlayer: player));
       case GameEvent.restart:
         _changeState(LoadingState(locale));
       case GameEvent.quit:
