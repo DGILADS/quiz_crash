@@ -165,27 +165,32 @@ class _ErrorOverlayState extends State<ErrorOverlay> {
                 ],
               ),
               const SizedBox(height: AppSpacing.xxl),
-              // Linha de botões de ação.
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              // Coluna de botões de ação — evita overflow em telas estreitas.
+              Column(
                 children: [
                   // Botão "Tentar Novamente" — emite GameEvent.loaded.
                   // No ErrorState, GameEvent.loaded retorna ao LoadingState
                   // para tentar carregar as perguntas novamente.
-                  ElevatedButton(
-                    onPressed: () =>
-                        widget.game.eventBus.emit(GameEvent.loaded),
-                    style: AppButtonStyles.primary,
-                    child: const Text('Tentar Novamente'),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () =>
+                          widget.game.eventBus.emit(GameEvent.loaded),
+                      style: AppButtonStyles.primary,
+                      child: const Text('Tentar Novamente'),
+                    ),
                   ),
-                  const SizedBox(width: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   // Botão "Voltar" — emite GameEvent.quit.
                   // Retorna ao MenuState, permitindo trocar de idioma.
-                  OutlinedButton(
-                    onPressed: () =>
-                        widget.game.eventBus.emit(GameEvent.quit),
-                    style: AppButtonStyles.outlined,
-                    child: const Text('Voltar'),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () =>
+                          widget.game.eventBus.emit(GameEvent.quit),
+                      style: AppButtonStyles.outlined,
+                      child: const Text('Voltar'),
+                    ),
                   ),
                 ],
               ),

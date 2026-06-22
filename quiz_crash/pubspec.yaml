@@ -78,6 +78,7 @@ flutter:
     - lib/data/questions_pt.json
     - lib/data/questions_en.json
     - assets/images/
+    - assets/images/azedo/
     - assets/audio/
 
   fonts:

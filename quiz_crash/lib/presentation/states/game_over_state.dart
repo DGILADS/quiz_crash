@@ -7,8 +7,12 @@ import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
 import 'package:quiz_crash/domain/entities/game_result.dart' show GameResult;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
+import 'package:quiz_crash/presentation/game/components/balao_component.dart'
+    show BalaoComponent;
 import 'package:quiz_crash/presentation/game/components/explosion_component.dart'
     show ExplosionComponent;
+import 'package:quiz_crash/presentation/game/components/persona_animation_component.dart'
+    show PersonaAnimationComponent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
 import 'package:quiz_crash/presentation/states/i_game_state.dart'
@@ -42,6 +46,12 @@ class GameOverState implements IGameState {
   /// veja a explosão do asteroide com calma. Cancelado em [exit] para evitar
   /// que o overlay apareça após a transição para outro estado.
   Timer? _overlayTimer;
+
+  /// Animação do personagem que emerge detrás da Terra.
+  PersonaAnimationComponent? _personaAnimation;
+
+  /// Balão de diálogo acima do personagem.
+  BalaoComponent? _balao;
 
   GameOverState({required this.finalPlayer});
 
@@ -80,17 +90,49 @@ class GameOverState implements IGameState {
     // Persiste o resultado da partida (fire-and-forget — não bloqueia a tela).
     _saveGameResult(game);
 
-    // Atrasa ~1.5s para o jogador ver a explosão antes do overlay cobrir a tela.
-    _overlayTimer = Timer(const Duration(milliseconds: 1500), () {
+    // Personagem animado emerge detrás da Terra.
+    // O callback usa uma closure para capturar a referência a game.
+    _personaAnimation = PersonaAnimationComponent(
+      onEmerged: () => _onPersonaEmerged(game),
+    );
+    game.world.add(_personaAnimation!);
+
+    // Atrasa ~10s para exibir a animação do personagem + balão antes do
+    // overlay de game-over.
+    _overlayTimer = Timer(const Duration(milliseconds: 10000), () {
       _overlayTimer = null;
       game.showOverlay(QuizCrashGame.overlayGameOver);
     });
+  }
+
+  /// Callback acionado quando o personagem termina de emergir.
+  /// Posiciona o balão de diálogo acima e à direita do personagem.
+  void _onPersonaEmerged(QuizCrashGame game) {
+    // O balão já foi criado? Se sim, ignora.
+    if (_balao != null) return;
+
+    // Posição: logo acima da persona, ligeiramente à direita.
+    // Persona final center = gameWidth/2, top = targetY - personaHeight.
+    final personaTop = PersonaAnimationComponent.targetY -
+        PersonaAnimationComponent.componentHeight;
+    _balao = BalaoComponent();
+    _balao!.position = Vector2(
+      GameConstants.gameWidth / 2 + 50, // ligeiramente à direita
+      personaTop - 10, // colado acima
+    );
+    // Usa o jogo como parent (não a persona, pois têm prioridades
+    // diferentes e a persona é removida separadamente).
+    game.world.add(_balao!);
   }
 
   @override
   void exit(QuizCrashGame game) {
     _overlayTimer?.cancel();
     _overlayTimer = null;
+    _personaAnimation?.removeFromParent();
+    _personaAnimation = null;
+    _balao?.removeFromParent();
+    _balao = null;
     game.hideOverlay(QuizCrashGame.overlayGameOver);
   }
 

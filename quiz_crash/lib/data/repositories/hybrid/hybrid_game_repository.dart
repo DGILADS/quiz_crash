@@ -25,14 +25,11 @@ class HybridGameRepository implements IGameResultRepository {
   final Future<bool> Function() _isAuthenticated;
 
   HybridGameRepository({
-    required HiveGameRepository local,
-    required SupabaseGameRepository remote,
-    required HivePlayerRepository playerRepo,
-    required Future<bool> Function() isAuthenticated,
-  })  : _local = local,
-        _remote = remote,
-        _playerRepo = playerRepo,
-        _isAuthenticated = isAuthenticated;
+    required this._local,
+    required this._remote,
+    required this._playerRepo,
+    required this._isAuthenticated,
+  });
 
   // ---------------------------------------------------------------------------
   // Escrita — local primeiro, remoto em segundo plano
