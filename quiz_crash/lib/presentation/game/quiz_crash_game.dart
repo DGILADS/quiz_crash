@@ -6,7 +6,8 @@ import 'package:flame/camera.dart' show FixedResolutionViewport;
 import 'package:flame/components.dart' show Anchor;
 import 'package:flame/extensions.dart' show Vector2;
 import 'package:flame/game.dart' show FlameGame;
-import 'package:flutter/widgets.dart' show AppLifecycleListener, Locale;
+import 'package:flutter/widgets.dart'
+    show AppLifecycleState, Locale, WidgetsBinding, WidgetsBindingObserver;
 
 import 'package:quiz_crash/core/constants.dart' show GameConstants;
 import 'package:quiz_crash/core/event_bus.dart' show GameEventBus;
@@ -40,7 +41,7 @@ import 'package:quiz_crash/presentation/states/playing_state.dart'
 /// a cada frame), orquestra a máquina de estados ([IGameState]) e gerencia
 /// overlays via GameWidget. Todo o ciclo de jogo — entrada, estado, render —
 /// passa por esta classe.
-class QuizCrashGame extends FlameGame {
+class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
   /// Localidade usada para selecionar o idioma das perguntas.
   final Locale locale;
 
@@ -60,6 +61,8 @@ class QuizCrashGame extends FlameGame {
   static const String overlayInstructions = 'overlayInstructions';
   static const String overlayPhaseUp = 'phaseUp';
   static const String overlayResumeCountdown = 'resumeCountdown';
+  static const String overlayLogin = 'login';
+  static const String overlayProfile = 'profile';
 
   /// Exibe o overlay identificado por [id].
   void showOverlay(String id) => overlays.add(id);
@@ -197,8 +200,12 @@ class QuizCrashGame extends FlameGame {
   /// Se o jogo está atualmente no estado [PausedState].
   bool get isPaused => _currentState is PausedState;
 
-  // ignore: unused_field — mantido para evitar garbage collection.
-  AppLifecycleListener? _lifecycleListener;
+  /// Timestamp (ms desde epoch) do início da partida atual.
+  /// Definido por [PlayingState.enter()] e usado pelo [GameOverState]
+  /// para calcular a duração total da partida.
+  double gameStartMs = 0;
+
+  
 
   // ---------------------------------------------------------------------------
   // Ciclo de vida
@@ -219,7 +226,7 @@ class QuizCrashGame extends FlameGame {
     world.add(EarthComponent());
     world.add(inputHandler);
 
-    _registerLifecycleListener();
+    WidgetsBinding.instance.addObserver(this);
     _changeState(LoadingState(locale));
   }
 
@@ -234,6 +241,36 @@ class QuizCrashGame extends FlameGame {
     for (final event in events) {
       _processEvent(event);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // App lifecycle (auto-pause/resume on app background/foreground)
+  // ---------------------------------------------------------------------------
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.inactive:
+        if (_currentState is PlayingState || _savedPlayingState != null) {
+          eventBus.emit(GameEvent.pause);
+        }
+      case AppLifecycleState.resumed:
+        if (_currentState is PausedState) {
+          eventBus.emit(GameEvent.resume);
+        }
+      case AppLifecycleState.detached:
+        eventBus.emit(GameEvent.quit);
+    }
+  }
+
+  @override
+  void onRemove() {
+    _shakeTimer?.cancel();
+    _shakeTimer = null;
+    WidgetsBinding.instance.removeObserver(this);
+    super.onRemove();
   }
 
   // ---------------------------------------------------------------------------
@@ -334,33 +371,8 @@ class QuizCrashGame extends FlameGame {
   }
 
   // ---------------------------------------------------------------------------
-  // Listener de ciclo de vida do app
+  // Helper — transição de estado
+  // Nota: o listener de ciclo de vida é gerenciado por WidgetsBindingObserver
+  // via didChangeAppLifecycleState (acima).
   // ---------------------------------------------------------------------------
-  void _registerLifecycleListener() {
-    _lifecycleListener = AppLifecycleListener(
-      onHide: () {
-        if (_currentState is PlayingState || _savedPlayingState != null) {
-          eventBus.emit(GameEvent.pause);
-        }
-      },
-      onInactive: () {
-        if (_currentState is PlayingState || _savedPlayingState != null) {
-          eventBus.emit(GameEvent.pause);
-        }
-      },
-      onShow: () {
-        if (_currentState is PausedState) {
-          eventBus.emit(GameEvent.resume);
-        }
-      },
-      onResume: () {
-        if (_currentState is PausedState) {
-          eventBus.emit(GameEvent.resume);
-        }
-      },
-      onDetach: () {
-        eventBus.emit(GameEvent.quit);
-      },
-    );
-  }
 }

@@ -16,6 +16,11 @@ import 'package:quiz_crash/presentation/states/i_game_state.dart';
 class MenuState implements IGameState {
   @override
   void enter(QuizCrashGame game) {
+    // Garante que overlays de perfil/login abertos durante navegação
+    // sejam removidos ao retornar ao menu (ex: "JOGAR SEM CONTA" no
+    // login não fecha o perfil que o antecedeu).
+    game.hideOverlay(QuizCrashGame.overlayProfile);
+    game.hideOverlay(QuizCrashGame.overlayLogin);
     game.showOverlay(QuizCrashGame.overlayMenu);
   }
 

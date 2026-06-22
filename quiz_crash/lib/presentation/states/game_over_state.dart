@@ -4,6 +4,7 @@ import 'package:flame/extensions.dart' show Vector2;
 
 import 'package:quiz_crash/core/constants.dart' show GameConstants;
 import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
+import 'package:quiz_crash/domain/entities/game_result.dart' show GameResult;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/components/explosion_component.dart'
@@ -76,6 +77,9 @@ class GameOverState implements IGameState {
     game.context?.audioService.playExplosion();
     game.context?.audioService.playGameOver();
 
+    // Persiste o resultado da partida (fire-and-forget — não bloqueia a tela).
+    _saveGameResult(game);
+
     // Atrasa ~1.5s para o jogador ver a explosão antes do overlay cobrir a tela.
     _overlayTimer = Timer(const Duration(milliseconds: 1500), () {
       _overlayTimer = null;
@@ -100,5 +104,44 @@ class GameOverState implements IGameState {
     // Reiniciar (volta ao Loading para recarregar perguntas frescas)
     // ou voltar ao menu principal.
     return event == GameEvent.restart || event == GameEvent.quit;
+  }
+
+  /// Persiste o resultado da partida no repositório híbrido.
+  ///
+  /// Fire-and-forget: não bloqueia a UI. Em caso de erro é logado
+  /// mas não afeta o jogador.
+  void _saveGameResult(QuizCrashGame game) {
+    final ctx = game.context;
+    if (ctx == null) return;
+
+    final player = finalPlayer;
+
+    // Duração total em segundos.
+    final nowMs = DateTime.now().millisecondsSinceEpoch.toDouble();
+    final startMs = game.gameStartMs > 0 ? game.gameStartMs : nowMs;
+    final durationSeconds = ((nowMs - startMs) / 1000).round().clamp(1, 3600);
+
+    // Precisão.
+    final total = player.correctAnswers + player.wrongAnswers;
+    final accuracy = total > 0
+        ? (player.correctAnswers / total) * 100
+        : 0.0;
+
+    // ID do jogador: usa conta autenticada ou fallback local.
+    final auth = ctx.authService;
+    final result = GameResult(
+      playerId: auth.currentUser?.id ?? 'local',
+      playerName: auth.currentUser?.name ?? 'Jogador',
+      playedAt: DateTime.now(),
+      durationSeconds: durationSeconds,
+      phaseReached: player.phase + 1,
+      correctAnswers: player.correctAnswers,
+      wrongAnswers: player.wrongAnswers,
+      score: player.score,
+      accuracy: accuracy,
+    );
+
+    // ignore: discarded_futures
+    ctx.gameResultRepository.save(result);
   }
 }

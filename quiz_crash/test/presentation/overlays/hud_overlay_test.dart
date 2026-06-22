@@ -91,7 +91,7 @@ void main() {
 
   testWidgets('HudOverlay shows multiplier when streak is high',
       (WidgetTester tester) async {
-    // streak=5 → multiplier = 1 + (5/5)*(2-1) = 2.0
+    // streak=5 → multiplier = 1 + (5/5)*(3-1) = 3.0
     final player = const Player(score: 100, streak: 5);
     final timer = MockTimerService();
     timer.remaining = 20.0;
@@ -100,7 +100,7 @@ void main() {
       HudOverlay(player: player, timerService: timer),
     ));
 
-    // The multiplier text "2.0x" should appear.
-    expect(find.textContaining('2.0x'), findsOneWidget);
+    // The multiplier text "3.0x" should appear.
+    expect(find.textContaining('3.0x'), findsOneWidget);
   });
 }

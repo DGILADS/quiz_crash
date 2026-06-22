@@ -38,6 +38,12 @@ dependencies:
   json_annotation: ^4.12.0
   freezed_annotation: ^3.1.0
   flame_audio: ^2.12.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  supabase_flutter: ^2.8.0
+  uuid: ^4.5.1
+  flutter_dotenv: ^5.2.1
+
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +73,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - .env
     - lib/data/game_config.json
     - lib/data/questions_pt.json
     - lib/data/questions_en.json

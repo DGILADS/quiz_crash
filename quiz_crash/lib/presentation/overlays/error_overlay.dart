@@ -80,7 +80,7 @@ class _ErrorOverlayState extends State<ErrorOverlay> {
   /// menu/loading subsequente reflita a escolha do jogador.
   void _onLanguagePicked(String code) {
     setState(() => _currentLocale = code);
-    widget.game.eventBus.emit(GameEvent.start);
+    widget.game.eventBus.emit(GameEvent.loaded);
   }
 
   @override

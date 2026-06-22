@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' show
-    BuildContext, SizedBox, StatelessWidget, Widget;
+    BuildContext, Material, MaterialType, SizedBox, StatelessWidget, Widget;
 import 'package:flame/game.dart' show GameWidget;
 
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
@@ -10,6 +10,8 @@ import 'package:quiz_crash/presentation/overlays/floating_text_overlay.dart'
     show FloatingTextOverlay;
 import 'package:quiz_crash/presentation/overlays/hud_overlay.dart'
     show HudOverlay;
+import 'package:quiz_crash/presentation/overlays/instructions_overlay.dart'
+    show InstructionsOverlay;
 import 'package:quiz_crash/presentation/overlays/loading_overlay.dart'
     show LoadingOverlay;
 import 'package:quiz_crash/presentation/overlays/pause_overlay.dart'
@@ -24,8 +26,12 @@ import 'package:quiz_crash/presentation/overlays/error_overlay.dart'
     show ErrorOverlay;
 import 'package:quiz_crash/presentation/screens/game_over_screen.dart'
     show GameOverScreen;
+import 'package:quiz_crash/presentation/screens/login_screen.dart'
+    show LoginScreen;
 import 'package:quiz_crash/presentation/screens/menu_screen.dart'
     show MenuScreen;
+import 'package:quiz_crash/presentation/screens/profile_screen.dart'
+    show ProfileScreen;
 
 /// Tela principal que hospeda o jogo Flame e seus overlays.
 ///
@@ -82,10 +88,9 @@ class GameScreen extends StatelessWidget {
         QuizCrashGame.overlayError: (ctx, g) => ErrorOverlay(game: g),
         // Loading: indicador de progresso exibido durante o LoadingState.
         QuizCrashGame.overlayLoading: (ctx, g) => LoadingOverlay(game: g),
-        // Instructions: tutorial de como jogar. TODO(F2.6): substituir
-        // o placeholder SizedBox.shrink() pelo InstructionsOverlay real
-        // quando F2.6 criar a classe.
-        QuizCrashGame.overlayInstructions: (ctx, g) => const SizedBox.shrink(),
+        // Instructions: tutorial de como jogar.
+        QuizCrashGame.overlayInstructions: (ctx, g) =>
+            InstructionsOverlay(game: g),
         // Phase-up banner: "FASE N" com elasticOut (F3.A).
         QuizCrashGame.overlayPhaseUp: (ctx, g) => PhaseUpBanner(
               game: g,
@@ -97,6 +102,16 @@ class GameScreen extends StatelessWidget {
         // Floating text: feedback rápido (ex: "−5s" em resposta errada).
         // Lê texto/cor/Y do estado pendente de QuizCrashGame.
         'floatingText': (ctx, g) => FloatingTextOverlay(game: g),
+        // Login/Auth: tela de autenticação (sign in, sign up, recovery).
+        // Envolto em Material porque o overlay do Flame cria um lookup
+        // boundary separado — TextFormField (TextField) exige um Material
+        // ancestral dentro do mesmo boundary.
+        QuizCrashGame.overlayLogin: (ctx, g) => Material(
+              type: MaterialType.transparency,
+              child: LoginScreen(game: g),
+            ),
+        // Perfil: estatísticas do jogador, histórico e ações de conta.
+        QuizCrashGame.overlayProfile: (ctx, g) => ProfileScreen(game: g),
       },
     );
   }

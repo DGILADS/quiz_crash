@@ -238,10 +238,10 @@ class _HudOverlayState extends State<HudOverlay>
   /// Calcula o multiplicador aproximado de pontuação a partir do streak.
   ///
   /// Usa a mesma fórmula de [ScoreServiceImpl.calculateMultiplier].
-  /// Padrões: maxStreak = 5, maxMultiplier = 2.0.
+  /// Valores sincronizados com game_config.json: maxStreak = 5, maxMultiplier = 3.0.
   double _computeMultiplier(int streak) {
     const maxStreak = 5;
-    const maxMultiplier = 2.0;
+    const maxMultiplier = 3.0;
     final effective = streak < maxStreak ? streak : maxStreak;
     return 1.0 + (effective / maxStreak) * (maxMultiplier - 1.0);
   }

@@ -6,4 +6,6 @@
 // e facilita testar a inicialização isoladamente.
 import 'package:quiz_crash/core/main.dart' as core;
 
-void main() => core.main();
+Future<void> main() async => core.main();
+
+

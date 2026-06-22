@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
+import 'package:quiz_crash/domain/contracts/i_auth_service.dart';
 import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
+import 'package:quiz_crash/domain/contracts/i_game_result_repository.dart';
 import 'package:quiz_crash/domain/contracts/i_quiz_repository.dart';
 import 'package:quiz_crash/domain/contracts/i_score_service.dart';
 import 'package:quiz_crash/domain/contracts/i_timer_service.dart';
@@ -33,6 +35,10 @@ class GameContext {
   final Locale locale;
   // Lista de perguntas carregadas — se vazia, o jogo vai para ErrorState.
   final List<Question> questions;
+  // Repositório de resultados de partidas (Hive + Supabase).
+  final IGameResultRepository gameResultRepository;
+  // Serviço de autenticação (Supabase Auth + Hive local).
+  final IAuthService authService;
 
   /// Injeta todas as dependências necessárias para o jogo.
   ///
@@ -47,5 +53,7 @@ class GameContext {
     this.config,
     this.locale,
     this.questions,
+    this.gameResultRepository,
+    this.authService,
   );
 }

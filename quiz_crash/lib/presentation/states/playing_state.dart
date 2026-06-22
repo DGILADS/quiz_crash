@@ -83,12 +83,24 @@ class PlayingState implements IGameState {
     // ignore: avoid_print
     print('PlayingState entered');
 
+    // Limpa overlays não-essenciais que podem ter sobrado de navegação
+    // anterior (ex: perfil/login abertos no menu e não fechados antes
+    // de iniciar a partida). hideOverlay é seguro se o overlay não
+    // existir (Set.remove no-op).
+    game.hideOverlay(QuizCrashGame.overlayMenu);
+    game.hideOverlay(QuizCrashGame.overlayProfile);
+    game.hideOverlay(QuizCrashGame.overlayLogin);
+    game.hideOverlay(QuizCrashGame.overlayInstructions);
+
     final ctx = game.context!;
 
     // Reinicia o estado do jogador para uma nova partida.
     player = Player();
     questionPool = ctx.quizRepository.shufflePool(ctx.questions);
     usedQuestionIds = [];
+
+    // Registra o timestamp de início da partida.
+    game.gameStartMs = DateTime.now().millisecondsSinceEpoch.toDouble();
 
     // Configura o temporizador com o tempo da fase inicial.
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);

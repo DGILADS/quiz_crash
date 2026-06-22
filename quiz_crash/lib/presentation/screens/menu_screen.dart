@@ -103,6 +103,14 @@ class _MenuScreenState extends State<MenuScreen>
             style: AppButtonStyles.secondary,
             child: const Text('COMO JOGAR'),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          // Botão "PERFIL" — abre o overlay de perfil/estatísticas.
+          ElevatedButton(
+            onPressed: () => widget.game
+                .showOverlay(QuizCrashGame.overlayProfile),
+            style: AppButtonStyles.secondary,
+            child: const Text('PERFIL'),
+          ),
           const Spacer(flex: 3),
           // Texto de versão fixado no rodapé (cor discreta para não distrair).
           const Padding(
