@@ -47,6 +47,10 @@ class PhaseConfig {
   final int minNetCorrect;
   /// Rótulo descritivo da dificuldade (ex: "Fácil", "Médio", "Difícil").
   final String difficulty;
+  /// Nome do arquivo de sprite (em assets/images/) exibido como objeto principal desta fase.
+  final String sprite;
+  /// Número de acertos consecutivos necessários para avançar desta fase para a próxima.
+  final int correctsToAdvance;
 
   const PhaseConfig({
     required this.number,
@@ -55,6 +59,8 @@ class PhaseConfig {
     required this.scoreMultiplier,
     required this.minNetCorrect,
     required this.difficulty,
+    this.sprite = 'earth.png',
+    this.correctsToAdvance = 3,
   });
 
   // No JSON o campo se chama 'id', mas no domínio usamos 'number' por clareza.
@@ -65,6 +71,8 @@ class PhaseConfig {
         scoreMultiplier: (json['score_multiplier'] as num).toDouble(),
         minNetCorrect: (json['min_net_correct'] as num).toInt(),
         difficulty: json['difficulty'] as String,
+        sprite: json['sprite'] as String? ?? 'earth.png',
+        correctsToAdvance: (json['corrects_to_advance'] as num?)?.toInt() ?? 3,
       );
 
   Map<String, dynamic> toJson() => {
@@ -74,6 +82,8 @@ class PhaseConfig {
         'score_multiplier': scoreMultiplier,
         'min_net_correct': minNetCorrect,
         'difficulty': difficulty,
+        'sprite': sprite,
+        'corrects_to_advance': correctsToAdvance,
       };
 }
 

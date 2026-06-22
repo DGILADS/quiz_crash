@@ -17,15 +17,18 @@ class Player {
   /// Sequência de acertos consecutivos. Zera ao errar.
   /// Usado no cálculo do streakBonus: min(streak, maxStreak) × streakBonus.
   final int streak;
-  /// Fase atual do jogo (0-based: 0 = fase 1, 4 = fase 5).
+  /// Índice 0-based da fase atual (0 = fase 1, 4 = fase 5).
   final int phase;
   /// Total de questões respondidas corretamente.
   final int correctAnswers;
   /// Total de questões respondidas incorretamente.
   final int wrongAnswers;
   /// Acertos líquidos = corretas − 0.5 × erradas.
-  /// Controla a transição entre fases (comparado com PhaseConfig.minNetCorrect).
   final double netCorrect;
+  /// Acertos consecutivos acumulados na fase atual.
+  /// Zera ao errar ou ao avançar de fase. Controla o avanço de fase:
+  /// quando atinge [PhaseConfig.correctsToAdvance], o jogador avança.
+  final int phaseCorrects;
   /// Histórico de resultados por questão (usado para tela de revisão e analytics).
   final List<QuizResult> history;
 
@@ -36,6 +39,7 @@ class Player {
     this.correctAnswers = 0,
     this.wrongAnswers = 0,
     this.netCorrect = 0.0,
+    this.phaseCorrects = 0,
     this.history = const [],
   });
 
@@ -52,6 +56,7 @@ class Player {
       correctAnswers: correctAnswers + 1,
       wrongAnswers: wrongAnswers,
       netCorrect: netCorrect + 1.0,
+      phaseCorrects: phaseCorrects + 1,
       history: [...history, result],
     );
   }
@@ -67,7 +72,8 @@ class Player {
       phase: phase,
       correctAnswers: correctAnswers,
       wrongAnswers: wrongAnswers + 1,
-      netCorrect: netCorrect - 0.5, // Penalidade fixa de −0.5 no netCorrect.
+      netCorrect: netCorrect - 0.5,
+      phaseCorrects: 0, // Reinicia o contador de acertos da fase ao errar.
       history: [...history, result],
     );
   }
@@ -81,6 +87,7 @@ class Player {
     int? correctAnswers,
     int? wrongAnswers,
     double? netCorrect,
+    int? phaseCorrects,
     List<QuizResult>? history,
   }) {
     return Player(
@@ -90,6 +97,7 @@ class Player {
       correctAnswers: correctAnswers ?? this.correctAnswers,
       wrongAnswers: wrongAnswers ?? this.wrongAnswers,
       netCorrect: netCorrect ?? this.netCorrect,
+      phaseCorrects: phaseCorrects ?? this.phaseCorrects,
       history: history ?? this.history,
     );
   }
@@ -103,9 +111,17 @@ class Player {
           phase == other.phase &&
           correctAnswers == other.correctAnswers &&
           wrongAnswers == other.wrongAnswers &&
-          netCorrect == other.netCorrect;
+          netCorrect == other.netCorrect &&
+          phaseCorrects == other.phaseCorrects;
 
   @override
-  int get hashCode =>
-      Object.hash(score, streak, phase, correctAnswers, wrongAnswers, netCorrect);
+  int get hashCode => Object.hash(
+        score,
+        streak,
+        phase,
+        correctAnswers,
+        wrongAnswers,
+        netCorrect,
+        phaseCorrects,
+      );
 }

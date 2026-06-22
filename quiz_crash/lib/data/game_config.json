@@ -7,41 +7,51 @@
     {
       "id": 1,
       "time": 120,
-      "meteor_speed": 0.5,
+      "meteor_speed": 1.0,
       "score_multiplier": 1.0,
       "min_net_correct": 0,
+      "corrects_to_advance": 3,
+      "sprite": "star.png",
       "difficulty": "easy"
     },
     {
       "id": 2,
-      "time": 105,
-      "meteor_speed": 0.6,
+      "time": 100,
+      "meteor_speed": 1.15,
       "score_multiplier": 1.2,
       "min_net_correct": 6,
+      "corrects_to_advance": 3,
+      "sprite": "galaxy.png",
       "difficulty": "easy"
     },
     {
       "id": 3,
-      "time": 90,
-      "meteor_speed": 0.75,
+      "time": 80,
+      "meteor_speed": 1.30,
       "score_multiplier": 1.5,
       "min_net_correct": 8,
+      "corrects_to_advance": 3,
+      "sprite": "earth_gas.png",
       "difficulty": "medium"
     },
     {
       "id": 4,
-      "time": 75,
-      "meteor_speed": 0.9,
+      "time": 60,
+      "meteor_speed": 1.45,
       "score_multiplier": 2.0,
       "min_net_correct": 8,
+      "corrects_to_advance": 3,
+      "sprite": "earth_islands.png",
       "difficulty": "medium"
     },
     {
       "id": 5,
-      "time": 60,
-      "meteor_speed": 1.1,
+      "time": 40,
+      "meteor_speed": 1.60,
       "score_multiplier": 3.0,
       "min_net_correct": 10,
+      "corrects_to_advance": 3,
+      "sprite": "earth.png",
       "difficulty": "hard"
     }
   ],

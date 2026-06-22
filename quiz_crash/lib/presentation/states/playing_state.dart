@@ -102,9 +102,10 @@ class PlayingState implements IGameState {
     // Registra o timestamp de início da partida.
     game.gameStartMs = DateTime.now().millisecondsSinceEpoch.toDouble();
 
-    // Configura o temporizador com o tempo da fase inicial.
+    // Configura o temporizador e o sprite com os valores da fase inicial.
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
     ctx.timerService.reset(phase.timeSeconds.toDouble());
+    game.earthComponent?.changeToSprite(phase.sprite);
 
     // Cria e posiciona o meteoro.
     _spawnMeteor(game);
@@ -268,17 +269,22 @@ class PlayingState implements IGameState {
     _removeMeteor(game);
     _spawnMeteor(game);
 
-    // Verifica se o jogador atingiu o mínimo de acertos para avançar de fase.
-    // O phase-up reseta o timer com o tempo da nova fase e emite evento
-    // para o HUD atualizar a indicação de fase.
+    // Verifica se o jogador acumulou acertos consecutivos suficientes para
+    // avançar de fase. O phase-up: incrementa player.phase, reinicia
+    // phaseCorrects, reseta o timer e troca o sprite do objeto central.
     if (ctx.difficultyService.shouldLevelUp(player, ctx.config)) {
+      player = player.copyWith(
+        phase: player.phase + 1,
+        phaseCorrects: 0,
+      );
       final newPhase = ctx.difficultyService.currentPhase(player, ctx.config);
-      player = player.copyWith(phase: newPhase.number);
       ctx.timerService.reset(newPhase.timeSeconds.toDouble());
       ctx.audioService.playPhaseUp();
       game.eventBus.emit(GameEvent.phaseUp);
       // Banner "FASE N" centralizado com elastic-out — polpa visual.
       game.showOverlay(QuizCrashGame.overlayPhaseUp);
+      // Troca o sprite do objeto central para o da nova fase.
+      game.earthComponent?.changeToSprite(newPhase.sprite);
     }
   }
 
@@ -405,6 +411,12 @@ class PlayingState implements IGameState {
     _spawnMeteor(game);
     _particleComponent = ParticleComponent();
     game.add(_particleComponent!);
+    // Reaplica o sprite correto para a fase atual (pode ter avançado antes da pausa).
+    final phase = game.context!.difficultyService.currentPhase(
+      player,
+      game.context!.config,
+    );
+    game.earthComponent?.changeToSprite(phase.sprite);
     game.showOverlay(QuizCrashGame.overlayHud);
     game.showOverlay(QuizCrashGame.overlayQuestion);
   }

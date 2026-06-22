@@ -20,11 +20,11 @@ class MockDifficultyService implements IDifficultyService {
     return config.phases[phaseIndex];
   }
 
-  /// Verifica se o [player] atingiu `minNetCorrect` para avançar de fase.
+  /// Verifica se o [player] acumulou acertos consecutivos suficientes na fase atual.
   ///
   /// Retorna `false` se já estiver na última fase ou se `config.phases` estiver vazio.
-  /// Para forçar level-up nos testes, aumente `player.netCorrect` ou reduza
-  /// `phase.minNetCorrect` no [GameConfig] injetado.
+  /// Para forçar level-up nos testes, aumente `player.phaseCorrects` até
+  /// `phase.correctsToAdvance` no [GameConfig] injetado.
   @override
   bool shouldLevelUp(Player player, GameConfig config) {
     if (config.phases.isEmpty) return false;
@@ -32,7 +32,7 @@ class MockDifficultyService implements IDifficultyService {
     final currentPhaseIndex = (player.phase).clamp(0, lastPhaseIndex);
     if (currentPhaseIndex >= lastPhaseIndex) return false;
     final phase = config.phases[currentPhaseIndex];
-    return player.netCorrect >= phase.minNetCorrect;
+    return player.phaseCorrects >= phase.correctsToAdvance;
   }
 
   /// Mapeia número da fase para string de dificuldade.

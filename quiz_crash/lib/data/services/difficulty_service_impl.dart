@@ -2,45 +2,32 @@ import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
 import 'package:quiz_crash/domain/entities/game_config.dart';
 import 'package:quiz_crash/domain/entities/player.dart';
 
-/// Implementação do [IDifficultyService] que consulta [GameConfig.phases].
+/// Implementação do [IDifficultyService] baseada em acertos consecutivos por fase.
 ///
-/// Determina a fase atual do jogador com base no [Player.netCorrect] —
-/// acertos líquidos (corretas − 0.5 × erradas). As fases no JSON têm
-/// [PhaseConfig.minNetCorrect] não-decrecente; o algoritmo percorre a
-/// lista até encontrar a última fase cujo requisito é satisfeito.
-/// Também fornece mapeamento de número de fase → dificuldade textual.
+/// A fase atual é determinada diretamente por [Player.phase] (índice 0-based
+/// em [GameConfig.phases]). O avanço de fase ocorre quando o jogador acumula
+/// [PhaseConfig.correctsToAdvance] acertos consecutivos na fase atual —
+/// erros reiniciam o contador ([Player.phaseCorrects] zera em [Player.addWrong]).
 class DifficultyServiceImpl implements IDifficultyService {
-  /// Retorna a [PhaseConfig] da fase atual com base nos acertos líquidos.
+  /// Retorna a [PhaseConfig] da fase atual usando [Player.phase] como índice.
   ///
-  /// Percorre as fases em ordem (já ordenadas por minNetCorrect crescente)
-  /// e retorna a última cujo [minNetCorrect] é ≤ [Player.netCorrect].
-  /// Se nenhuma fase for elegível (não deveria acontecer — fase 1 tem
-  /// minNetCorrect = 0), retorna a primeira fase como fallback.
+  /// [player.phase] é 0-based: 0 = fase 1, 4 = fase 5. Clamped ao intervalo
+  /// válido de [config.phases] para evitar acesso fora dos limites.
   @override
   PhaseConfig currentPhase(Player player, GameConfig config) {
-    PhaseConfig? best;
-    for (final phase in config.phases) {
-      if (player.netCorrect >= phase.minNetCorrect) {
-        best = phase;
-      } else {
-        // Fases estão ordenadas por minNetCorrect crescente —
-        // a primeira que falha interrompe a busca.
-        break;
-      }
-    }
-    return best ?? config.phases.first;
+    final index = player.phase.clamp(0, config.phases.length - 1);
+    return config.phases[index];
   }
 
   /// Verifica se o jogador deve subir de fase.
   ///
-  /// Compara o número da fase atual (via [currentPhase]) com a fase em
-  /// que o jogador está registrado ([Player.phase]). Retorna true quando
-  /// a fase calculada é maior que a registrada — o jogo então dispara
-  /// a transição de fase.
+  /// Retorna true quando [player.phaseCorrects] atinge o limiar da fase atual
+  /// ([PhaseConfig.correctsToAdvance]) e o jogador ainda não está na última fase.
   @override
   bool shouldLevelUp(Player player, GameConfig config) {
-    final current = currentPhase(player, config);
-    return current.number > player.phase;
+    if (player.phase >= config.phases.length - 1) return false;
+    final phase = currentPhase(player, config);
+    return player.phaseCorrects >= phase.correctsToAdvance;
   }
 
   /// Mapeia número da fase para string de dificuldade.

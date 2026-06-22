@@ -207,6 +207,10 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
 
   
 
+  /// Referência ao [EarthComponent] que exibe o objeto principal de cada fase.
+  /// Exposta para que [PlayingState] possa trocar o sprite ao avançar de fase.
+  EarthComponent? earthComponent;
+
   // ---------------------------------------------------------------------------
   // Ciclo de vida
   // ---------------------------------------------------------------------------
@@ -223,7 +227,8 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
     inputHandler = InputHandler();
 
     world.add(BackgroundComponent());
-    world.add(EarthComponent());
+    earthComponent = EarthComponent();
+    world.add(earthComponent!);
     world.add(inputHandler);
 
     WidgetsBinding.instance.addObserver(this);

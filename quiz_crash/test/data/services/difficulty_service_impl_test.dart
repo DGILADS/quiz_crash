@@ -4,49 +4,58 @@ import 'package:quiz_crash/data/services/difficulty_service_impl.dart';
 import 'package:quiz_crash/domain/entities/game_config.dart';
 import 'package:quiz_crash/domain/entities/player.dart';
 
-/// The real game_config.json phases for testing.
-/// Phases: minNetCorrect = 0, 3, 4, 4, 5
+/// Configuração de teste com 5 fases e correctsToAdvance=3 para todas.
 final _testConfig = GameConfig(
   screen: const ScreenConfig(width: 800, height: 600),
   phases: const [
     PhaseConfig(
       number: 1,
-      timeSeconds: 30,
+      timeSeconds: 120,
       meteorSpeed: 1.0,
       scoreMultiplier: 1.0,
       minNetCorrect: 0,
+      correctsToAdvance: 3,
+      sprite: 'star.png',
       difficulty: 'easy',
     ),
     PhaseConfig(
       number: 2,
-      timeSeconds: 28,
-      meteorSpeed: 1.2,
+      timeSeconds: 100,
+      meteorSpeed: 1.15,
       scoreMultiplier: 1.2,
-      minNetCorrect: 3,
+      minNetCorrect: 6,
+      correctsToAdvance: 3,
+      sprite: 'galaxy.png',
       difficulty: 'easy',
     ),
     PhaseConfig(
       number: 3,
-      timeSeconds: 25,
-      meteorSpeed: 1.5,
+      timeSeconds: 80,
+      meteorSpeed: 1.30,
       scoreMultiplier: 1.5,
-      minNetCorrect: 4,
+      minNetCorrect: 8,
+      correctsToAdvance: 3,
+      sprite: 'earth_gas.png',
       difficulty: 'medium',
     ),
     PhaseConfig(
       number: 4,
-      timeSeconds: 22,
-      meteorSpeed: 1.8,
+      timeSeconds: 60,
+      meteorSpeed: 1.45,
       scoreMultiplier: 2.0,
-      minNetCorrect: 4,
+      minNetCorrect: 8,
+      correctsToAdvance: 3,
+      sprite: 'earth_islands.png',
       difficulty: 'medium',
     ),
     PhaseConfig(
       number: 5,
-      timeSeconds: 18,
-      meteorSpeed: 2.2,
+      timeSeconds: 40,
+      meteorSpeed: 1.60,
       scoreMultiplier: 3.0,
-      minNetCorrect: 5,
+      minNetCorrect: 10,
+      correctsToAdvance: 3,
+      sprite: 'earth.png',
       difficulty: 'hard',
     ),
   ],
@@ -57,7 +66,7 @@ final _testConfig = GameConfig(
     maxMultiplier: 3.0,
   ),
   penalty: const PenaltyConfig(
-    wrongAnswerTimeLoss: 3,
+    wrongAnswerTimeLoss: 5,
     wrongAnswerNetLoss: 0.5,
   ),
   debounce: const DebounceConfig(answerTapMs: 300, pauseButtonMs: 500),
@@ -71,53 +80,84 @@ void main() {
   });
 
   group('currentPhase', () {
-    test('netCorrect=0 returns phase 1', () {
-      final player = Player(netCorrect: 0.0, phase: 0);
+    test('player.phase=0 returns phase 1 (star)', () {
+      final player = const Player(phase: 0);
       final phase = service.currentPhase(player, _testConfig);
       expect(phase.number, 1);
+      expect(phase.sprite, 'star.png');
+      expect(phase.timeSeconds, 120);
     });
 
-    test('netCorrect=3 returns phase 2', () {
-      final player = Player(netCorrect: 3.0, phase: 0);
+    test('player.phase=1 returns phase 2 (galaxy)', () {
+      final player = const Player(phase: 1);
       final phase = service.currentPhase(player, _testConfig);
       expect(phase.number, 2);
+      expect(phase.sprite, 'galaxy.png');
+      expect(phase.timeSeconds, 100);
     });
 
-    test('netCorrect=4 returns phase 4 (skips phase 3 since 4 >= 4)', () {
-      // Phase 3 minNetCorrect=4, Phase 4 minNetCorrect=4
-      // The loop keeps going as long as netCorrect >= minNetCorrect,
-      // so netCorrect=4 matches phases 1,2,3,4 and stops at phase 5 (minNetCorrect=5)
-      // since 4 < 5. So best = phase 4.
-      final player = Player(netCorrect: 4.0, phase: 0);
+    test('player.phase=2 returns phase 3 (earth_gas)', () {
+      final player = const Player(phase: 2);
+      final phase = service.currentPhase(player, _testConfig);
+      expect(phase.number, 3);
+      expect(phase.sprite, 'earth_gas.png');
+    });
+
+    test('player.phase=3 returns phase 4 (earth_islands)', () {
+      final player = const Player(phase: 3);
       final phase = service.currentPhase(player, _testConfig);
       expect(phase.number, 4);
+      expect(phase.sprite, 'earth_islands.png');
     });
 
-    test('netCorrect=10 returns phase 5', () {
-      final player = Player(netCorrect: 10.0, phase: 0);
+    test('player.phase=4 returns phase 5 (earth)', () {
+      final player = const Player(phase: 4);
       final phase = service.currentPhase(player, _testConfig);
       expect(phase.number, 5);
+      expect(phase.sprite, 'earth.png');
+      expect(phase.timeSeconds, 40);
     });
 
-    test('netCorrect=15 returns phase 5 (capped at last phase)', () {
-      final player = Player(netCorrect: 15.0, phase: 0);
+    test('player.phase beyond max is clamped to last phase', () {
+      final player = const Player(phase: 99);
       final phase = service.currentPhase(player, _testConfig);
       expect(phase.number, 5);
     });
   });
 
   group('shouldLevelUp', () {
-    test('returns true when netCorrect crosses threshold to next phase', () {
-      // Player at phase 1, netCorrect=3 → currentPhase would be phase 2
-      // current.number (2) > player.phase (1) → shouldLevelUp = true
-      final player = Player(netCorrect: 3.0, phase: 1);
+    test('returns true when phaseCorrects reaches correctsToAdvance', () {
+      // 3 consecutive corrects in phase 1 → should advance
+      final player = const Player(phase: 0, phaseCorrects: 3);
       expect(service.shouldLevelUp(player, _testConfig), isTrue);
     });
 
-    test('returns false when staying in same phase', () {
-      // Player at phase 1, netCorrect=1 → currentPhase is still phase 1
-      // current.number (1) > player.phase (1) is false
-      final player = Player(netCorrect: 1.0, phase: 1);
+    test('returns false when phaseCorrects is below threshold', () {
+      final player = const Player(phase: 0, phaseCorrects: 2);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+    });
+
+    test('returns false when phaseCorrects is 0', () {
+      final player = const Player(phase: 0, phaseCorrects: 0);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+    });
+
+    test('returns false when already at last phase (phase 4 = index of phase 5)', () {
+      final player = const Player(phase: 4, phaseCorrects: 99);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+    });
+
+    test('returns true for phase 3 with 3 corrects', () {
+      final player = const Player(phase: 3, phaseCorrects: 3);
+      expect(service.shouldLevelUp(player, _testConfig), isTrue);
+    });
+
+    test('wrong answer resets phaseCorrects so shouldLevelUp returns false', () {
+      // Simulate: 2 corrects then 1 wrong — phaseCorrects resets to 0
+      var player = const Player(phase: 0, phaseCorrects: 2);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+      // Wrong answer resets phaseCorrects via Player.addWrong
+      player = player.copyWith(phaseCorrects: 0);
       expect(service.shouldLevelUp(player, _testConfig), isFalse);
     });
   });
@@ -127,12 +167,81 @@ void main() {
       expect(service.difficultyForPhase(1), 'easy');
     });
 
+    test('phase 2 returns easy', () {
+      expect(service.difficultyForPhase(2), 'easy');
+    });
+
     test('phase 3 returns medium', () {
       expect(service.difficultyForPhase(3), 'medium');
     });
 
+    test('phase 4 returns medium', () {
+      expect(service.difficultyForPhase(4), 'medium');
+    });
+
     test('phase 5 returns hard', () {
       expect(service.difficultyForPhase(5), 'hard');
+    });
+  });
+
+  group('phase progression flow', () {
+    test('3 consecutive corrects in phase 1 triggers level-up', () {
+      var player = const Player(phase: 0, phaseCorrects: 0);
+
+      // 1st correct
+      player = player.copyWith(phaseCorrects: player.phaseCorrects + 1);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+
+      // 2nd correct
+      player = player.copyWith(phaseCorrects: player.phaseCorrects + 1);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+
+      // 3rd correct → level up
+      player = player.copyWith(phaseCorrects: player.phaseCorrects + 1);
+      expect(service.shouldLevelUp(player, _testConfig), isTrue);
+
+      // Advance phase and reset phaseCorrects
+      player = player.copyWith(phase: player.phase + 1, phaseCorrects: 0);
+      expect(player.phase, 1);
+      expect(service.currentPhase(player, _testConfig).sprite, 'galaxy.png');
+    });
+
+    test('wrong answer resets progress toward level-up', () {
+      var player = const Player(phase: 0, phaseCorrects: 2);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+
+      // Wrong answer → phaseCorrects resets to 0
+      player = player.copyWith(phaseCorrects: 0);
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
+
+      // Must earn 3 corrects again from scratch
+      player = player.copyWith(phaseCorrects: 3);
+      expect(service.shouldLevelUp(player, _testConfig), isTrue);
+    });
+
+    test('complete 5-phase progression requires 15 total corrects (no errors)', () {
+      var player = const Player(phase: 0, phaseCorrects: 0);
+
+      for (int expectedPhase = 0; expectedPhase < 4; expectedPhase++) {
+        expect(player.phase, expectedPhase);
+        // Earn 3 corrects
+        for (int i = 0; i < 3; i++) {
+          player = player.copyWith(phaseCorrects: player.phaseCorrects + 1);
+        }
+        expect(service.shouldLevelUp(player, _testConfig), isTrue);
+        player = player.copyWith(
+          phase: player.phase + 1,
+          phaseCorrects: 0,
+        );
+      }
+
+      // Now in phase 5 (index 4)
+      expect(player.phase, 4);
+      expect(service.currentPhase(player, _testConfig).sprite, 'earth.png');
+      // 3 more corrects complete the game
+      player = player.copyWith(phaseCorrects: 3);
+      // Last phase — shouldLevelUp always false
+      expect(service.shouldLevelUp(player, _testConfig), isFalse);
     });
   });
 }
