@@ -35,7 +35,7 @@ final _testConfig = GameConfig(
       scoreMultiplier: 1.5,
       minNetCorrect: 8,
       correctsToAdvance: 3,
-      sprite: 'earth_gas.png',
+      sprite: 'earth_dry.png',
       difficulty: 'medium',
     ),
     PhaseConfig(
@@ -96,11 +96,11 @@ void main() {
       expect(phase.timeSeconds, 100);
     });
 
-    test('player.phase=2 returns phase 3 (earth_gas)', () {
+    test('player.phase=2 returns phase 3 (earth_dry)', () {
       final player = const Player(phase: 2);
       final phase = service.currentPhase(player, _testConfig);
       expect(phase.number, 3);
-      expect(phase.sprite, 'earth_gas.png');
+      expect(phase.sprite, 'earth_dry.png');
     });
 
     test('player.phase=3 returns phase 4 (earth_islands)', () {
