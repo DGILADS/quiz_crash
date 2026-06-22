@@ -6,8 +6,8 @@
   "phases": [
     {
       "id": 1,
-      "time": 120,
-      "meteor_speed": 1.0,
+      "time": 240,
+      "meteor_speed": 0.5,
       "score_multiplier": 1.0,
       "min_net_correct": 0,
       "corrects_to_advance": 3,
@@ -16,8 +16,8 @@
     },
     {
       "id": 2,
-      "time": 100,
-      "meteor_speed": 1.15,
+      "time": 200,
+      "meteor_speed": 0.575,
       "score_multiplier": 1.2,
       "min_net_correct": 6,
       "corrects_to_advance": 3,
@@ -26,8 +26,8 @@
     },
     {
       "id": 3,
-      "time": 80,
-      "meteor_speed": 1.30,
+      "time": 160,
+      "meteor_speed": 0.65,
       "score_multiplier": 1.5,
       "min_net_correct": 8,
       "corrects_to_advance": 3,
@@ -36,8 +36,8 @@
     },
     {
       "id": 4,
-      "time": 60,
-      "meteor_speed": 1.45,
+      "time": 120,
+      "meteor_speed": 0.725,
       "score_multiplier": 2.0,
       "min_net_correct": 8,
       "corrects_to_advance": 3,
@@ -46,8 +46,8 @@
     },
     {
       "id": 5,
-      "time": 40,
-      "meteor_speed": 1.60,
+      "time": 80,
+      "meteor_speed": 0.8,
       "score_multiplier": 3.0,
       "min_net_correct": 10,
       "corrects_to_advance": 3,
