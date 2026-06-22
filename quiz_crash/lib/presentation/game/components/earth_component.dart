@@ -53,7 +53,7 @@ class EarthComponent extends SpriteAnimationComponent {
       assetName,
       SpriteAnimationData.sequenced(
         amount: cfg.amount,
-        stepTime: 0.05,
+        stepTime: _isStar ? 0.08 : 0.05,
         textureSize: cfg.textureSize,
       ),
     );
