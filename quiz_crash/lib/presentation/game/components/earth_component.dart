@@ -11,15 +11,13 @@ import 'package:quiz_crash/core/constants.dart'
 /// troca de tamanho entre fases (star = 400×400, demais = 400×200) não altere
 /// o alinhamento visual.
 ///
-/// A estrela (fase inicial) usa um frame único da spritesheet com rotação
-/// via [angle], evitando o jitter dos 50 frames (bbox varia ~7px entre frames).
-/// As demais fases (earth) usam animação sequencial normal da spritesheet.
+/// A estrela (fase inicial) usa a spritesheet completa de 50 frames para
+/// animar os elementos internos (rotação frame-a-frame do asset original).
+/// O centro de massa entre frames varia <1px, mantendo a estrela visualmente
+/// fixa enquanto os frames ciclam. As demais fases (earth) usam animação
+/// sequencial normal da spritesheet.
 class EarthComponent extends SpriteAnimationComponent {
-  /// Velocidade de rotação da estrela em radianos/segundo.
-  /// 2 rad/s ≈ 3.14s por volta completa.
-  static const double _starRotationSpeed = 2.0;
-
-  /// Indica se o asset atual é a star (rotação via angle) ou earth (spritesheet).
+  /// Indica se o asset atual é a star (posição mais alta para caber no viewport).
   bool _isStar = false;
 
   EarthComponent()
@@ -44,51 +42,39 @@ class EarthComponent extends SpriteAnimationComponent {
     await _loadSprite(assetName);
   }
 
-  @override
-  void update(double dt) {
-    super.update(dt);
-    if (_isStar) {
-      // Rotação contínua no próprio eixo — suave, sem jitter de frames.
-      angle += dt * _starRotationSpeed;
-    }
-  }
-
   Future<void> _loadSprite(String assetName) async {
     final cfg = _configFor(assetName);
     _isStar = assetName == 'star.png';
 
-    if (_isStar) {
-      // Star: carrega apenas o primeiro frame da spritesheet (evita o
-      // jitter de posicionamento entre os 50 frames) e usa rotação
-      // via angle para um giro suave e contínuo no próprio eixo.
-      animation = await SpriteAnimation.load(
-        assetName,
-        SpriteAnimationData.sequenced(
-          amount: 1,
-          stepTime: 1.0,
-          textureSize: cfg.textureSize,
-        ),
-      );
-      playing = false; // sem avanço de frames — rotação é via angle
-    } else {
-      // Earth: spritesheet animada normalmente (50 frames em loop).
-      animation = await SpriteAnimation.load(
-        assetName,
-        SpriteAnimationData.sequenced(
-          amount: cfg.amount,
-          stepTime: 0.05,
-          textureSize: cfg.textureSize,
-        ),
-      );
-      playing = true;
-    }
-    angle = 0; // reset angle para evitar rotação residual do asset anterior
+    // Star e Earth usam a spritesheet completa (50 frames em loop).
+    // A star cicla os 50 frames para animar os elementos internos
+    // (rotação original do asset, frame a frame).
+    animation = await SpriteAnimation.load(
+      assetName,
+      SpriteAnimationData.sequenced(
+        amount: cfg.amount,
+        stepTime: 0.05,
+        textureSize: cfg.textureSize,
+      ),
+    );
+    playing = true;
     size = cfg.displaySize;
+
+    // Ajusta a posição vertical conforme o asset — a estrela (400×400) precisa
+    // subir 70px em relação à Terra (400×200) para não ficar cortada pelo
+    // viewport de 600px de altura (antes ocupava y=220..620, com os 20px
+    // inferiores cortados, o que achatava visualmente dando aspecto oval).
+    position = Vector2(
+      GameConstants.gameWidth / 2,
+      _isStar
+          ? EarthConstants.earthY + EarthConstants.earthHeight / 2 - 70
+          : EarthConstants.earthY + EarthConstants.earthHeight / 2,
+    );
   }
 
   /// Retorna os parâmetros de spritesheet e tamanho de exibição por asset.
   ///
-  /// star.png: frame 200×200, display 400×400 — estrela 2× maior, quadrado sem distorção.
+  /// star.png: frame 140×140 (cortado de 200×200, ~51% menos transparência), display 400×400.
   /// earth_gas.png: frame 300×300, display 400×200.
   /// demais: frame 100×100, display 400×200.
   static ({int amount, Vector2 textureSize, Vector2 displaySize}) _configFor(
@@ -97,7 +83,7 @@ class EarthComponent extends SpriteAnimationComponent {
     return switch (assetName) {
       'star.png' => (
           amount: 50,
-          textureSize: Vector2(200, 200),
+          textureSize: Vector2(140, 140),
           displaySize: Vector2(400, 400),
         ),
       'earth_gas.png' => (
