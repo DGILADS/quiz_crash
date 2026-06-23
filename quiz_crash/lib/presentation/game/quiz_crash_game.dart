@@ -66,6 +66,7 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
   static const String overlayLogin = 'login';
   static const String overlayProfile = 'profile';
   static const String overlayWin = 'win';
+  static const String overlayStudy = 'study';
 
   /// Exibe o overlay identificado por [id].
   void showOverlay(String id) => overlays.add(id);

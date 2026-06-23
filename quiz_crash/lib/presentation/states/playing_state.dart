@@ -4,7 +4,7 @@ import 'dart:ui' show Color;
 
 import 'package:quiz_crash/core/app_colors.dart' show AppColors;
 import 'package:quiz_crash/core/constants.dart'
-    show GameConstants, MeteorConstants;
+    show EarthConstants, MeteorConstants;
 import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
 import 'package:quiz_crash/domain/entities/meteor.dart' show Meteor;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
@@ -77,6 +77,11 @@ class PlayingState implements IGameState {
   /// Inicializado em -5 para garantir que o primeiro tick toque imediatamente
   /// ao entrar na zona de warning (timer < 5s).
   double _lastTickTime = -5;
+
+  /// Contador de erros cometidos na fase atual.
+  /// Quando atinge 5, a partida é encerrada com game over.
+  /// Resetado a cada avanço de fase.
+  int _phaseErrors = 0;
 
   @override
   void enter(QuizCrashGame game) {
@@ -225,8 +230,11 @@ class PlayingState implements IGameState {
       _handleWrong(game, result);
     }
 
-    // Agenda remoção do feedback e carregamento da próxima pergunta.
-    _scheduleNextQuestion(game);
+    // Agenda remoção do feedback e carregamento da próxima pergunta,
+    // a menos que o limite de 5 erros tenha sido atingido.
+    if (_phaseErrors < 5) {
+      _scheduleNextQuestion(game);
+    }
   }
 
   /// Aplica pontuação de acerto, partículas verdes e verifica avanço de fase.
@@ -277,6 +285,8 @@ class PlayingState implements IGameState {
         phase: player.phase + 1,
         phaseCorrects: 0,
       );
+      // Reseta o contador de erros da fase — nova fase, novas chances.
+      _phaseErrors = 0;
       final newPhase = ctx.difficultyService.currentPhase(player, ctx.config);
       ctx.timerService.reset(newPhase.timeSeconds.toDouble());
       ctx.audioService.playPhaseUp();
@@ -301,7 +311,10 @@ class PlayingState implements IGameState {
   }
 
   /// Aplica penalidade de erro: dedução de score, shake do meteoro,
-  /// partículas vermelhas e perda de tempo.
+  /// partículas vermelhas, perda de tempo e verifica limite de erros.
+  ///
+  /// Se o jogador atingir 5 erros na fase atual, emite [GameEvent.gameOver]
+  /// para encerrar a partida. O contador é resetado ao avançar de fase.
   void _handleWrong(QuizCrashGame game, QuizResult result) {
     final ctx = game.context!;
     usedQuestionIds.add(currentQuestion!.id);
@@ -333,6 +346,12 @@ class PlayingState implements IGameState {
     // Penalidade de tempo: reduz o timer em X segundos (configurável).
     // tick com valor negativo = reduz o tempo restante.
     ctx.timerService.tick(ctx.config.penalty.wrongAnswerTimeLoss.toDouble());
+
+    // Incrementa contador de erros da fase e verifica limite.
+    _phaseErrors++;
+    if (_phaseErrors >= 5) {
+      game.eventBus.emit(GameEvent.gameOver);
+    }
   }
 
   /// Aguarda ~1.2s para o jogador ver o feedback, depois remove o overlay
@@ -368,24 +387,38 @@ class PlayingState implements IGameState {
 
   /// Cria e adiciona um meteoro ao mundo do Flame.
   ///
-  /// A posição X é aleatória dentro dos limites da tela. A velocidade é
-  /// escalada pelo fator da fase atual (fases mais altas = meteoro mais
-  /// rápido). O meteoro é adicionado como componente filho do mundo Flame
-  /// para ser renderizado e atualizado automaticamente.
+  /// A posição X é aleatória dentro dos limites da viewport (game.size.x)
+  /// em vez de usar constantes fixas, garantindo responsividade. A
+  /// velocidade é calculada dinamicamente pela fórmula:
+  ///   V = Distância Total de Queda / Tempo da Fase
+  /// Isso sincroniza a queda visual do meteoro com o timer regressivo da
+  /// pergunta: o meteoro atinge a Terra exatamente quando o tempo acaba.
   void _spawnMeteor(QuizCrashGame game) {
     final ctx = game.context!;
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
+    final gameWidth = game.size.x;
 
     // Garante que o meteoro caia completamente dentro da área visível,
     // evitando que metade dele fique fora da tela.
     final half = MeteorConstants.meteorWidth / 2;
     final randomX = half +
         Random().nextDouble() *
-            (GameConstants.gameWidth - MeteorConstants.meteorWidth);
+            (gameWidth - MeteorConstants.meteorWidth);
+
+    // Distância total que o meteoro percorre até colidir com a Terra.
+    // O centro do meteoro começa em spawnY e colide quando sua borda
+    // inferior atinge earthVisualTop → centro = earthVisualTop - halfHeight.
+    const double totalFallDistance =
+        (EarthConstants.earthVisualTop - MeteorConstants.meteorHeight / 2) -
+            MeteorConstants.spawnY;
+
+    // Velocidade sincronizada: o meteoro leva exatamente o tempo da fase
+    // para cruzar a distância total de queda.
+    final speed = totalFallDistance / phase.timeSeconds;
 
     final meteor = Meteor(
       x: randomX,
-      speed: 50.0 * phase.meteorSpeed,
+      speed: speed,
       phase: phase.number,
     );
 
@@ -436,14 +469,21 @@ class PlayingState implements IGameState {
   /// Seleciona a próxima pergunta do pool, respeitando a fase atual e
   /// excluindo perguntas já usadas.
   ///
-  /// Registra o timestamp de início para cálculo do tempo de resposta
-  /// (usado no bônus de pontuação).
+  /// Reinicia o timer da pergunta com o tempo padrão da fase atual,
+  /// garantindo que cada pergunta tenha seu próprio ciclo de contagem
+  /// regressiva. Registra o timestamp de início para cálculo do tempo
+  /// de resposta (usado no bônus de pontuação).
   void _loadNextQuestion(QuizCrashGame game) {
     final ctx = game.context!;
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
     currentQuestion =
         ctx.quizRepository.next(questionPool, phase.number, usedQuestionIds);
     _questionStartMs = DateTime.now().millisecondsSinceEpoch.toDouble();
+
+    // Reinicia o timer da pergunta atual com o tempo da fase.
+    // Cada pergunta recebe seu próprio ciclo de contagem regressiva,
+    // sincronizado com a velocidade de queda do meteoro.
+    ctx.timerService.reset(phase.timeSeconds.toDouble());
   }
 
   @override

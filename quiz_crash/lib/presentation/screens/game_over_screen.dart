@@ -140,10 +140,13 @@ class _GameOverScreenState extends State<GameOverScreen>
     // Score final para o count-up.
     final finalScore = player.score.toDouble();
 
-    return Container(
-      // Fundo vermelho semi-transparente para tom de "fim de jogo".
-      color: AppColors.danger.withValues(alpha: 0.8),
-      child: SafeArea(
+    return Material(
+      type: MaterialType.transparency,
+      color: Colors.transparent,
+      child: Container(
+        // Fundo vermelho semi-transparente para tom de "fim de jogo".
+        color: AppColors.danger.withValues(alpha: 0.8),
+        child: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: AppSpacing.xl),
@@ -306,6 +309,7 @@ class _GameOverScreenState extends State<GameOverScreen>
               ),
             ),
           ],
+          ),
         ),
       ),
     );

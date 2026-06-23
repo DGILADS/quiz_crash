@@ -65,87 +65,91 @@ class _PauseOverlayState extends State<PauseOverlay>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: Container(
-        // Fundo dark gray semitransparente cobre toda a tela do jogo.
-        color: AppColors.withAlpha(AppColors.surfaceDeep, 0.7),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Título "PAUSADO" em fonte Orbitron.
-              const Text(
-                'PAUSADO',
-                style: TextStyle(
-                  fontFamily: 'Orbitron',
-                  color: AppColors.textPrimary,
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold,
+      child: Material(
+        type: MaterialType.transparency,
+        color: Colors.transparent,
+        child: Container(
+          // Fundo dark gray semitransparente cobre toda a tela do jogo.
+          color: AppColors.withAlpha(AppColors.surfaceDeep, 0.7),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Título "PAUSADO" em fonte Orbitron.
+                const Text(
+                  'PAUSADO',
+                  style: TextStyle(
+                    fontFamily: 'Orbitron',
+                    color: AppColors.textPrimary,
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.huge),
-              // Botão "Continuar" — emite GameEvent.resume via eventBus.
-              // O estado PausedState faz exit e restaura o PlayingState salvo.
-              ElevatedButton(
-                onPressed: () =>
-                    widget.game.eventBus.emit(GameEvent.resume),
-                style: AppButtonStyles.primary,
-                child: const Text('Continuar'),
-              ),
-              const SizedBox(height: AppSpacing.lg + AppSpacing.xs),
-              // Botão "Sair" — exibe confirmação antes de emitir GameEvent.quit.
-              // Retorna ao MenuState, descartando a partida atual.
-              ElevatedButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      backgroundColor: AppColors.surface,
-                      title: const Text(
-                        'Sair da partida?',
-                        style: TextStyle(
-                          fontFamily: 'Orbitron',
-                          color: AppColors.textPrimary,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                const SizedBox(height: AppSpacing.huge),
+                // Botão "Continuar" — emite GameEvent.resume via eventBus.
+                // O estado PausedState faz exit e restaura o PlayingState salvo.
+                ElevatedButton(
+                  onPressed: () =>
+                      widget.game.eventBus.emit(GameEvent.resume),
+                  style: AppButtonStyles.primary,
+                  child: const Text('Continuar'),
+                ),
+                const SizedBox(height: AppSpacing.lg + AppSpacing.xs),
+                // Botão "Sair" — exibe confirmação antes de emitir GameEvent.quit.
+                // Retorna ao MenuState, descartando a partida atual.
+                ElevatedButton(
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        backgroundColor: AppColors.surface,
+                        title: const Text(
+                          'Sair da partida?',
+                          style: TextStyle(
+                            fontFamily: 'Orbitron',
+                            color: AppColors.textPrimary,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
+                        content: const Text(
+                          'Seu progresso atual será perdido.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 16,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(),
+                            style: AppButtonStyles.outlined,
+                            child: const Text('Cancelar'),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(ctx).pop();
+                              // Aguarda o fim do frame para garantir que o
+                              // overlay do diálogo seja completamente removido
+                              // antes de emitir o evento de transição de estado,
+                              // evitando conflito entre a desativação da rota
+                              // do diálogo e a troca de overlays do jogo.
+                              SchedulerBinding.instance
+                                  .addPostFrameCallback((_) {
+                                widget.game.eventBus.emit(GameEvent.quit);
+                              });
+                            },
+                            style: AppButtonStyles.danger,
+                            child: const Text('Sair'),
+                          ),
+                        ],
                       ),
-                      content: const Text(
-                        'Seu progresso atual será perdido.',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 16,
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(),
-                          style: AppButtonStyles.outlined,
-                          child: const Text('Cancelar'),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(ctx).pop();
-                            // Aguarda o fim do frame para garantir que o
-                            // overlay do diálogo seja completamente removido
-                            // antes de emitir o evento de transição de estado,
-                            // evitando conflito entre a desativação da rota
-                            // do diálogo e a troca de overlays do jogo.
-                            SchedulerBinding.instance
-                                .addPostFrameCallback((_) {
-                              widget.game.eventBus.emit(GameEvent.quit);
-                            });
-                          },
-                          style: AppButtonStyles.danger,
-                          child: const Text('Sair'),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                style: AppButtonStyles.danger,
-                child: const Text('Sair'),
-              ),
-            ],
+                    );
+                  },
+                  style: AppButtonStyles.danger,
+                  child: const Text('Sair'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

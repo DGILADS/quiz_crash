@@ -128,8 +128,11 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: Container(
-        color: AppColors.surfaceWithOpacity(0.85),
+      child: Material(
+        type: MaterialType.transparency,
+        color: Colors.transparent,
+        child: Container(
+          color: AppColors.surfaceWithOpacity(0.85),
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -140,6 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 child: _buildBody(),
               ),
             ),
+          ),
           ),
         ),
       ),

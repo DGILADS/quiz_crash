@@ -32,6 +32,8 @@ import 'package:quiz_crash/presentation/screens/login_screen.dart'
     show LoginScreen;
 import 'package:quiz_crash/presentation/screens/menu_screen.dart'
     show MenuScreen;
+import 'package:quiz_crash/presentation/overlays/study_overlay.dart'
+    show StudyOverlay;
 import 'package:quiz_crash/presentation/screens/profile_screen.dart'
     show ProfileScreen;
 
@@ -116,6 +118,7 @@ class GameScreen extends StatelessWidget {
             ),
         // Perfil: estatísticas do jogador, histórico e ações de conta.
         QuizCrashGame.overlayProfile: (ctx, g) => ProfileScreen(game: g),
+        QuizCrashGame.overlayStudy: (ctx, g) => StudyOverlay(game: g),
       },
     );
   }

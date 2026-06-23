@@ -10,9 +10,14 @@ import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
 
 /// Tela inicial do jogo — menu principal em tela cheia.
 ///
-/// Exibe o título "QUIZ CRASH" com animação de fade-in, subtítulo
-/// descritivo, botão "JOGAR" que emite [GameEvent.start] para iniciar
-/// a partida e texto de versão fixado no rodapé.
+/// Exibe o título "IMPACT QUIZ" com gradiente via [ShaderMask],
+/// animação de fade-in, subtítulo descritivo, botão "JOGAR" que emite
+/// [GameEvent.start] para iniciar a partida, botões "COMO JOGAR",
+/// "PERFIL", "ESTUDOS" e texto de versão fixado no rodapé.
+///
+/// Aplicam um efeito de hover via [MouseRegion] + [AnimatedScale] para
+/// feedback visual em Web/desktop — no mobile o toque convencional continua
+/// funcionando sem hover.
 ///
 /// Corresponde ao estado inicial do jogo (antes do jogo começar).
 /// Usada como overlay [QuizCrashGame.overlayMenu] no [GameScreen].
@@ -52,34 +57,51 @@ class _MenuScreenState extends State<MenuScreen>
     super.dispose();
   }
 
-  /// Constrói o layout do menu: fundo semi-transparente, título animado,
-  /// subtítulo, botão jogar e versão no rodapé.
+  /// Constrói o layout do menu: fundo semi-transparente, título gradiente
+  /// animado, subtítulo, botões com hover responsivo e versão no rodapé.
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // Fundo semi-transparente para manter o jogo visível por trás.
-      color: AppColors.surfaceWithOpacity(0.85),
-      child: Column(
+    return Material(
+      type: MaterialType.transparency,
+      color: Colors.transparent,
+      child: Container(
+        width: double.infinity,
+        height: double.infinity,
+        color: AppColors.surfaceDeep,
+        child: Column(
         children: [
-          const Spacer(flex: 3),
-          // Título com animação de fade-in (fonte Orbitron para identidade visual).
+          const Spacer(flex: 1),
+          // Título com gradiente via ShaderMask e fade-in.
           FadeTransition(
             opacity: _fadeAnimation,
-            child: const Text(
-              'QUIZ CRASH',
-              style: TextStyle(
-                fontFamily: 'Orbitron',
-                color: AppColors.textPrimary,
-                fontSize: 48,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 4,
+            child: ShaderMask(
+              shaderCallback: (bounds) => const LinearGradient(
+                colors: [
+                  AppColors.gold,
+                  Colors.white,
+                  AppColors.accent,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ).createShader(bounds),
+              child: const Text(
+                'IMPACT\nQUIZ',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Orbitron',
+                  color: Colors.white,
+                  fontSize: 48,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 4,
+                  height: 1.1,
+                ),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          // Subtítulo descritivo do tema do jogo.
+          // Subtítulo descritivo.
           const Text(
-            'Salve a Terra respondendo perguntas de ciência!',
+            'Teste seus conhecimentos!',
             style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 18,
@@ -87,31 +109,37 @@ class _MenuScreenState extends State<MenuScreen>
             textAlign: TextAlign.center,
           ),
           const Spacer(flex: 1),
-          // Botão "JOGAR" — emite GameEvent.start via EventBus para iniciar o jogo.
-          // A transição é gerenciada por QuizCrashGame._processEvent() no core.
-          ElevatedButton(
+          // Botão "JOGAR" — inicia a partida.
+          _AnimatedMenuButton(
+            label: 'JOGAR',
             onPressed: () => widget.game.eventBus.emit(GameEvent.start),
             style: AppButtonStyles.large,
-            child: const Text('JOGAR'),
           ),
           const SizedBox(height: AppSpacing.md),
-          // Botão "COMO JOGAR" — abre o overlay de instruções (F2.6).
-          // O id do overlay é registrado por F2.2 em QuizCrashGame.overlayInstructions.
-          ElevatedButton(
+          // Botão "COMO JOGAR" — abre o overlay de instruções.
+          _AnimatedMenuButton(
+            label: 'COMO JOGAR',
             onPressed: () => widget.game
                 .showOverlay(QuizCrashGame.overlayInstructions),
             style: AppButtonStyles.secondary,
-            child: const Text('COMO JOGAR'),
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Botão "PERFIL" — abre o overlay de perfil/estatísticas.
-          ElevatedButton(
+          // Botão "PERFIL" — abre o overlay de perfil.
+          _AnimatedMenuButton(
+            label: 'PERFIL',
             onPressed: () => widget.game
                 .showOverlay(QuizCrashGame.overlayProfile),
             style: AppButtonStyles.secondary,
-            child: const Text('PERFIL'),
           ),
-          const Spacer(flex: 3),
+          const SizedBox(height: AppSpacing.sm),
+          // Botão "ESTUDOS" — abre o overlay com perguntas e respostas.
+          _AnimatedMenuButton(
+            label: 'ESTUDOS',
+            onPressed: () => widget.game
+                .showOverlay(QuizCrashGame.overlayStudy),
+            style: AppButtonStyles.secondary,
+          ),
+          const Spacer(flex: 1),
           // Texto de versão fixado no rodapé (cor discreta para não distrair).
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.xl),
@@ -124,6 +152,51 @@ class _MenuScreenState extends State<MenuScreen>
             ),
           ),
         ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão do menu com efeito de hover responsivo.
+///
+/// Usa [MouseRegion] para detectar entrada/saída do cursor (Web/desktop)
+/// e [AnimatedScale] para suavizar a transição de escala 1.0 → 1.05.
+/// Em dispositivos touch o hover nunca dispara — o botão funciona com
+/// o toque normal sem efeito visual extra.
+class _AnimatedMenuButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onPressed;
+  final ButtonStyle style;
+
+  const _AnimatedMenuButton({
+    required this.label,
+    required this.onPressed,
+    required this.style,
+  });
+
+  @override
+  State<_AnimatedMenuButton> createState() => _AnimatedMenuButtonState();
+}
+
+class _AnimatedMenuButtonState extends State<_AnimatedMenuButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      cursor: SystemMouseCursors.click,
+      child: AnimatedScale(
+        scale: _isHovered ? 1.05 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+        child: ElevatedButton(
+          onPressed: widget.onPressed,
+          style: widget.style,
+          child: Text(widget.label),
+        ),
       ),
     );
   }

@@ -91,9 +91,12 @@ class _ErrorOverlayState extends State<ErrorOverlay> {
         : 'Erro desconhecido';
     final message = _friendlyMessage(rawMessage);
 
-    return Container(
-      // Fundo dark gray 85% de opacidade para destaque máximo.
-      color: AppColors.withAlpha(AppColors.surfaceDeep, 0.85),
+    return Material(
+      type: MaterialType.transparency,
+      color: Colors.transparent,
+      child: Container(
+        // Fundo dark gray 85% de opacidade para destaque máximo.
+        color: AppColors.withAlpha(AppColors.surfaceDeep, 0.85),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.huge),
@@ -196,6 +199,7 @@ class _ErrorOverlayState extends State<ErrorOverlay> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

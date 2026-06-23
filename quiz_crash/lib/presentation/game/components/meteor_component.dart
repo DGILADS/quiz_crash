@@ -44,6 +44,11 @@ class MeteorComponent extends PositionComponent
   Sprite? _spriteSmall;
   Sprite? _spriteLarge;
 
+  // Guarda de colisão — previne múltiplas emissões de GameEvent.gameOver
+  // no mesmo frame (ex: timer expira + meteoro colide simultaneamente).
+  // Quando true, congela a posição e desabilita detecção de colisão.
+  bool _isCollided = false;
+
   // Controle de tremor — ativado quando o jogador erra uma resposta.
   bool _shaking = false;
   double _shakeTimer = 0;
@@ -68,8 +73,8 @@ class MeteorComponent extends PositionComponent
 
   @override
   void update(double dt) {
-    // Pausado: não atualiza posição nem física.
-    if (game.isPaused) return;
+    // Pausado ou já colidiu: não atualiza posição nem física.
+    if (game.isPaused || _isCollided) return;
 
     // Limita dt a 1/30s para evitar que o meteoro atravesse a tela num
     // único frame durante lag spikes, retorno de pausa, ou primeiro frame
@@ -108,8 +113,11 @@ class MeteorComponent extends PositionComponent
     // Usa-se o bounding box inferior (centro + halfHeight) em vez do
     // centro porque a área visível do meteoro se estende até muito
     // próximo da borda do sprite (<2px de margem).
+    // A guarda [_isCollided] impede emissão duplicada de GameEvent.gameOver
+    // no mesmo frame (ex: meteoro colide e timer expira simultaneamente).
     final meteorBottom = meteor.y + MeteorConstants.halfHeight;
-    if (meteorBottom >= EarthConstants.earthVisualTop) {
+    if (!_isCollided && meteorBottom >= EarthConstants.earthVisualTop) {
+      _isCollided = true;
       meteor.hasCollided = true;
       game.eventBus.emit(GameEvent.gameOver);
     }

@@ -55,10 +55,13 @@ class _InstructionsOverlayState extends State<InstructionsOverlay>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: Container(
-        // Backdrop fullscreen — mantém o jogo visível por trás de forma sutil.
-        color: AppColors.surfaceWithOpacity(0.85),
-        child: SafeArea(
+      child: Material(
+        type: MaterialType.transparency,
+        color: Colors.transparent,
+        child: Container(
+          // Backdrop fullscreen — mantém o jogo visível por trás de forma sutil.
+          color: AppColors.surfaceWithOpacity(0.85),
+          child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: AppSpacing.screenPadding,
@@ -88,6 +91,7 @@ class _InstructionsOverlayState extends State<InstructionsOverlay>
                 ),
               ),
             ),
+          ),
           ),
         ),
       ),
