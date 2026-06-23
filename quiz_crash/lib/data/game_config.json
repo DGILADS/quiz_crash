@@ -6,7 +6,7 @@
   "phases": [
     {
       "id": 1,
-      "time": 90,
+      "time": 60,
       "meteor_speed": 0.12,
       "score_multiplier": 1.0,
       "min_net_correct": 0,
@@ -16,7 +16,7 @@
     },
     {
       "id": 2,
-      "time": 80,
+      "time": 55,
       "meteor_speed": 0.138,
       "score_multiplier": 1.2,
       "min_net_correct": 6,
@@ -26,7 +26,7 @@
     },
     {
       "id": 3,
-      "time": 70,
+      "time": 50,
       "meteor_speed": 0.156,
       "score_multiplier": 1.5,
       "min_net_correct": 8,
@@ -36,7 +36,7 @@
     },
     {
       "id": 4,
-      "time": 60,
+      "time": 40,
       "meteor_speed": 0.174,
       "score_multiplier": 2.0,
       "min_net_correct": 8,
@@ -46,7 +46,7 @@
     },
     {
       "id": 5,
-      "time": 45,
+      "time": 30,
       "meteor_speed": 0.192,
       "score_multiplier": 3.0,
       "min_net_correct": 10,
