@@ -66,7 +66,6 @@ class GameScreen extends StatelessWidget {
               type: MaterialType.transparency,
               child: HudOverlay(
                 player: g.currentPlayer,
-                timerService: g.context!.timerService,
                 phaseErrors: g.currentPhaseErrors,
                 onPause: () => game.inputHandler.onTapPause(),
               ),

@@ -3,15 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quiz_crash/domain/entities/player.dart';
 import 'package:quiz_crash/presentation/overlays/hud_overlay.dart';
-import 'package:quiz_crash/presentation/widgets/timer_bar.dart';
-import 'package:quiz_crash/testing/mock_timer_service.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-/// Wraps [widget] in a [MaterialApp] so that [MediaQuery], [Directionality],
-/// etc. are available during the test.
 Widget _wrap(Widget widget) {
   return MaterialApp(
     home: Scaffold(
@@ -26,14 +22,11 @@ void main() {
   // =========================================================================
   testWidgets('HudOverlay renders score text', (WidgetTester tester) async {
     final player = const Player(score: 750);
-    final timer = MockTimerService();
-    timer.remaining = 20.0;
 
     await tester.pumpWidget(_wrap(
-      HudOverlay(player: player, timerService: timer),
+      HudOverlay(player: player),
     ));
 
-    // The score should be displayed as '750'.
     expect(find.text('750'), findsOneWidget);
   });
 
@@ -43,64 +36,69 @@ void main() {
   testWidgets('HudOverlay shows streak indicator when streak > 0',
       (WidgetTester tester) async {
     final player = const Player(score: 100, streak: 3);
-    final timer = MockTimerService();
-    timer.remaining = 20.0;
 
     await tester.pumpWidget(_wrap(
-      HudOverlay(player: player, timerService: timer),
+      HudOverlay(player: player),
     ));
 
-    // StreakIndicator shows "🔥 x3" when streak > 0.
     expect(find.textContaining('3'), findsWidgets);
   });
 
   testWidgets('HudOverlay hides streak indicator when streak == 0',
       (WidgetTester tester) async {
     final player = const Player(score: 100, streak: 0);
-    final timer = MockTimerService();
-    timer.remaining = 20.0;
 
     await tester.pumpWidget(_wrap(
-      HudOverlay(player: player, timerService: timer),
+      HudOverlay(player: player),
     ));
 
-    // StreakIndicator returns SizedBox.shrink when streak < 1.
-    // The "🔥" text should not be present.
     expect(find.textContaining('🔥'), findsNothing);
   });
 
   // =========================================================================
-  // 3. Renders timer bar with correct proportions
+  // 3. Renders 5 heart slots (Opacity widgets) for lives display
   // =========================================================================
-  testWidgets('HudOverlay renders TimerBar with remaining/total values',
-      (WidgetTester tester) async {
+  testWidgets('HudOverlay renders 5 heart slots', (WidgetTester tester) async {
     final player = const Player(score: 500);
-    final timer = MockTimerService();
-    timer.remaining = 15.0;
 
     await tester.pumpWidget(_wrap(
-      HudOverlay(player: player, timerService: timer),
+      HudOverlay(player: player, phaseErrors: 0),
     ));
 
-    // TimerBar should be present in the widget tree.
-    expect(find.byType(TimerBar), findsOneWidget);
+    // Each heart is wrapped in an Opacity widget (5 hearts total).
+    final opacities = tester.widgetList<Opacity>(find.byType(Opacity)).toList();
+    expect(opacities.length, 5);
 
-    // Verify the score is also rendered.
-    expect(find.text('500'), findsOneWidget);
+    // All hearts should be fully visible at 0 errors.
+    expect(opacities.every((o) => o.opacity == 1.0), isTrue);
+  });
+
+  testWidgets('HudOverlay dims hearts for each error',
+      (WidgetTester tester) async {
+    final player = const Player(score: 500);
+
+    await tester.pumpWidget(_wrap(
+      HudOverlay(player: player, phaseErrors: 2),
+    ));
+
+    final opacities = tester.widgetList<Opacity>(find.byType(Opacity)).toList();
+    expect(opacities.length, 5);
+
+    final alive = opacities.where((o) => o.opacity == 1.0).length;
+    final dead = opacities.where((o) => o.opacity < 0.5).length;
+    expect(alive, 3);
+    expect(dead, 2);
   });
 
   testWidgets('HudOverlay shows multiplier when streak is high',
       (WidgetTester tester) async {
     // streak=5 → multiplier = 1 + (5/5)*(3-1) = 3.0
     final player = const Player(score: 100, streak: 5);
-    final timer = MockTimerService();
-    timer.remaining = 20.0;
 
     await tester.pumpWidget(_wrap(
-      HudOverlay(player: player, timerService: timer),
+      HudOverlay(player: player),
     ));
 
-    // The multiplier text "3.0x" should appear.
     expect(find.textContaining('3.0x'), findsOneWidget);
   });
 }

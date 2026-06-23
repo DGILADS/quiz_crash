@@ -88,6 +88,15 @@ class PlayingState implements IGameState {
   /// Usado pelo HudOverlay para exibir a barra de progresso de erros.
   int get phaseErrors => _phaseErrors;
 
+  /// Guard one-shot: garante que gameOver seja emitido no bus no máximo
+  /// uma vez por instância de PlayingState.
+  ///
+  /// Necessário porque update() é chamado a cada frame, e tanto o check
+  /// de timer expirado quanto o check de 5 erros podem continuar sendo
+  /// verdadeiros em frames subsequentes enquanto a transição de estado
+  /// (diferida para addPostFrameCallback) ainda não executou.
+  bool _gameOverEmitted = false;
+
   @override
   void enter(QuizCrashGame game) {
     // ignore: avoid_print
@@ -116,9 +125,6 @@ class PlayingState implements IGameState {
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
     ctx.timerService.reset(_defaultPhaseTimeSeconds(phase.number));
     game.earthComponent?.changeToSprite(phase.sprite);
-
-    // Cria e posiciona o meteoro.
-    _spawnMeteor(game);
 
     // Adiciona o sistema de partículas (persiste durante toda a partida).
     _particleComponent = ParticleComponent();
@@ -194,9 +200,13 @@ class PlayingState implements IGameState {
       _lastTickTime = -5; // reset ao sair da zona de warning
     }
 
-    // Timer expirado → fim de jogo.
+    // Timer expirado → fim de jogo (one-shot: evita emissão repetida em
+    // frames seguintes enquanto o addPostFrameCallback ainda não executou).
     if (game.context!.timerService.isExpired) {
-      game.eventBus.emit(GameEvent.gameOver);
+      if (!_gameOverEmitted) {
+        _gameOverEmitted = true;
+        game.eventBus.emit(GameEvent.gameOver);
+      }
       return;
     }
 
@@ -286,12 +296,10 @@ class PlayingState implements IGameState {
       MotionConstants.cameraShakeCorrectMs,
     );
 
-    // Remove o meteoro atual e cria um novo (respawn).
-    // Congela o meteoro antigo antes de remover para evitar que o
-    // próximo frame tente atualizar sua posição durante a transição.
+    // Congela o meteoro durante o feedback de acerto.
+    // _loadNextQuestion (agendado em _handleAnswer) remove e respawna
+    // após o intervalo de feedback — mantendo apenas 1 meteoro ativo.
     _meteorComponent?.freeze();
-    _removeMeteor(game);
-    _spawnMeteor(game);
 
     // Verifica se o jogador acumulou acertos suficientes para avançar de fase
     // (fases 1-4). O phase-up: incrementa player.phase, reinicia phaseCorrects,
@@ -363,9 +371,10 @@ class PlayingState implements IGameState {
     // tick com valor negativo = reduz o tempo restante.
     ctx.timerService.tick(ctx.config.penalty.wrongAnswerTimeLoss.toDouble());
 
-    // Incrementa contador de erros da fase e verifica limite.
+    // Incrementa contador de erros da fase e verifica limite (one-shot).
     _phaseErrors++;
-    if (_phaseErrors >= 5) {
+    if (_phaseErrors >= 5 && !_gameOverEmitted) {
+      _gameOverEmitted = true;
       game.eventBus.emit(GameEvent.gameOver);
     }
   }
@@ -425,12 +434,11 @@ class PlayingState implements IGameState {
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
     final gameWidth = game.size.x;
 
-    // Garante que o meteoro caia completamente dentro da área visível,
-    // evitando que metade dele fique fora da tela.
-    final half = MeteorConstants.meteorWidth / 2;
-    final randomX = half +
-        Random().nextDouble() *
-            (gameWidth - MeteorConstants.meteorWidth);
+    // Restringe o spawn ao terço central da viewport para garantir que
+    // o meteoro e sua explosão sejam sempre completamente visíveis,
+    // especialmente em layouts Web responsivos com aspect ratios variados.
+    final larguraTerco = gameWidth / 3;
+    final randomX = larguraTerco + Random().nextDouble() * larguraTerco;
 
     // Distância total que o meteoro percorre até colidir com a Terra.
     // O centro do meteoro começa em spawnY e colide quando sua borda
@@ -498,10 +506,10 @@ class PlayingState implements IGameState {
   /// Seleciona a próxima pergunta do pool, respeitando a fase atual e
   /// excluindo perguntas já usadas.
   ///
-  /// Reinicia o timer da pergunta com o tempo padrão da fase atual,
-  /// garantindo que cada pergunta tenha seu próprio ciclo de contagem
-  /// regressiva. Registra o timestamp de início para cálculo do tempo
-  /// de resposta (usado no bônus de pontuação).
+  /// Reinicia o timer e ressincroniza o meteoro com o novo ciclo — garante
+  /// que o meteoro sempre leve exatamente o tempo da fase para chegar à Terra,
+  /// independentemente de erros anteriores (que avançariam o meteoro sem
+  /// reinicializar o timer).
   void _loadNextQuestion(QuizCrashGame game) {
     final ctx = game.context!;
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
@@ -509,10 +517,14 @@ class PlayingState implements IGameState {
         ctx.quizRepository.next(questionPool, phase.number, usedQuestionIds);
     _questionStartMs = DateTime.now().millisecondsSinceEpoch.toDouble();
 
-    // Reinicia o timer da pergunta atual com o tempo padrão da fase.
-    // Usa o mapeamento fixo switch/case para eliminar qualquer risco de
-    // inversão cumulativa (velocidade diminuir em fases avançadas).
     ctx.timerService.reset(_defaultPhaseTimeSeconds(phase.number));
+
+    // Ressincroniza o meteoro com o timer recém-reiniciado.
+    // Após um erro, o meteoro estaria em posição intermediária enquanto
+    // o timer voltaria do início — isso causaria colisão antecipada.
+    // O respawn garante que timer e trajetória sempre correspondem.
+    _removeMeteor(game);
+    _spawnMeteor(game);
   }
 
   /// Retorna o tempo padrão (em segundos) para uma fase, usando

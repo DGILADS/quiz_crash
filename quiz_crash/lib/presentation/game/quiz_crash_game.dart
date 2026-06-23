@@ -262,10 +262,20 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
 
     _currentState?.update(dt, this);
 
-    // Drena todos os eventos pendentes e processa cada um em ordem FIFO.
+    // Drena eventos e adia o processamento para depois do frame atual.
+    // Isso garante que TODA manipulação de overlay (showOverlay/hideOverlay,
+    // que chamam setState no GameWidget) ocorra entre frames — nunca durante
+    // a fase de transient-callbacks/build/layout/paint do Flutter, que é
+    // exatamente quando o game loop do Flame chama este update().
+    // Sem esse diferimento, qualquer transição de estado que mexe na árvore
+    // de widgets pode disparar '_dependents.isEmpty: is not true'.
     final events = eventBus.drain();
-    for (final event in events) {
-      _processEvent(event);
+    if (events.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final event in events) {
+          _processEvent(event);
+        }
+      });
     }
   }
 
@@ -360,20 +370,14 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
           _changeState(PlayingState());
         }
       case GameEvent.gameOver:
-        final player = _resolvePlayerForGameOver();
-        // A transição de estado que remove overlays de jogo e adiciona
-        // o overlay de Game Over é envelopada em addPostFrameCallback
-        // para evitar o erro intermitente 'debugNeedsLayout: is not true'.
-        // Isso garante que toda manipulação de overlays do Flutter ocorra
-        // no início do próximo frame, fora do ciclo de build/layout.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _changeState(GameOverState(finalPlayer: player));
-        });
+        // Já estamos dentro de um addPostFrameCallback (ver update()).
+        // _changeState é chamado diretamente — seguro aqui.
+        // Eventos duplicados (ex: timer + colisão no mesmo frame) chegam
+        // no mesmo batch e são filtrados por canTransitionTo após o
+        // primeiro _changeState colocar o estado em GameOverState.
+        _changeState(GameOverState(finalPlayer: _resolvePlayerForGameOver()));
       case GameEvent.win:
-        final player = _resolvePlayerForGameOver();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _changeState(WinState(finalPlayer: player));
-        });
+        _changeState(WinState(finalPlayer: _resolvePlayerForGameOver()));
       case GameEvent.restart:
         _changeState(LoadingState(locale));
       case GameEvent.quit:

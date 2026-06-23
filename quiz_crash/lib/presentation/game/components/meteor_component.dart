@@ -13,6 +13,23 @@ import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
 
+/// Estados possíveis do ciclo de vida do meteoro.
+///
+/// Elimina as combinações inválidas das flags booleanas anteriores
+/// (_isDestroying + _isCollided) e torna o fluxo de estado explícito.
+enum MeteorState {
+  /// Descendo normalmente — física e detecção de colisão ativas.
+  falling,
+
+  /// Destruído por acerto do jogador — congelado, aguardando remoção.
+  /// A hitbox está inativa; nenhum evento será emitido.
+  destroyed,
+
+  /// Colidiu com a Terra ou teve o timer esgotado — congelado, evento
+  /// já emitido. Impede dupla emissão de [GameEvent.gameOver].
+  collided,
+}
+
 /// Componente visual do meteoro em queda.
 ///
 /// Spawna no topo do canvas ([MeteorConstants.spawnY]) e desce em direção
@@ -44,15 +61,9 @@ class MeteorComponent extends PositionComponent
   Sprite? _spriteSmall;
   Sprite? _spriteLarge;
 
-  /// Flag usada pelo PlayingState para interromper a descida imediatamente
-  /// após um acerto (meteoro é destruído e substituído). Enquanto true,
-  /// o update() congela posição mas não processa colisão.
-  bool _isDestroying = false;
-
-  /// Guarda de colisão — previne múltiplas emissões de GameEvent.gameOver
-  /// no mesmo frame (ex: timer expira + meteoro colide simultaneamente).
-  /// Quando true, congela a posição e desabilita detecção de colisão.
-  bool _isCollided = false;
+  /// Estado atual do meteoro — controla quais operações são permitidas
+  /// no update(). Substituiu os booleans _isDestroying e _isCollided.
+  MeteorState _state = MeteorState.falling;
 
   // Controle de tremor — ativado quando o jogador erra uma resposta.
   bool _shaking = false;
@@ -85,7 +96,7 @@ class MeteorComponent extends PositionComponent
   @override
   void update(double dt) {
     // Pausado, colidiu ou em destruição: não atualiza posição nem física.
-    if (game.isPaused || _isCollided || _isDestroying) return;
+    if (game.isPaused || _state != MeteorState.falling) return;
 
     // Limita dt a 1/30s para evitar que o meteoro atravesse a tela num
     // único frame durante lag spikes, retorno de pausa, ou primeiro frame
@@ -129,8 +140,8 @@ class MeteorComponent extends PositionComponent
     // A guarda [_isCollided] impede emissão duplicada de GameEvent.gameOver
     // no mesmo frame (ex: meteoro colide e timer expira simultaneamente).
     final meteorBottom = meteor.y + MeteorConstants.halfHeight;
-    if (!_isCollided && meteorBottom >= EarthConstants.earthVisualTop) {
-      _isCollided = true;
+    if (meteorBottom >= EarthConstants.earthVisualTop) {
+      _state = MeteorState.collided;
       meteor.hasCollided = true;
       game.eventBus.emit(GameEvent.gameOver);
     }
@@ -140,8 +151,7 @@ class MeteorComponent extends PositionComponent
   /// pergunta e o meteoro vai ser removido). Congela posição e desativa
   /// colisões para o próximo frame.
   void freeze() {
-    _isDestroying = true;
-    _isCollided = true;
+    _state = MeteorState.destroyed;
     meteor.hasCollided = true;
   }
 
@@ -160,6 +170,7 @@ class MeteorComponent extends PositionComponent
   /// topo ([MeteorConstants.spawnY]), atualiza velocidade e fase, e
   /// reaplica a cor do sprite conforme a nova fase.
   void reset(double x, double speed, int phase) {
+    _state = MeteorState.falling;
     meteor.x = x;
     meteor.y = MeteorConstants.spawnY;
     meteor.speed = speed;
