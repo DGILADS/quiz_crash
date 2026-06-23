@@ -1,8 +1,6 @@
-import 'dart:async' show Timer;
-
 import 'package:flame/extensions.dart' show Vector2;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
-import 'package:quiz_crash/core/constants.dart' show GameConstants;
 import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
 import 'package:quiz_crash/domain/entities/game_result.dart' show GameResult;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
@@ -42,11 +40,6 @@ import 'package:quiz_crash/presentation/states/i_game_state.dart'
 class GameOverState implements IGameState {
   final Player finalPlayer;
 
-  /// Timer que atrasa a exibição do overlay de game-over para que o jogador
-  /// veja a explosão do asteroide com calma. Cancelado em [exit] para evitar
-  /// que o overlay apareça após a transição para outro estado.
-  Timer? _overlayTimer;
-
   /// Animação do personagem que emerge detrás da Terra.
   PersonaAnimationComponent? _personaAnimation;
 
@@ -58,19 +51,20 @@ class GameOverState implements IGameState {
   @override
   void enter(QuizCrashGame game) {
     // Explosão na última posição conhecida do meteoro, com posição
-    // clampada para garantir que a explosão (128×128, anchor.center)
-    // fique sempre dentro da área visível da tela.
+    // clampada usando game.size (viewport real) para garantir que a
+    // explosão (128×128, anchor.center) fique sempre dentro da área
+    // visível da tela, independentemente da resolução lógica fixa.
     final meteorPos = game.lastMeteorPosition;
     if (meteorPos != null) {
       const double halfExplosion = 64; // 128 / 2
       final clampedPos = Vector2(
         meteorPos.x.clamp(
           halfExplosion,
-          GameConstants.gameWidth - halfExplosion,
+          game.size.x - halfExplosion,
         ),
         meteorPos.y.clamp(
           halfExplosion,
-          GameConstants.gameHeight - halfExplosion,
+          game.size.y - halfExplosion,
         ),
       );
       game.add(ExplosionComponent(clampedPos));
@@ -88,17 +82,19 @@ class GameOverState implements IGameState {
     // Persiste o resultado da partida (fire-and-forget — não bloqueia a tela).
     _saveGameResult(game);
 
-    // Personagem animado emerge detrás da Terra.
-    // O callback usa uma closure para capturar a referência a game.
+    // Personagem animado emerge detrás da Terra (renderizado atrás do
+    // overlay de Game Over, que é semi-transparente).
     _personaAnimation = PersonaAnimationComponent(
       onEmerged: () => _onPersonaEmerged(game),
     );
     game.world.add(_personaAnimation!);
 
-    // Atrasa ~10s para exibir a animação do personagem + balão antes do
-    // overlay de game-over.
-    _overlayTimer = Timer(const Duration(milliseconds: 10000), () {
-      _overlayTimer = null;
+    // Exibe o overlay de Game Over imediatamente (via addPostFrameCallback
+    // para segurança contra debugNeedsLayout). Como enter() já está sendo
+    // executado dentro do addPostFrameCallback de _processEvent, esta
+    // chamada de showOverlay ocorre no início do frame, antes da fase de
+    // build/layout do Flutter.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
       game.showOverlay(QuizCrashGame.overlayGameOver);
     });
   }
@@ -115,7 +111,7 @@ class GameOverState implements IGameState {
         PersonaAnimationComponent.componentHeight;
     _balao = BalaoComponent();
     _balao!.position = Vector2(
-      GameConstants.gameWidth / 2 + 50, // ligeiramente à direita
+      game.size.x / 2 + 50, // ligeiramente à direita
       personaTop - 10, // colado acima
     );
     // Usa o jogo como parent (não a persona, pois têm prioridades
@@ -125,8 +121,6 @@ class GameOverState implements IGameState {
 
   @override
   void exit(QuizCrashGame game) {
-    _overlayTimer?.cancel();
-    _overlayTimer = null;
     _personaAnimation?.removeFromParent();
     _personaAnimation = null;
     _balao?.removeFromParent();

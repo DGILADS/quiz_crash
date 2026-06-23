@@ -352,10 +352,19 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
         }
       case GameEvent.gameOver:
         final player = _resolvePlayerForGameOver();
-        _changeState(GameOverState(finalPlayer: player));
+        // A transição de estado que remove overlays de jogo e adiciona
+        // o overlay de Game Over é envelopada em addPostFrameCallback
+        // para evitar o erro intermitente 'debugNeedsLayout: is not true'.
+        // Isso garante que toda manipulação de overlays do Flutter ocorra
+        // no início do próximo frame, fora do ciclo de build/layout.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _changeState(GameOverState(finalPlayer: player));
+        });
       case GameEvent.win:
         final player = _resolvePlayerForGameOver();
-        _changeState(WinState(finalPlayer: player));
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _changeState(WinState(finalPlayer: player));
+        });
       case GameEvent.restart:
         _changeState(LoadingState(locale));
       case GameEvent.quit:

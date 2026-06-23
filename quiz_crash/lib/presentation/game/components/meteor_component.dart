@@ -7,7 +7,7 @@ import 'package:flame/extensions.dart' show Vector2;
 import 'package:flame/sprite.dart' show Sprite;
 
 import 'package:quiz_crash/core/constants.dart'
-    show EarthConstants, GameConstants, MeteorConstants;
+    show EarthConstants, MeteorConstants;
 import 'package:quiz_crash/domain/entities/meteor.dart' show Meteor;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
@@ -44,9 +44,14 @@ class MeteorComponent extends PositionComponent
   Sprite? _spriteSmall;
   Sprite? _spriteLarge;
 
-  // Guarda de colisão — previne múltiplas emissões de GameEvent.gameOver
-  // no mesmo frame (ex: timer expira + meteoro colide simultaneamente).
-  // Quando true, congela a posição e desabilita detecção de colisão.
+  /// Flag usada pelo PlayingState para interromper a descida imediatamente
+  /// após um acerto (meteoro é destruído e substituído). Enquanto true,
+  /// o update() congela posição mas não processa colisão.
+  bool _isDestroying = false;
+
+  /// Guarda de colisão — previne múltiplas emissões de GameEvent.gameOver
+  /// no mesmo frame (ex: timer expira + meteoro colide simultaneamente).
+  /// Quando true, congela a posição e desabilita detecção de colisão.
   bool _isCollided = false;
 
   // Controle de tremor — ativado quando o jogador erra uma resposta.
@@ -55,13 +60,19 @@ class MeteorComponent extends PositionComponent
   final Vector2 _shakeOffset = Vector2.zero();
   final Random _shakeRng = Random();
 
-  MeteorComponent({required this.meteor}) : super();
+  /// Construtor que define posição e size imediatamente, sem depender
+  /// de onLoad (que é async e pode levar frames para completar).
+  /// Isso garante que o meteoro apareça na posição correta desde o
+  /// primeiro frame em que é adicionado ao mundo.
+  MeteorComponent({required this.meteor})
+      : super(
+          position: Vector2(meteor.x, meteor.y),
+          size: Vector2(MeteorConstants.meteorWidth, MeteorConstants.meteorHeight),
+        );
 
   @override
   Future<void> onLoad() async {
-    size = Vector2(MeteorConstants.meteorWidth, MeteorConstants.meteorHeight);
     anchor = Anchor.center;
-    position = Vector2(meteor.x, meteor.y);
     final results = await Future.wait([
       Sprite.load('meteor_small.png'),
       Sprite.load('meteor_large.png'),
@@ -73,8 +84,8 @@ class MeteorComponent extends PositionComponent
 
   @override
   void update(double dt) {
-    // Pausado ou já colidiu: não atualiza posição nem física.
-    if (game.isPaused || _isCollided) return;
+    // Pausado, colidiu ou em destruição: não atualiza posição nem física.
+    if (game.isPaused || _isCollided || _isDestroying) return;
 
     // Limita dt a 1/30s para evitar que o meteoro atravesse a tela num
     // único frame durante lag spikes, retorno de pausa, ou primeiro frame
@@ -103,9 +114,11 @@ class MeteorComponent extends PositionComponent
 
     // Garante que o meteoro permaneça dentro da área visível horizontalmente,
     // mesmo durante o tremor de erro que pode empurrá-lo para fora da tela.
+    // Usa game.size.x em vez de GameConstants.gameWidth para ser responsivo
+    // ao tamanho real da viewport.
     position.x = position.x.clamp(
       MeteorConstants.meteorWidth / 2,
-      GameConstants.gameWidth - MeteorConstants.meteorWidth / 2,
+      game.size.x - MeteorConstants.meteorWidth / 2,
     );
 
     // Colisão visual com a Terra: a borda inferior do bounding box do
@@ -121,6 +134,26 @@ class MeteorComponent extends PositionComponent
       meteor.hasCollided = true;
       game.eventBus.emit(GameEvent.gameOver);
     }
+  }
+
+  /// Interrompe a descida do meteoro (usado quando o jogador acerta a
+  /// pergunta e o meteoro vai ser removido). Congela posição e desativa
+  /// colisões para o próximo frame.
+  void freeze() {
+    _isDestroying = true;
+    _isCollided = true;
+    meteor.hasCollided = true;
+  }
+
+  /// Limpa referências internas ao ser removido do jogo.
+  /// Garante que o sprite seja liberado e evita que callbacks pendentes
+  /// tentem renderizar um componente já removido.
+  @override
+  void onRemove() {
+    _sprite = null;
+    _spriteSmall = null;
+    _spriteLarge = null;
+    super.onRemove();
   }
 
   /// Reinicia o meteoro para uma nova rodada: redefine posição X, volta ao

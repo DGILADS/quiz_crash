@@ -2,6 +2,7 @@ import 'dart:async' show Timer;
 import 'dart:math' show Random;
 import 'dart:ui' show Color;
 
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:quiz_crash/core/app_colors.dart' show AppColors;
 import 'package:quiz_crash/core/constants.dart'
     show EarthConstants, MeteorConstants;
@@ -107,9 +108,9 @@ class PlayingState implements IGameState {
     // Registra o timestamp de início da partida.
     game.gameStartMs = DateTime.now().millisecondsSinceEpoch.toDouble();
 
-    // Configura o temporizador e o sprite com os valores da fase inicial.
+    // Configura o temporizador com o tempo padrão da fase inicial.
     final phase = ctx.difficultyService.currentPhase(player, ctx.config);
-    ctx.timerService.reset(phase.timeSeconds.toDouble());
+    ctx.timerService.reset(_defaultPhaseTimeSeconds(phase.number));
     game.earthComponent?.changeToSprite(phase.sprite);
 
     // Cria e posiciona o meteoro.
@@ -136,7 +137,16 @@ class PlayingState implements IGameState {
     _scheduledTimer = null;
 
     // Salva a posição do meteoro para a explosão no GameOverState.
+    // Antes de capturar, força o snap Y para o ponto de colisão com a
+    // Terra, garantindo que a explosão apareça na posição visual correta
+    // mesmo que o game over tenha sido disparado antes do meteoro alcançar
+    // o alvo (ex: 5º erro acionado enquanto o meteoro estava no meio da tela).
     if (_meteorComponent != null) {
+      final collisionY =
+          EarthConstants.earthVisualTop - MeteorConstants.halfHeight;
+      if (_meteorComponent!.position.y < collisionY) {
+        _meteorComponent!.position.y = collisionY;
+      }
       game.lastMeteorPosition = _meteorComponent!.position;
     }
     _removeMeteor(game);
@@ -146,16 +156,16 @@ class PlayingState implements IGameState {
     _particleComponent = null;
 
     // Remove todos os overlays gerenciados por este estado.
+    // A remoção é feita diretamente aqui porque _processEvent
+    // (em QuizCrashGame) já envolve toda a transição em
+    // addPostFrameCallback — garantindo que estas chamadas nunca
+    // ocorram durante o ciclo de build/layout do Flutter.
     game.hideOverlay(QuizCrashGame.overlayHud);
     game.hideOverlay(QuizCrashGame.overlayQuestion);
     if (_feedbackActive) {
       game.hideOverlay(QuizCrashGame.overlayFeedback);
       _feedbackActive = false;
     }
-    // floatingText é auto-descartado por _dismissTimer dentro do overlay,
-    // mas se o game over ocorrer enquanto está visível o timer ficaria
-    // pendente e dispararia de fora do ciclo de frames — causando o erro
-    // _dependents.isEmpty. Ocultar aqui garante remoção síncrona.
     game.hideOverlay('floatingText');
   }
 
@@ -273,7 +283,9 @@ class PlayingState implements IGameState {
     );
 
     // Remove o meteoro atual e cria um novo (respawn).
-    // O meteoro desaparece ao acertar — recompensa visual.
+    // Congela o meteoro antigo antes de remover para evitar que o
+    // próximo frame tente atualizar sua posição durante a transição.
+    _meteorComponent?.freeze();
     _removeMeteor(game);
     _spawnMeteor(game);
 
@@ -288,7 +300,7 @@ class PlayingState implements IGameState {
       // Reseta o contador de erros da fase — nova fase, novas chances.
       _phaseErrors = 0;
       final newPhase = ctx.difficultyService.currentPhase(player, ctx.config);
-      ctx.timerService.reset(newPhase.timeSeconds.toDouble());
+      ctx.timerService.reset(_defaultPhaseTimeSeconds(newPhase.number));
       ctx.audioService.playPhaseUp();
       game.eventBus.emit(GameEvent.phaseUp);
       // Banner "FASE N" centralizado com elastic-out — polpa visual.
@@ -361,23 +373,34 @@ class PlayingState implements IGameState {
   /// possa ser cancelado em [exit], evitando execução após a saída do estado.
   /// O delay de 1.2s é fixo para dar tempo suficiente de leitura do
   /// feedback sem interromper o fluxo do jogo.
+  ///
+  /// O guarda [_feedbackActive] e a verificação de estado [_isActive] são
+  /// feitas DENTRO do [addPostFrameCallback] — e não no Timer — para
+  /// eliminar a race condition em que [exit] é chamado entre o disparo do
+  /// Timer (event loop) e a execução do post-frame callback. Sem isso, o
+  /// callback executa hideOverlay fora do ciclo seguro, violando o
+  /// debugNeedsLayout e causando a exceção de tela vermelha.
   void _scheduleNextQuestion(QuizCrashGame game) {
     _scheduledTimer?.cancel();
     _scheduledTimer = Timer(const Duration(milliseconds: 1200), () {
       _scheduledTimer = null;
 
-      // Se o feedback já foi limpo (ex: exit foi chamado), não faz nada.
-      if (!_feedbackActive) return;
-      _feedbackActive = false;
-      game.hideOverlay(QuizCrashGame.overlayFeedback);
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        // Verifica novamente dentro do frame seguro — o estado pode ter
+        // mudado desde o disparo do Timer (ex: game over, exit).
+        if (!_feedbackActive) return;
+        _feedbackActive = false;
 
-      // Reseta estado de resposta para que os botões voltem ao neutro.
-      // O overlay será reconstruído com a nova pergunta no próximo frame.
-      lastSelectedIndex = null;
-      lastCorrectIndex = null;
-      lastWasCorrect = null;
+        game.hideOverlay(QuizCrashGame.overlayFeedback);
 
-      _loadNextQuestion(game);
+        // Reseta estado de resposta para que os botões voltem ao neutro.
+        // O overlay será reconstruído com a nova pergunta no próximo frame.
+        lastSelectedIndex = null;
+        lastCorrectIndex = null;
+        lastWasCorrect = null;
+
+        _loadNextQuestion(game);
+      });
     });
   }
 
@@ -413,8 +436,10 @@ class PlayingState implements IGameState {
             MeteorConstants.spawnY;
 
     // Velocidade sincronizada: o meteoro leva exatamente o tempo da fase
-    // para cruzar a distância total de queda.
-    final speed = totalFallDistance / phase.timeSeconds;
+    // para cruzar a distância total de queda. Usa o mapeamento fixo para
+    // garantir que não haja inversão (fases avançadas = maior velocidade).
+    final phaseTime = _defaultPhaseTimeSeconds(phase.number);
+    final speed = totalFallDistance / phaseTime;
 
     final meteor = Meteor(
       x: randomX,
@@ -480,10 +505,26 @@ class PlayingState implements IGameState {
         ctx.quizRepository.next(questionPool, phase.number, usedQuestionIds);
     _questionStartMs = DateTime.now().millisecondsSinceEpoch.toDouble();
 
-    // Reinicia o timer da pergunta atual com o tempo da fase.
-    // Cada pergunta recebe seu próprio ciclo de contagem regressiva,
-    // sincronizado com a velocidade de queda do meteoro.
-    ctx.timerService.reset(phase.timeSeconds.toDouble());
+    // Reinicia o timer da pergunta atual com o tempo padrão da fase.
+    // Usa o mapeamento fixo switch/case para eliminar qualquer risco de
+    // inversão cumulativa (velocidade diminuir em fases avançadas).
+    ctx.timerService.reset(_defaultPhaseTimeSeconds(phase.number));
+  }
+
+  /// Retorna o tempo padrão (em segundos) para uma fase, usando
+  /// mapeamento estrito switch/case. Isso elimina qualquer chance de
+  /// inversão cumulativa — em fases mais avançadas:
+  ///   - O TEMPO diminui (divisor menor)
+  ///   - A VELOCIDADE aumenta (V = D / T)
+  static double _defaultPhaseTimeSeconds(int phase) {
+    switch (phase) {
+      case 1: return 60.0;
+      case 2: return 55.0;
+      case 3: return 50.0;
+      case 4: return 40.0;
+      case 5: return 30.0;
+      default: return 30.0;
+    }
   }
 
   @override
