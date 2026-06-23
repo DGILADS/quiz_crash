@@ -1,3 +1,5 @@
+import 'dart:async' show Timer;
+
 import 'package:flame/extensions.dart' show Vector2;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
@@ -39,6 +41,11 @@ import 'package:quiz_crash/presentation/states/i_game_state.dart'
 /// ativo ou do _savedPlayingState se o jogador estava pausado).
 class GameOverState implements IGameState {
   final Player finalPlayer;
+
+  /// Timer que atrasa a exibição do overlay de game-over para que o jogador
+  /// veja a explosão e animação do personagem. Cancelado em [exit] para evitar
+  /// que o overlay apareça após a transição para outro estado.
+  Timer? _overlayTimer;
 
   /// Animação do personagem que emerge detrás da Terra.
   PersonaAnimationComponent? _personaAnimation;
@@ -89,13 +96,15 @@ class GameOverState implements IGameState {
     );
     game.world.add(_personaAnimation!);
 
-    // Exibe o overlay de Game Over imediatamente (via addPostFrameCallback
-    // para segurança contra debugNeedsLayout). Como enter() já está sendo
-    // executado dentro do addPostFrameCallback de _processEvent, esta
-    // chamada de showOverlay ocorre no início do frame, antes da fase de
-    // build/layout do Flutter.
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      game.showOverlay(QuizCrashGame.overlayGameOver);
+    // Aguarda 5s para exibir o overlay de Game Over, permitindo que a
+    // explosão e a animação do personagem sejam vistas. Usa postFrameCallback
+    // dentro do Timer para garantir que a manipulação do overlay ocorra
+    // no início do próximo frame, fora do ciclo de build/layout do Flutter.
+    _overlayTimer = Timer(const Duration(seconds: 5), () {
+      _overlayTimer = null;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        game.showOverlay(QuizCrashGame.overlayGameOver);
+      });
     });
   }
 
@@ -121,6 +130,8 @@ class GameOverState implements IGameState {
 
   @override
   void exit(QuizCrashGame game) {
+    _overlayTimer?.cancel();
+    _overlayTimer = null;
     _personaAnimation?.removeFromParent();
     _personaAnimation = null;
     _balao?.removeFromParent();

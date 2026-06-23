@@ -94,6 +94,15 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
     return null;
   }
 
+  /// Erros acumulados na fase atual quando o jogo está em [PlayingState];
+  /// 0 caso contrário. Usado pelo HudOverlay para a barra de erros.
+  int get currentPhaseErrors {
+    if (_currentState is PlayingState) {
+      return (_currentState as PlayingState).phaseErrors;
+    }
+    return 0;
+  }
+
   /// Indica se a última resposta foi correta, quando em [PlayingState].
   bool? get lastWasCorrect {
     if (_currentState is PlayingState) {

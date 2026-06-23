@@ -39,6 +39,10 @@ class HudOverlay extends StatefulWidget {
   /// Serviço de timer que fornece tempo restante e limite da fase.
   final ITimerService timerService;
 
+  /// Erros cometidos na fase atual (0-5). Usado para exibir a barra
+  /// de progresso de erros que reseta a cada nova fase.
+  final int phaseErrors;
+
   /// Callback disparado quando o jogador toca no botão de pausar.
   /// Quando `null`, o botão fica inativo.
   final VoidCallback? onPause;
@@ -47,6 +51,7 @@ class HudOverlay extends StatefulWidget {
     super.key,
     required this.player,
     required this.timerService,
+    this.phaseErrors = 0,
     this.onPause,
   });
 
@@ -150,7 +155,8 @@ class _HudOverlayState extends State<HudOverlay>
   ///   4. Linha 1: [FittedBox] envolvendo [StreakIndicator], "FASE N",
   ///      placar tabular e botão de pausa. [FittedBox] garante que o
   ///      conjunto se ajusta em telas ≤ 360px sem overflow.
-  ///   5. Linha 2: [TimerBar] centralizada, com seu próprio [LayoutBuilder].
+  ///   5. Barra de erros azul — progressão 0-5 erros na fase.
+  ///   6. Linha 2: [TimerBar] centralizada, com seu próprio [LayoutBuilder].
   ///
   /// Nenhum background é aplicado — o canvas do Flame atravessa a overlay.
   @override
@@ -218,6 +224,32 @@ class _HudOverlayState extends State<HudOverlay>
                     splashRadius: 24,
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            // Barra de erros azul — progressão 0-5 erros na fase.
+            // Fica invisível quando não há erros; preenche proporcionalmente
+            // até o vermelho nos últimos 2 erros (alerta visual).
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: SizedBox(
+                height: 4,
+                child: Stack(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      color: AppColors.timerTrack,
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: widget.phaseErrors / 5,
+                      child: Container(
+                        color: widget.phaseErrors >= 4
+                            ? AppColors.timerDanger
+                            : AppColors.timerSafe,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),

@@ -62,25 +62,35 @@ class GameScreen extends StatelessWidget {
       // O Flame ativa/desativa overlays conforme o estado do jogo muda.
       overlayBuilderMap: <String, Widget Function(BuildContext, QuizCrashGame)>{
         // HUD: barra superior com score, timer e streak (visível durante PlayingState).
-        QuizCrashGame.overlayHud: (ctx, g) => HudOverlay(
-              player: g.currentPlayer,
-              timerService: g.context!.timerService,
-              onPause: () => game.inputHandler.onTapPause(),
+        QuizCrashGame.overlayHud: (ctx, g) => Material(
+              type: MaterialType.transparency,
+              child: HudOverlay(
+                player: g.currentPlayer,
+                timerService: g.context!.timerService,
+                phaseErrors: g.currentPhaseErrors,
+                onPause: () => game.inputHandler.onTapPause(),
+              ),
             ),
         // Pergunta: painel com enunciado e alternativas (visível durante PlayingState).
         QuizCrashGame.overlayQuestion: (ctx, g) {
           final question = g.currentQuestion;
           // Se não houver pergunta atual, retorna widget vazio (ocorre durante transições).
           if (question == null) return const SizedBox.shrink();
-          return QuestionOverlay(
-            question: question,
-            onAnswer: g.inputHandler.onTapAnswer,
+          return Material(
+            type: MaterialType.transparency,
+            child: QuestionOverlay(
+              question: question,
+              onAnswer: g.inputHandler.onTapAnswer,
+            ),
           );
         },
         // Feedback: animação de acerto/erro exibida brevemente após cada resposta.
-        QuizCrashGame.overlayFeedback: (ctx, g) => FeedbackOverlay(
-              isCorrect: g.lastWasCorrect ?? false,
-              onComplete: () {/* tempo controlado por PlayingState */},
+        QuizCrashGame.overlayFeedback: (ctx, g) => Material(
+              type: MaterialType.transparency,
+              child: FeedbackOverlay(
+                isCorrect: g.lastWasCorrect ?? false,
+                onComplete: () {/* tempo controlado por PlayingState */},
+              ),
             ),
         // Pausa: overlay de pausa com botão de debounce de 500ms.
         QuizCrashGame.overlayPause: (ctx, g) => PauseOverlay(game: g),

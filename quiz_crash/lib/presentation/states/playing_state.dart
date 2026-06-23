@@ -84,6 +84,10 @@ class PlayingState implements IGameState {
   /// Resetado a cada avanço de fase.
   int _phaseErrors = 0;
 
+  /// Acesso público ao contador de erros da fase atual.
+  /// Usado pelo HudOverlay para exibir a barra de progresso de erros.
+  int get phaseErrors => _phaseErrors;
+
   @override
   void enter(QuizCrashGame game) {
     // ignore: avoid_print
