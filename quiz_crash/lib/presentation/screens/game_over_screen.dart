@@ -144,180 +144,168 @@ class _GameOverScreenState extends State<GameOverScreen>
       type: MaterialType.transparency,
       color: Colors.transparent,
       child: Container(
-        // Fundo vermelho semi-transparente para tom de "fim de jogo".
         color: AppColors.danger.withValues(alpha: 0.8),
         child: SafeArea(
-        child: Column(
-          children: [
-            // Máscara escura sobre a seção de estatísticas (acima da revisão).
-            Container(
-              color: AppColors.surfaceDeep.withValues(alpha: 0.6),
-              width: double.infinity,
-              padding: const EdgeInsets.only(
-                top: AppSpacing.xl,
-                bottom: AppSpacing.xl,
-              ),
-              child: Column(
-                children: [
-                  // Título "GAME OVER" em Orbitron para consistência visual.
-                  FadeTransition(
-                    opacity: _titleAnim,
-                    child: const Text(
-                      'GAME OVER',
-                      style: TextStyle(
-                        fontFamily: 'Orbitron',
-                        color: AppColors.textPrimary,
-                        fontSize: 42,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 3,
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                // Máscara escura sobre a seção de estatísticas.
+                Container(
+                  color: AppColors.surfaceDeep.withValues(alpha: 0.6),
+                  width: double.infinity,
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.xl,
+                    bottom: AppSpacing.xl,
+                  ),
+                  child: Column(
+                    children: [
+                      FadeTransition(
+                        opacity: _titleAnim,
+                        child: const Text(
+                          'GAME OVER',
+                          style: TextStyle(
+                            fontFamily: 'Orbitron',
+                            color: AppColors.textPrimary,
+                            fontSize: 42,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      FadeTransition(
+                        opacity: _tierAnim,
+                        child: _TierBadge(tier: tier),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      FadeTransition(
+                        opacity: _scoreAnim,
+                        child: AnimatedBuilder(
+                          animation: _scoreCountUp,
+                          builder: (context, _) {
+                            final value =
+                                (finalScore * _scoreCountUp.value).round();
+                            return Text(
+                              '$value',
+                              style: const TextStyle(
+                                fontFamily: 'Orbitron',
+                                color: AppColors.gold,
+                                fontSize: 48,
+                                fontWeight: FontWeight.bold,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      FadeTransition(
+                        opacity: _statChipsAnim,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _StatChip(
+                              label: 'Acertos',
+                              value: '${player.correctAnswers}',
+                              color: AppColors.correct,
+                            ),
+                            const SizedBox(width: AppSpacing.lg),
+                            _StatChip(
+                              label: 'Erros',
+                              value: '${player.wrongAnswers}',
+                              color: AppColors.wrong,
+                            ),
+                            const SizedBox(width: AppSpacing.lg),
+                            _StatChip(
+                              label: 'Streak',
+                              value: '$bestStreak',
+                              color: AppColors.streakBase,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      FadeTransition(
+                        opacity: _phaseLabelAnim,
+                        child: Text(
+                          'Fase $phaseReached / $totalPhases — $difficulty',
+                          style: const TextStyle(
+                            fontFamily: 'Orbitron',
+                            color: AppColors.textMuted,
+                            fontSize: 14,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      FadeTransition(
+                        opacity: _accuracyChipAnim,
+                        child: _StatChip(
+                          label: 'Precisão',
+                          value: '${accuracy.toStringAsFixed(0)}%',
+                          color: _accuracyColor(accuracy),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Cabeçalho da seção de revisão — só aparece se houve erros.
+                if (player.history.any((r) => !r.isCorrect))
+                  const Padding(
+                    padding: EdgeInsets.only(
+                        left: AppSpacing.xl, bottom: AppSpacing.sm),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Revisão',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  // Tier badge: letra grande (S/A/B/C/D) em container dourado.
-                  FadeTransition(
-                    opacity: _tierAnim,
-                    child: _TierBadge(tier: tier),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  // Score final em destaque (dourado, tabularFigures para
-                  // alinhamento). Anima de 0 até o valor final via count-up.
-                  FadeTransition(
-                    opacity: _scoreAnim,
-                    child: AnimatedBuilder(
-                      animation: _scoreCountUp,
-                      builder: (context, _) {
-                        final value = (finalScore * _scoreCountUp.value).round();
-                        return Text(
-                          '$value',
-                          style: const TextStyle(
-                            fontFamily: 'Orbitron',
-                            color: AppColors.gold,
-                            fontSize: 48,
-                            fontWeight: FontWeight.bold,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        );
-                      },
+                // Lista de revisão: shrinkWrap porque está dentro de
+                // SingleChildScrollView (não pode ter altura unbounded via Expanded).
+                _buildReviewList(context, player, widget.game),
+                // Botões: seguem o conteúdo (sem ficar presos ao rodapé),
+                // sempre visíveis após rolar.
+                FadeTransition(
+                  opacity: _buttonsAnim,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xl,
+                      vertical: AppSpacing.lg,
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  // Linha de estatísticas: acertos (verde), erros (vermelho), streak (laranja).
-                  FadeTransition(
-                    opacity: _statChipsAnim,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        _StatChip(
-                          label: 'Acertos',
-                          value: '${player.correctAnswers}',
-                          color: AppColors.correct,
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: () =>
+                                widget.game.eventBus.emit(GameEvent.startPlay),
+                            style: AppButtonStyles.large,
+                            child: const Text('Jogar Novamente'),
+                          ),
                         ),
-                        const SizedBox(width: AppSpacing.lg),
-                        _StatChip(
-                          label: 'Erros',
-                          value: '${player.wrongAnswers}',
-                          color: AppColors.wrong,
-                        ),
-                        const SizedBox(width: AppSpacing.lg),
-                        _StatChip(
-                          label: 'Streak',
-                          value: '$bestStreak',
-                          color: AppColors.streakBase,
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: () =>
+                                widget.game.eventBus.emit(GameEvent.quit),
+                            style: AppButtonStyles.secondary,
+                            child: const Text('Menu'),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  // Fase alcançada (label discreto) + chip de precisão.
-                  FadeTransition(
-                    opacity: _phaseLabelAnim,
-                    child: Text(
-                      'Fase $phaseReached / $totalPhases — $difficulty',
-                      style: const TextStyle(
-                        fontFamily: 'Orbitron',
-                        color: AppColors.textMuted,
-                        fontSize: 14,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  FadeTransition(
-                    opacity: _accuracyChipAnim,
-                    child: _StatChip(
-                      label: 'Precisão',
-                      value: '${accuracy.toStringAsFixed(0)}%',
-                      color: _accuracyColor(accuracy),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Cabeçalho da seção de revisão — só aparece se houve erros.
-            if (player.history.any((r) => !r.isCorrect))
-              const Padding(
-                padding:
-                    EdgeInsets.only(left: AppSpacing.xl, bottom: AppSpacing.sm),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Revisão',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
                 ),
-              ),
-            // Lista rolável com cards de revisão para cada resposta errada.
-            Expanded(
-              child: _buildReviewList(context, player, widget.game),
+              ],
             ),
-            // Botões de ação: "Jogar Novamente" (startPlay) e "Menu" (quit).
-            // Empilhados verticalmente para simetria visual e evitar quebra
-            // de texto no botão mais longo.
-            // Ambos emitem eventos via EventBus; a transição é tratada pelo core.
-            // Aparecem por último (1400–1700ms) para não competir com o conteúdo.
-            FadeTransition(
-              opacity: _buttonsAnim,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.lg,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        // Emite GameEvent.startPlay → vai direto para
-                        // LoadingState com playAfterLoad=true, pulando
-                        // o menu e iniciando uma nova partida.
-                        onPressed: () =>
-                            widget.game.eventBus.emit(GameEvent.startPlay),
-                        style: AppButtonStyles.large,
-                        child: const Text('Jogar Novamente'),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        // Emite GameEvent.quit → volta ao menu inicial.
-                        onPressed: () =>
-                            widget.game.eventBus.emit(GameEvent.quit),
-                        style: AppButtonStyles.secondary,
-                        child: const Text('Menu'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
           ),
         ),
       ),
@@ -392,6 +380,8 @@ class _GameOverScreenState extends State<GameOverScreen>
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: wrongResults.length,
       itemBuilder: (context, index) {
         final result = wrongResults[index];

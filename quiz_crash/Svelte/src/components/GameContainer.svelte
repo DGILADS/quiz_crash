@@ -78,8 +78,9 @@
 		width: 100%;
 		max-width: 960px;
 
-		/* Mantém proporção 16:9 */
+		/* Mantém proporção 16:9; min-height evita que fique minúsculo em mobile */
 		aspect-ratio: 16 / 9;
+		min-height: 240px;
 
 		background: #000;
 		border-radius: var(--radius-lg);
@@ -170,15 +171,28 @@
 		}
 	}
 
-	/* Mobile: ocupa toda a largura, mantém aspect-ratio */
+	/* Mobile: ocupa toda a largura; solta o aspect-ratio para garantir altura mínima jogável */
 	@media (max-width: 480px) {
+		.game-section {
+			padding: 0.25rem 0 0.5rem;
+		}
+
 		.game-wrapper {
 			border-radius: var(--radius-md);
 			max-width: 100%;
+			/* Em landscape, o aspect-ratio é suficiente;
+			   em portrait a largura é estreita — usa altura mínima maior */
+			min-height: 280px;
 		}
+	}
 
-		.game-section {
-			padding: 0.5rem 0 1rem;
+	/* Telas muito pequenas em portrait (ex: 360×640): libera o aspect-ratio
+	   e usa a altura disponível para o jogo não ficar espremido */
+	@media (max-width: 400px) and (orientation: portrait) {
+		.game-wrapper {
+			aspect-ratio: unset;
+			height: 72vw;
+			min-height: 260px;
 		}
 	}
 </style>
