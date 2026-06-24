@@ -245,8 +245,14 @@ class PlayingState implements IGameState {
     lastWasCorrect = result.isCorrect;
 
     // Exibe overlay de feedback (verde/vermelho) sobre os botões.
+    // Diferido para addPostFrameCallback porque _handleAnswer é chamado de
+    // update(), que corre durante o ciclo de render do Flutter. Chamar
+    // showOverlay (setState) diretamente aqui dispararia a asserção
+    // '_lifecycleState == active' no InheritedElement.
     _feedbackActive = true;
-    game.showOverlay(QuizCrashGame.overlayFeedback);
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (_feedbackActive) game.showOverlay(QuizCrashGame.overlayFeedback);
+    });
 
     if (result.isCorrect) {
       _handleCorrect(game, result);
@@ -315,8 +321,10 @@ class PlayingState implements IGameState {
       ctx.timerService.reset(_defaultPhaseTimeSeconds(newPhase.number));
       ctx.audioService.playPhaseUp();
       game.eventBus.emit(GameEvent.phaseUp);
-      // Banner "FASE N" centralizado com elastic-out — polpa visual.
-      game.showOverlay(QuizCrashGame.overlayPhaseUp);
+      // Banner "FASE N" — diferido pelo mesmo motivo que overlayFeedback.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        game.showOverlay(QuizCrashGame.overlayPhaseUp);
+      });
       // Troca o sprite do objeto central para o da nova fase.
       game.earthComponent?.changeToSprite(newPhase.sprite);
       return;
@@ -361,11 +369,11 @@ class PlayingState implements IGameState {
       MotionConstants.cameraShakeWrongMs,
     );
 
-    // Texto flutuante "−Ns" no centro-superior — indica perda de tempo.
-    game.showFloatingText(
-      '−${ctx.config.penalty.wrongAnswerTimeLoss.toInt()}s',
-      AppColors.wrong,
-    );
+    // Texto flutuante "−Ns" — diferido pelo mesmo motivo que overlayFeedback.
+    final penaltyText = '−${ctx.config.penalty.wrongAnswerTimeLoss.toInt()}s';
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      game.showFloatingText(penaltyText, AppColors.wrong);
+    });
 
     // Penalidade de tempo: reduz o timer em X segundos (configurável).
     // tick com valor negativo = reduz o tempo restante.

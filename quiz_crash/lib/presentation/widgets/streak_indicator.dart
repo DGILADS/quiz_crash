@@ -35,45 +35,35 @@ class StreakIndicator extends StatefulWidget {
 
 class _StreakIndicatorState extends State<StreakIndicator>
     with SingleTickerProviderStateMixin {
-  AnimationController? _scaleController;
-  Animation<double>? _scaleAnimation;
+  late final AnimationController _scaleController;
+  late final Animation<double> _scaleAnimation;
   int _lastStreak = 0;
 
-  /// Detecta quando o streak incrementa e dispara a animação de escala.
-  ///
-  /// Compara o streak atual com o anterior ([_lastStreak]). Só anima
-  /// quando há incremento positivo (streak > 0 e maior que antes).
   @override
-  void didUpdateWidget(StreakIndicator oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.streak > _lastStreak && widget.streak > 0) {
-      _playScaleUp();
-    }
-    _lastStreak = widget.streak;
-  }
-
-  /// Dispara a animação de escala (0.8 → 1.0) com curva elasticOut.
-  ///
-  /// Recria o [AnimationController] a cada chamada para permitir
-  /// re-animação em incrementos consecutivos de streak.
-  void _playScaleUp() {
-    _scaleController?.dispose();
+  void initState() {
+    super.initState();
     _scaleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: MotionConstants.streakScaleMs),
     );
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(
-          parent: _scaleController!, curve: MotionConstants.elasticCurve),
+          parent: _scaleController, curve: MotionConstants.elasticCurve),
     );
-    _scaleController!.forward();
-    setState(() {});
   }
 
-  /// Libera o controlador de animação ao remover o widget da árvore.
+  @override
+  void didUpdateWidget(StreakIndicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.streak > _lastStreak && widget.streak > 0) {
+      _scaleController.forward(from: 0);
+    }
+    _lastStreak = widget.streak;
+  }
+
   @override
   void dispose() {
-    _scaleController?.dispose();
+    _scaleController.dispose();
     super.dispose();
   }
 
@@ -119,32 +109,26 @@ class _StreakIndicatorState extends State<StreakIndicator>
       return const SizedBox.shrink();
     }
 
-    // Valor atual da animação de escala (1.0 = tamanho normal).
-    final scale = _scaleAnimation?.value ?? 1.0;
-
-    // Conteúdo base: ícone de fogo + contagem do streak.
-    // Se houver multiplicador > 1, exibe também o multiplicador em dourado.
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-          Text(
-            '\u{1F525} x${widget.streak}',
-            style: TextStyle(
-              fontFamily: 'Orbitron',
-              color: _streakColor(widget.streak),
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              shadows: _streakShadows(widget.streak),
-            ),
+        Text(
+          '\u{1F525} x${widget.streak}',
+          style: TextStyle(
+            fontFamily: 'Orbitron',
+            color: _streakColor(widget.streak),
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            shadows: _streakShadows(widget.streak),
+          ),
         ),
-        // Multiplicador só aparece quando > 1 (ex.: "2x", "3x").
         if (widget.multiplier > 1) ...[
           const SizedBox(width: AppSpacing.sm),
           Text(
             '${widget.multiplier}x',
             style: const TextStyle(
               fontFamily: 'Orbitron',
-              color: AppColors.gold, // Dourado para destaque.
+              color: AppColors.gold,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -153,16 +137,11 @@ class _StreakIndicatorState extends State<StreakIndicator>
       ],
     );
 
-    // Sem animação ativa, retorna o conteúdo diretamente.
-    if (_scaleController == null) return content;
-
-    // Com animação ativa, envolve em ListenableBuilder + Transform.scale
-    // para aplicar a animação de escala sem rebuild desnecessário.
     return ListenableBuilder(
-      listenable: _scaleController!,
+      listenable: _scaleController,
       builder: (context, child) {
         return Transform.scale(
-          scale: scale,
+          scale: _scaleAnimation.value,
           child: child,
         );
       },
