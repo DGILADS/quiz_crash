@@ -1,8 +1,12 @@
 <script lang="ts">
 	import { gameService } from '$services/gameService';
 
-	// URL do jogo HTML5 exportado — colocado em static/game/index.html
-	const GAME_SRC = '/game/index.html';
+	interface Props {
+		src: string;
+		title?: string;
+	}
+
+	let { src, title = 'Jogo' }: Props = $props();
 
 	let iframeEl = $state<HTMLIFrameElement | null>(null);
 	let isLoaded = $state(false);
@@ -11,7 +15,6 @@
 	function handleLoad() {
 		isLoaded = true;
 		hasError = false;
-		// Conecta o listener de mensagens assim que o jogo carrega
 		gameService.connectToGame(iframeEl);
 	}
 
@@ -24,12 +27,11 @@
 <section class="game-section" aria-label="Área do jogo">
 	<div class="game-wrapper">
 		{#if hasError}
-			<!-- Exibido quando static/game/index.html ainda não existe -->
 			<div class="game-placeholder" role="status">
 				<span class="placeholder-icon">🚀</span>
 				<h2>Jogo não encontrado</h2>
 				<p>
-					Exporte o Impact Quiz como HTML5 e coloque os arquivos em
+					Exporte o jogo como HTML5 e coloque os arquivos em
 					<code>static/game/</code>.
 				</p>
 				<p class="placeholder-hint">
@@ -44,15 +46,10 @@
 				</div>
 			{/if}
 
-			<!--
-				iframe aponta para /game/index.html (static/game/index.html).
-				allow="fullscreen" — necessário para jogos que usam Fullscreen API.
-				sandbox com scripts e same-origin habilitados para que o jogo funcione.
-			-->
 			<iframe
 				bind:this={iframeEl}
-				src={GAME_SRC}
-				title="Impact Quiz"
+				{src}
+				{title}
 				class="game-frame"
 				class:hidden={!isLoaded}
 				allow="fullscreen"
@@ -78,7 +75,6 @@
 		width: 100%;
 		max-width: 960px;
 
-		/* Mantém proporção 16:9; min-height evita que fique minúsculo em mobile */
 		aspect-ratio: 16 / 9;
 		min-height: 240px;
 
@@ -162,16 +158,12 @@
 		}
 	}
 
-	/* ── Responsivo ────────────────────────────────────────────────── */
-
-	/* Tablet: reduz padding lateral */
 	@media (max-width: 768px) {
 		.game-section {
 			padding: 1rem 0.5rem 1.5rem;
 		}
 	}
 
-	/* Mobile: ocupa toda a largura; solta o aspect-ratio para garantir altura mínima jogável */
 	@media (max-width: 480px) {
 		.game-section {
 			padding: 0.25rem 0 0.5rem;
@@ -180,14 +172,10 @@
 		.game-wrapper {
 			border-radius: var(--radius-md);
 			max-width: 100%;
-			/* Em landscape, o aspect-ratio é suficiente;
-			   em portrait a largura é estreita — usa altura mínima maior */
 			min-height: 280px;
 		}
 	}
 
-	/* Telas muito pequenas em portrait (ex: 360×640): libera o aspect-ratio
-	   e usa a altura disponível para o jogo não ficar espremido */
 	@media (max-width: 400px) and (orientation: portrait) {
 		.game-wrapper {
 			aspect-ratio: unset;

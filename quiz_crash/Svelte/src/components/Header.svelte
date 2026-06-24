@@ -7,14 +7,13 @@
 
 <header class="header">
 	<div class="header-inner">
-		<a href="/" class="logo" aria-label="Impact Quiz — Início">
+		<a href="/" class="logo" aria-label="Hub Game Connect — Início">
 			<span class="logo-icon">🎮</span>
-			<span class="logo-text">Impact <strong>Quiz</strong></span>
+			<span class="logo-text">Hub <strong>Game Connect</strong></span>
 		</a>
 
 		<nav class="nav" aria-label="Navegação principal">
-			<!-- Futuras rotas: Ranking, Perfil, Conquistas -->
-			<a href="/" class="nav-link">Jogar</a>
+			<a href="/" class="nav-link">Jogos</a>
 			<a href="/leaderboard" class="nav-link">Ranking</a>
 			<a href="/profile" class="nav-link">Perfil</a>
 		</nav>
@@ -26,7 +25,6 @@
 					<span class="player-score">{score} pts</span>
 				</span>
 			{:else}
-				<!-- Placeholder para botão de login via Supabase Auth -->
 				<button class="btn-login" aria-label="Entrar na conta">Entrar</button>
 			{/if}
 		</div>
@@ -59,7 +57,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		color: var(--color-text);
-		font-size: 1.1rem;
+		font-size: 1.05rem;
 		text-decoration: none;
 		white-space: nowrap;
 	}
@@ -131,7 +129,6 @@
 		color: #fff;
 	}
 
-	/* Responsivo — mobile */
 	@media (max-width: 640px) {
 		.nav {
 			display: none;
