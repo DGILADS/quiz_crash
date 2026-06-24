@@ -149,102 +149,111 @@ class _GameOverScreenState extends State<GameOverScreen>
         child: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: AppSpacing.xl),
-            // Título "GAME OVER" em Orbitron para consistência visual.
-            FadeTransition(
-              opacity: _titleAnim,
-              child: const Text(
-                'GAME OVER',
-                style: TextStyle(
-                  fontFamily: 'Orbitron',
-                  color: AppColors.textPrimary,
-                  fontSize: 42,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 3,
-                ),
+            // Máscara escura sobre a seção de estatísticas (acima da revisão).
+            Container(
+              color: AppColors.surfaceDeep.withValues(alpha: 0.6),
+              width: double.infinity,
+              padding: const EdgeInsets.only(
+                top: AppSpacing.xl,
+                bottom: AppSpacing.xl,
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            // Tier badge: letra grande (S/A/B/C/D) em container dourado.
-            // Aparece junto com o score (300–700ms).
-            FadeTransition(
-              opacity: _tierAnim,
-              child: _TierBadge(tier: tier),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            // Score final em destaque (dourado, tabularFigures para
-            // alinhamento). Anima de 0 até o valor final via count-up.
-            FadeTransition(
-              opacity: _scoreAnim,
-              child: AnimatedBuilder(
-                animation: _scoreCountUp,
-                builder: (context, _) {
-                  final value = (finalScore * _scoreCountUp.value).round();
-                  return Text(
-                    '$value',
-                    style: const TextStyle(
-                      fontFamily: 'Orbitron',
-                      color: AppColors.gold,
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            // Linha de estatísticas: acertos (verde), erros (vermelho), streak (laranja).
-            FadeTransition(
-              opacity: _statChipsAnim,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Column(
                 children: [
-                  _StatChip(
-                    label: 'Acertos',
-                    value: '${player.correctAnswers}',
-                    color: AppColors.correct,
+                  // Título "GAME OVER" em Orbitron para consistência visual.
+                  FadeTransition(
+                    opacity: _titleAnim,
+                    child: const Text(
+                      'GAME OVER',
+                      style: TextStyle(
+                        fontFamily: 'Orbitron',
+                        color: AppColors.textPrimary,
+                        fontSize: 42,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 3,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: AppSpacing.lg),
-                  _StatChip(
-                    label: 'Erros',
-                    value: '${player.wrongAnswers}',
-                    color: AppColors.wrong,
+                  const SizedBox(height: AppSpacing.lg),
+                  // Tier badge: letra grande (S/A/B/C/D) em container dourado.
+                  FadeTransition(
+                    opacity: _tierAnim,
+                    child: _TierBadge(tier: tier),
                   ),
-                  const SizedBox(width: AppSpacing.lg),
-                  _StatChip(
-                    label: 'Streak',
-                    value: '$bestStreak',
-                    color: AppColors.streakBase,
+                  const SizedBox(height: AppSpacing.md),
+                  // Score final em destaque (dourado, tabularFigures para
+                  // alinhamento). Anima de 0 até o valor final via count-up.
+                  FadeTransition(
+                    opacity: _scoreAnim,
+                    child: AnimatedBuilder(
+                      animation: _scoreCountUp,
+                      builder: (context, _) {
+                        final value = (finalScore * _scoreCountUp.value).round();
+                        return Text(
+                          '$value',
+                          style: const TextStyle(
+                            fontFamily: 'Orbitron',
+                            color: AppColors.gold,
+                            fontSize: 48,
+                            fontWeight: FontWeight.bold,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  // Linha de estatísticas: acertos (verde), erros (vermelho), streak (laranja).
+                  FadeTransition(
+                    opacity: _statChipsAnim,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _StatChip(
+                          label: 'Acertos',
+                          value: '${player.correctAnswers}',
+                          color: AppColors.correct,
+                        ),
+                        const SizedBox(width: AppSpacing.lg),
+                        _StatChip(
+                          label: 'Erros',
+                          value: '${player.wrongAnswers}',
+                          color: AppColors.wrong,
+                        ),
+                        const SizedBox(width: AppSpacing.lg),
+                        _StatChip(
+                          label: 'Streak',
+                          value: '$bestStreak',
+                          color: AppColors.streakBase,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  // Fase alcançada (label discreto) + chip de precisão.
+                  FadeTransition(
+                    opacity: _phaseLabelAnim,
+                    child: Text(
+                      'Fase $phaseReached / $totalPhases — $difficulty',
+                      style: const TextStyle(
+                        fontFamily: 'Orbitron',
+                        color: AppColors.textMuted,
+                        fontSize: 14,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  FadeTransition(
+                    opacity: _accuracyChipAnim,
+                    child: _StatChip(
+                      label: 'Precisão',
+                      value: '${accuracy.toStringAsFixed(0)}%',
+                      color: _accuracyColor(accuracy),
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            // Fase alcançada (label discreto) + chip de precisão.
-            // Aparecem juntos (1100–1400ms).
-            FadeTransition(
-              opacity: _phaseLabelAnim,
-              child: Text(
-                'Fase $phaseReached / $totalPhases — $difficulty',
-                style: const TextStyle(
-                  fontFamily: 'Orbitron',
-                  color: AppColors.textMuted,
-                  fontSize: 14,
-                  letterSpacing: 1,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            FadeTransition(
-              opacity: _accuracyChipAnim,
-              child: _StatChip(
-                label: 'Precisão',
-                value: '${accuracy.toStringAsFixed(0)}%',
-                color: _accuracyColor(accuracy),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
             // Cabeçalho da seção de revisão — só aparece se houve erros.
             if (player.history.any((r) => !r.isCorrect))
               const Padding(

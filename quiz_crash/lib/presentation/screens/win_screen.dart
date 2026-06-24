@@ -118,100 +118,111 @@ class _WinScreenState extends State<WinScreen>
       child: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: AppSpacing.xl),
-            // Título "VOCÊ VENCEU!" em Orbitron.
-            FadeTransition(
-              opacity: _titleAnim,
-              child: const Text(
-                'VOCÊ VENCEU!',
-                style: TextStyle(
-                  fontFamily: 'Orbitron',
-                  color: AppColors.textPrimary,
-                  fontSize: 38,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                ),
+            // Máscara escura sobre a seção de estatísticas.
+            Container(
+              color: AppColors.surfaceDeep.withValues(alpha: 0.6),
+              width: double.infinity,
+              padding: const EdgeInsets.only(
+                top: AppSpacing.xl,
+                bottom: AppSpacing.xl,
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            // Tier badge.
-            FadeTransition(
-              opacity: _tierAnim,
-              child: _WinTierBadge(tier: tier),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            // Score final com count-up.
-            FadeTransition(
-              opacity: _scoreAnim,
-              child: AnimatedBuilder(
-                animation: _scoreCountUp,
-                builder: (context, _) {
-                  final value = (finalScore * _scoreCountUp.value).round();
-                  return Text(
-                    '$value',
-                    style: const TextStyle(
-                      fontFamily: 'Orbitron',
-                      color: AppColors.gold,
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            // Stat chips.
-            FadeTransition(
-              opacity: _statChipsAnim,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Column(
                 children: [
-                  _WinStatChip(
-                    label: 'Acertos',
-                    value: '${player.correctAnswers}',
-                    color: AppColors.correct,
+                  // Título "VOCÊ VENCEU!" em Orbitron.
+                  FadeTransition(
+                    opacity: _titleAnim,
+                    child: const Text(
+                      'VOCÊ VENCEU!',
+                      style: TextStyle(
+                        fontFamily: 'Orbitron',
+                        color: AppColors.textPrimary,
+                        fontSize: 38,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: AppSpacing.lg),
-                  _WinStatChip(
-                    label: 'Erros',
-                    value: '${player.wrongAnswers}',
-                    color: AppColors.wrong,
+                  const SizedBox(height: AppSpacing.lg),
+                  // Tier badge.
+                  FadeTransition(
+                    opacity: _tierAnim,
+                    child: _WinTierBadge(tier: tier),
                   ),
-                  const SizedBox(width: AppSpacing.lg),
-                  _WinStatChip(
-                    label: 'Streak',
-                    value: '$bestStreak',
-                    color: AppColors.streakBase,
+                  const SizedBox(height: AppSpacing.md),
+                  // Score final com count-up.
+                  FadeTransition(
+                    opacity: _scoreAnim,
+                    child: AnimatedBuilder(
+                      animation: _scoreCountUp,
+                      builder: (context, _) {
+                        final value = (finalScore * _scoreCountUp.value).round();
+                        return Text(
+                          '$value',
+                          style: const TextStyle(
+                            fontFamily: 'Orbitron',
+                            color: AppColors.gold,
+                            fontSize: 48,
+                            fontWeight: FontWeight.bold,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  // Stat chips.
+                  FadeTransition(
+                    opacity: _statChipsAnim,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _WinStatChip(
+                          label: 'Acertos',
+                          value: '${player.correctAnswers}',
+                          color: AppColors.correct,
+                        ),
+                        const SizedBox(width: AppSpacing.lg),
+                        _WinStatChip(
+                          label: 'Erros',
+                          value: '${player.wrongAnswers}',
+                          color: AppColors.wrong,
+                        ),
+                        const SizedBox(width: AppSpacing.lg),
+                        _WinStatChip(
+                          label: 'Streak',
+                          value: '$bestStreak',
+                          color: AppColors.streakBase,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  // Jogo completo — todas as fases finalizadas.
+                  FadeTransition(
+                    opacity: _completionAnim,
+                    child: Text(
+                      'Fase $totalPhases / $totalPhases — Completo!',
+                      style: const TextStyle(
+                        fontFamily: 'Orbitron',
+                        color: AppColors.gold,
+                        fontSize: 16,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  // Precisão.
+                  FadeTransition(
+                    opacity: _accuracyChipAnim,
+                    child: _WinStatChip(
+                      label: 'Precisão',
+                      value: '${accuracy.toStringAsFixed(0)}%',
+                      color: _accuracyColor(accuracy),
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            // Jogo completo — todas as fases finalizadas.
-            FadeTransition(
-              opacity: _completionAnim,
-              child: Text(
-                'Fase $totalPhases / $totalPhases — Completo!',
-                style: const TextStyle(
-                  fontFamily: 'Orbitron',
-                  color: AppColors.gold,
-                  fontSize: 16,
-                  letterSpacing: 1,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            // Precisão.
-            FadeTransition(
-              opacity: _accuracyChipAnim,
-              child: _WinStatChip(
-                label: 'Precisão',
-                value: '${accuracy.toStringAsFixed(0)}%',
-                color: _accuracyColor(accuracy),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
             // Botões.
             Expanded(
               child: Align(
