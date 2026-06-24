@@ -1,0 +1,35 @@
+=== SPRITES NECESSÁRIOS ===
+
+Formato esperado: PNG com fundo transparente (RGBA)
+Resolução base: 800x600 (upscaled para 2x = 1600x1200)
+
+Sprites do Jogo:
+------------------
+meteor_earth.png       - 64x64  - Meteorito tamanho normal
+meteor_large.png       - 96x96  - Meteorito grande (fases avançadas)
+meteor_small.png       - 32x32  - Meteorito pequeno (rápido)
+meteor_explosion.png   - 128x128 - Spritesheet 4x4 de explosão
+
+player_ship.png        - 80x60  - Nave do jogador
+player_shield.png      - 90x70  - Escudo da nave (overlay)
+
+background_stars.png   - 800x600 - Fundo estrelado (parallax)
+background_nebula.png  - 800x600 - Nebulosa de fundo (parallax lento)
+
+powerup_shield.png     - 40x40  - Power-up de escudo
+powerup_slowmo.png     - 40x40  - Power-up de câmera lenta
+powerup_multiplier.png - 40x40  - Power-up de multiplicador
+
+ui_heart.png           - 32x32  - Ícone de vida
+ui_streak.png          - 32x32  - Ícone de streak
+ui_timer.png           - 32x32  - Ícone de temporizador
+ui_pause.png           - 48x48  - Ícone de pausa
+
+button_normal.png      - 200x60 - Botão padrão (9-slice)
+button_hover.png       - 200x60 - Botão hover (9-slice)
+button_pressed.png     - 200x60 - Botão pressionado (9-slice)
+
+=== ANIMAÇÕES ===
+
+explosion_spritesheet.png - 512x512 - Spritesheet 4x4 (16 frames, 128x128 cada)
+meteor_break.png          - 256x256 - Spritesheet 2x2 para destruição de meteorito

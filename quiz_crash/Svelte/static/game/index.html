@@ -1,54 +1,47 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Impact Quiz — Aguardando Export</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, sans-serif;
-      background: #0d1117;
-      color: #e6edf3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      text-align: center;
-      padding: 2rem;
-    }
-    .card {
-      max-width: 480px;
-    }
-    .icon { font-size: 4rem; margin-bottom: 1rem; }
-    h1 { font-size: 1.6rem; margin-bottom: 0.75rem; }
-    p { color: #8b949e; font-size: 0.95rem; line-height: 1.6; }
-    code {
-      background: #21262d;
-      border: 1px solid #30363d;
-      border-radius: 4px;
-      padding: 0.1em 0.4em;
-      font-size: 0.85em;
-      color: #f4a261;
-    }
-  </style>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/game/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="quiz_crash">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>quiz_crash</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="bundle.js"></script>
 </head>
 <body>
-  <div class="card">
-    <div class="icon">🎮</div>
-    <h1>Impact Quiz</h1>
-    <p>
-      Este é um arquivo <strong>placeholder</strong>.<br /><br />
-      Exporte seu projeto do Impact Quiz como <strong>HTML5</strong> e
-      substitua o conteúdo de <code>static/game/</code> pelos arquivos gerados.<br /><br />
-      O arquivo principal deve se chamar <code>index.html</code>.
-    </p>
-  </div>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
 
-  <script>
-    // Notifica a plataforma Svelte que o jogo está pronto
-    // Substitua por lógica real após o export do jogo
-    window.parent.postMessage({ type: 'PLAYER_READY' }, window.location.origin);
-  </script>
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

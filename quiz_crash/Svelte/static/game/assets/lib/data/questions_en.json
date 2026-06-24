@@ -1,0 +1,364 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "text": "Which planet is closest to the Sun?",
+      "answers": ["Venus", "Mercury", "Earth", "Mars"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Mercury is the closest planet to the Sun, orbiting at an average distance of 57.9 million km."
+    },
+    {
+      "id": 2,
+      "text": "How many planets are in the Solar System?",
+      "answers": ["7", "8", "9", "10"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "The Solar System has 8 planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."
+    },
+    {
+      "id": 3,
+      "text": "What is a star?",
+      "answers": ["A gas planet", "A sphere of plasma that produces its own light", "A natural satellite", "A burning asteroid"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Stars are spheres of plasma that produce light and heat through nuclear fusion reactions in their cores."
+    },
+    {
+      "id": 4,
+      "text": "What is the largest planet in the Solar System?",
+      "answers": ["Saturn", "Neptune", "Jupiter", "Uranus"],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "Jupiter is the largest planet in the Solar System, with a diameter of approximately 139,820 km."
+    },
+    {
+      "id": 5,
+      "text": "What causes the phases of the Moon?",
+      "answers": ["Earth's shadow", "The Moon's rotation", "The relative position of the Sun, Moon, and Earth", "Clouds in the atmosphere"],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "easy",
+      "explanation": "The phases of the Moon are caused by the changing relative position of the Moon with respect to the Sun and Earth."
+    },
+    {
+      "id": 6,
+      "text": "What is a black hole?",
+      "answers": ["A dead star", "A region of space with gravity so intense that nothing escapes", "A dark planet", "A cloud of cosmic dust"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "A black hole is a region of spacetime where gravity is so strong that even light cannot escape."
+    },
+    {
+      "id": 7,
+      "text": "What is the approximate distance of a light-year?",
+      "answers": ["300,000 km", "150 million km", "9.5 trillion km", "1 billion km"],
+      "correct_index": 2,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "A light-year is approximately 9.5 trillion km, the distance light travels in one year."
+    },
+    {
+      "id": 8,
+      "text": "What are sunspots?",
+      "answers": ["Craters on the Sun's surface", "Cooler regions of the solar photosphere", "Gas explosions", "Burned-up artificial satellites"],
+      "correct_index": 1,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Sunspots are temporary regions on the solar photosphere that appear darker because they are cooler than surrounding areas."
+    },
+    {
+      "id": 9,
+      "text": "What is the name of the closest major galaxy to the Milky Way?",
+      "answers": ["Andromeda", "Sombrero", "Triangulum", "Black Eye"],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "The Andromeda Galaxy (M31) is the closest large spiral galaxy to the Milky Way, about 2.5 million light-years away."
+    },
+    {
+      "id": 10,
+      "text": "What is dark matter?",
+      "answers": ["Matter that does not interact with light", "Dark interstellar gas", "Planets without an atmosphere", "Supernova remnants"],
+      "correct_index": 0,
+      "category": "astronomy",
+      "difficulty": "medium",
+      "explanation": "Dark matter is a hypothetical form of matter that does not emit, absorb, or reflect enough light to be detected directly."
+    },
+    {
+      "id": 11,
+      "text": "What is the basic unit of life?",
+      "answers": ["The atom", "The molecule", "The cell", "The tissue"],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "The cell is the fundamental structural and functional unit of all living organisms."
+    },
+    {
+      "id": 12,
+      "text": "How many chromosomes do humans have?",
+      "answers": ["23", "44", "46", "48"],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Humans have 46 chromosomes (23 pairs) in each diploid cell."
+    },
+    {
+      "id": 13,
+      "text": "Which organ is responsible for pumping blood?",
+      "answers": ["Lungs", "Heart", "Liver", "Kidney"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "The heart is the muscular organ responsible for pumping blood through the circulatory system."
+    },
+    {
+      "id": 14,
+      "text": "What is photosynthesis?",
+      "answers": ["Plant respiration", "The process of producing energy using sunlight", "Water absorption by roots", "Plant reproduction"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "Photosynthesis is the process by which plants convert sunlight, water, and CO₂ into glucose and oxygen."
+    },
+    {
+      "id": 15,
+      "text": "What is the largest organ in the human body?",
+      "answers": ["Liver", "Heart", "Skin", "Brain"],
+      "correct_index": 2,
+      "category": "biology",
+      "difficulty": "easy",
+      "explanation": "The skin is the largest organ of the human body, representing about 15% of total body weight."
+    },
+    {
+      "id": 16,
+      "text": "What are mitochondria?",
+      "answers": ["Organelles responsible for energy production", "Water storage structures", "Parts of the cell nucleus", "Membrane proteins"],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Mitochondria are cellular organelles responsible for producing ATP through cellular respiration."
+    },
+    {
+      "id": 17,
+      "text": "What is natural selection?",
+      "answers": ["Animal mate choice", "An evolutionary mechanism where better-adapted organisms survive", "Mass extinction", "Random mutation"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Natural selection is the central mechanism of evolution where organisms with advantageous traits are more likely to survive and reproduce."
+    },
+    {
+      "id": 18,
+      "text": "What is the function of DNA?",
+      "answers": ["Provide energy for the cell", "Store and transmit genetic information", "Produce proteins", "Defend against viruses"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "DNA (deoxyribonucleic acid) is the molecule that contains the genetic instructions for the development and functioning of organisms."
+    },
+    {
+      "id": 19,
+      "text": "What are neurons?",
+      "answers": ["Muscle cells", "Nervous system cells that transmit signals", "Blood cells", "Skin cells"],
+      "correct_index": 1,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Neurons are specialized cells of the nervous system that transmit electrical and chemical impulses throughout the body."
+    },
+    {
+      "id": 20,
+      "text": "What is homeostasis?",
+      "answers": ["The body's internal equilibrium state", "Cell growth", "Cell division", "Hormone production"],
+      "correct_index": 0,
+      "category": "biology",
+      "difficulty": "medium",
+      "explanation": "Homeostasis is the ability of an organism to maintain a stable internal environment despite external changes."
+    },
+    {
+      "id": 21,
+      "text": "What is the chemical formula of water?",
+      "answers": ["CO₂", "H₂O", "NaCl", "CH₄"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "The chemical formula of water is H₂O, composed of two hydrogen atoms and one oxygen atom."
+    },
+    {
+      "id": 22,
+      "text": "What is the SI unit of force?",
+      "answers": ["Watt", "Newton", "Joule", "Pascal"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "The Newton (N) is the SI unit of force, equivalent to kg·m/s²."
+    },
+    {
+      "id": 23,
+      "text": "What does Newton's first law state?",
+      "answers": ["Every action has an equal and opposite reaction", "A body at rest tends to stay at rest", "Force equals mass times acceleration", "Energy cannot be created or destroyed"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Newton's first law (Law of Inertia) states that a body tends to maintain its state of rest or uniform motion unless acted upon by an external force."
+    },
+    {
+      "id": 24,
+      "text": "What is the approximate speed of light in a vacuum?",
+      "answers": ["300,000 km/s", "150,000 km/s", "500,000 km/s", "100,000 km/s"],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "The speed of light in a vacuum is approximately 299,792,458 m/s, usually rounded to 300,000 km/s."
+    },
+    {
+      "id": 25,
+      "text": "What does a thermometer measure?",
+      "answers": ["Pressure", "Temperature", "Humidity", "Volume"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A thermometer is an instrument used to measure the temperature of bodies or environments."
+    },
+    {
+      "id": 26,
+      "text": "What is kinetic energy?",
+      "answers": ["Stored energy", "Energy of motion", "Thermal energy", "Chemical energy"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Kinetic energy is the energy associated with the motion of a body, calculated as KE = ½mv²."
+    },
+    {
+      "id": 27,
+      "text": "What is the law of conservation of energy?",
+      "answers": ["Energy can be created but not destroyed", "Energy cannot be created or destroyed, only transformed", "Energy always decreases over time", "Energy only exists in closed systems"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "The law of conservation of energy states that the total energy of an isolated system remains constant, only transforming from one form to another."
+    },
+    {
+      "id": 28,
+      "text": "What is entropy?",
+      "answers": ["A measure of a system's pressure", "A measure of a system's disorder", "The amount of energy in a system", "Absolute temperature"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Entropy is a thermodynamic quantity that measures the degree of disorder or randomness in a physical system."
+    },
+    {
+      "id": 29,
+      "text": "What is wave-particle duality?",
+      "answers": ["Particles can behave as waves and vice versa", "Waves and particles are always separate", "Particles cannot be waves", "Only light exhibits this behavior"],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "Wave-particle duality is a concept in quantum mechanics where every particle exhibits both particle and wave properties."
+    },
+    {
+      "id": 30,
+      "text": "What is Newton's law of universal gravitation?",
+      "answers": ["Gravity does not exist in space", "Two bodies attract with force proportional to mass product and inverse square of distance", "Gravity depends only on the larger body's mass", "Gravitational force is always repulsive"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "medium",
+      "explanation": "The Law of Universal Gravitation states that two bodies attract each other with a force directly proportional to the product of their masses and inversely proportional to the square of the distance between them."
+    },
+    {
+      "id": 31,
+      "text": "What is the SI unit of electric current?",
+      "answers": ["Volt", "Ampere", "Ohm", "Watt"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "The ampere (A) is the SI unit of electric current."
+    },
+    {
+      "id": 32,
+      "text": "What phenomenon explains the formation of a rainbow?",
+      "answers": ["Total internal reflection", "Refraction and dispersion of light", "Diffraction of light", "Polarization of light"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A rainbow is formed by the refraction, dispersion, and reflection of sunlight in water droplets in the atmosphere."
+    },
+    {
+      "id": 33,
+      "text": "What is the melting point of ice at sea level?",
+      "answers": ["0 °C", "32 °C", "100 °C", "-4 °C"],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "The melting point of ice at sea level is 0 °C under normal atmospheric pressure."
+    },
+    {
+      "id": 34,
+      "text": "What does a barometer measure?",
+      "answers": ["Temperature", "Air humidity", "Atmospheric pressure", "Wind speed"],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "A barometer is an instrument used to measure atmospheric pressure, invented by Evangelista Torricelli."
+    },
+    {
+      "id": 35,
+      "text": "What is the SI unit of power?",
+      "answers": ["Newton", "Joule", "Watt", "Pascal"],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "The watt (W) is the SI unit of power, equivalent to one joule per second (1 W = 1 J/s)."
+    },
+    {
+      "id": 36,
+      "text": "What are sound waves?",
+      "answers": ["Electromagnetic waves", "Longitudinal mechanical waves", "Transverse waves", "Radio waves"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Sound waves are longitudinal mechanical waves that require a material medium to propagate."
+    },
+    {
+      "id": 37,
+      "text": "Which process transfers heat through direct contact between bodies?",
+      "answers": ["Convection", "Conduction", "Radiation", "Irradiation"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Thermal conduction is the transfer of heat through direct contact between particles of a material."
+    },
+    {
+      "id": 38,
+      "text": "What is an electrical conductor?",
+      "answers": ["A material that blocks current flow", "A material that allows electric current to pass through", "A material that stores electrical energy", "A material that generates a magnetic field"],
+      "correct_index": 1,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Electrical conductors are materials that allow electric current to flow due to the presence of free electrons."
+    },
+    {
+      "id": 39,
+      "text": "What is inertia?",
+      "answers": ["The tendency of a body to resist changes in its motion", "The force applied to a body", "The acceleration due to gravity", "The maximum speed of a body"],
+      "correct_index": 0,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "Inertia is the property of bodies to resist changes in their state of motion, as described by Newton's first law."
+    },
+    {
+      "id": 40,
+      "text": "Which device converts electrical energy into mechanical energy?",
+      "answers": ["Generator", "Transformer", "Electric motor", "Resistor"],
+      "correct_index": 2,
+      "category": "physics",
+      "difficulty": "easy",
+      "explanation": "An electric motor converts electrical energy into mechanical energy through the interaction between magnetic fields and electric current."
+    }
+  ]
+}

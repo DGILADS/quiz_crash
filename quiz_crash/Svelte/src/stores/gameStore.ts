@@ -134,7 +134,7 @@ function createGameStore() {
 		},
 
 		/** Define o jogador após autenticação no Supabase */
-		setPlayer(id: string, name: string, avatarUrl?: string) {
+		setPlayer(id: string, name: string, avatarUrl?: string | null) {
 			update((s) => ({
 				...s,
 				playerId: id,

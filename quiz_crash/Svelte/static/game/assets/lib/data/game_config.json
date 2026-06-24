@@ -1,0 +1,73 @@
+{
+  "screen": {
+    "width": 800,
+    "height": 600
+  },
+  "phases": [
+    {
+      "id": 1,
+      "time": 60,
+      "meteor_speed": 0.12,
+      "score_multiplier": 1.0,
+      "min_net_correct": 0,
+      "corrects_to_advance": 3,
+      "sprite": "star.png",
+      "difficulty": "easy"
+    },
+    {
+      "id": 2,
+      "time": 55,
+      "meteor_speed": 0.138,
+      "score_multiplier": 1.2,
+      "min_net_correct": 6,
+      "corrects_to_advance": 3,
+      "sprite": "galaxy.png",
+      "difficulty": "easy"
+    },
+    {
+      "id": 3,
+      "time": 50,
+      "meteor_speed": 0.156,
+      "score_multiplier": 1.5,
+      "min_net_correct": 8,
+      "corrects_to_advance": 3,
+      "sprite": "earth_dry.png",
+      "difficulty": "medium"
+    },
+    {
+      "id": 4,
+      "time": 40,
+      "meteor_speed": 0.174,
+      "score_multiplier": 2.0,
+      "min_net_correct": 8,
+      "corrects_to_advance": 3,
+      "sprite": "earth_islands.png",
+      "difficulty": "medium"
+    },
+    {
+      "id": 5,
+      "time": 30,
+      "meteor_speed": 0.192,
+      "score_multiplier": 3.0,
+      "min_net_correct": 10,
+      "corrects_to_advance": 3,
+      "sprite": "earth.png",
+      "difficulty": "hard"
+    }
+  ],
+  "score": {
+    "base_points": 100,
+    "streak_bonus": 25,
+    "max_streak": 5,
+    "max_multiplier": 3.0,
+    "max_time_bonus": 60
+  },
+  "penalty": {
+    "wrong_answer_time_loss": 5,
+    "wrong_answer_net_loss": 0.5
+  },
+  "debounce": {
+    "answer_tap_ms": 300,
+    "pause_button_ms": 500
+  }
+}
