@@ -1,5 +1,7 @@
 import 'dart:async' show Timer;
 
+import 'package:quiz_crash/domain/contracts/i_meta_progress_service.dart'
+    show GameStats;
 import 'package:quiz_crash/domain/entities/game_result.dart' show GameResult;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
@@ -39,6 +41,17 @@ class WinState implements IGameState {
 
     // Persiste o resultado da partida (fire-and-forget).
     _saveGameResult(game);
+
+    // Registra a progressão meta e guarda o resumo para a tela de vitória.
+    game.lastMetaSummary = game.context?.metaProgressService.recordGameResult(
+      GameStats(
+        score: finalPlayer.score,
+        phaseReached: finalPlayer.phase + 1,
+        correctAnswers: finalPlayer.correctAnswers,
+        wrongAnswers: finalPlayer.wrongAnswers,
+        maxStreak: game.lastMaxStreak,
+      ),
+    );
 
     // Atrasa ~2s para mostrar o jogo limpo antes do overlay de vitória.
     _overlayTimer = Timer(const Duration(milliseconds: 2000), () {

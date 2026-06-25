@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:quiz_crash/core/app_colors.dart';
 import 'package:quiz_crash/core/app_spacing.dart';
 import 'package:quiz_crash/core/motion_constants.dart';
+import 'package:quiz_crash/domain/contracts/i_powerup_service.dart'
+    show IPowerUpService;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
+import 'package:quiz_crash/domain/enums/power_up_type.dart';
 import 'package:quiz_crash/presentation/widgets/streak_indicator.dart'
     show StreakIndicator;
 
@@ -24,14 +27,37 @@ class HudOverlay extends StatefulWidget {
   /// Erros cometidos na fase atual (0-5). Cada erro remove 1 coração.
   final int phaseErrors;
 
+  /// Multiplicador efetivo de pontuação (streak × fase), calculado pelo
+  /// [IScoreService] real e pela [PhaseConfig] atual. Exibido pelo
+  /// [StreakIndicator] para refletir fielmente a pontuação aplicada.
+  final double multiplier;
+
   /// Callback disparado quando o jogador toca no botão de pausar.
   final VoidCallback? onPause;
+
+  /// Se o áudio está silenciado — controla o ícone do botão de mute.
+  final bool isMuted;
+
+  /// Callback disparado ao tocar no botão de mute (alterna o áudio).
+  final VoidCallback? onToggleMute;
+
+  /// Serviço de power-ups — fonte do inventário e dos efeitos ativos exibidos
+  /// na barra de power-ups. Se `null`, a barra não é renderizada.
+  final IPowerUpService? powerups;
+
+  /// Callback ao tocar num power-up disponível (ativa o efeito).
+  final void Function(PowerUpType)? onActivatePowerup;
 
   const HudOverlay({
     super.key,
     required this.player,
     this.phaseErrors = 0,
+    this.multiplier = 1.0,
     this.onPause,
+    this.isMuted = false,
+    this.onToggleMute,
+    this.powerups,
+    this.onActivatePowerup,
   });
 
   @override
@@ -121,7 +147,7 @@ class _HudOverlayState extends State<HudOverlay>
                 children: [
                   StreakIndicator(
                     streak: widget.player.streak,
-                    multiplier: _computeMultiplier(widget.player.streak),
+                    multiplier: widget.multiplier,
                   ),
                   const SizedBox(width: AppSpacing.lg),
                   Text(
@@ -146,6 +172,16 @@ class _HudOverlayState extends State<HudOverlay>
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
+                  IconButton(
+                    icon: Icon(
+                      widget.isMuted ? Icons.volume_off : Icons.volume_up,
+                      color: AppColors.textSecondary,
+                      size: 24,
+                    ),
+                    onPressed: widget.onToggleMute,
+                    tooltip: widget.isMuted ? 'Ativar som' : 'Silenciar',
+                    splashRadius: 22,
+                  ),
                   IconButton(
                     icon: const Icon(
                       Icons.pause,
@@ -180,16 +216,109 @@ class _HudOverlayState extends State<HudOverlay>
                 }),
               ),
             ),
+            if (widget.powerups != null)
+              _PowerUpBar(
+                powerups: widget.powerups!,
+                onActivate: widget.onActivatePowerup,
+              ),
           ],
         ),
       ),
     );
   }
+}
 
-  double _computeMultiplier(int streak) {
-    const maxStreak = 5;
-    const maxMultiplier = 3.0;
-    final effective = streak < maxStreak ? streak : maxStreak;
-    return 1.0 + (effective / maxStreak) * (maxMultiplier - 1.0);
+/// Barra de power-ups da HUD.
+///
+/// Mostra um chip por [PowerUpType] que esteja no inventário (count > 0) ou
+/// com efeito ativo. Tocar num chip disponível ativa o efeito via
+/// [onActivate]. Chips de efeitos ativos exibem um destaque + tempo/uso
+/// restante; chips só de inventário exibem a quantidade.
+class _PowerUpBar extends StatelessWidget {
+  final IPowerUpService powerups;
+  final void Function(PowerUpType)? onActivate;
+
+  const _PowerUpBar({required this.powerups, this.onActivate});
+
+  bool _isActive(PowerUpType type) => switch (type) {
+        PowerUpType.shield => powerups.shieldActive,
+        PowerUpType.slowMo => powerups.slowMoRemaining > 0,
+        PowerUpType.doublePoints => powerups.doublePointsRemaining > 0,
+      };
+
+  /// Texto do badge: tempo/uso restante se ativo, senão a quantidade.
+  String _badge(PowerUpType type, int count) => switch (type) {
+        PowerUpType.shield => powerups.shieldActive ? 'ON' : '$count',
+        PowerUpType.slowMo => powerups.slowMoRemaining > 0
+            ? '${powerups.slowMoRemaining.ceil()}s'
+            : '$count',
+        PowerUpType.doublePoints => powerups.doublePointsRemaining > 0
+            ? '${powerups.doublePointsRemaining}×'
+            : '$count',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = PowerUpType.values
+        .where((t) => powerups.countOf(t) > 0 || _isActive(t))
+        .toList();
+    if (visible.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: visible.map((type) {
+          final count = powerups.countOf(type);
+          final active = _isActive(type);
+          final canActivate = count > 0;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: GestureDetector(
+              onTap: canActivate ? () => onActivate?.call(type) : null,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(
+                  color: active
+                      ? AppColors.accent.withValues(alpha: 0.22)
+                      : AppColors.surfaceDeep.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: active
+                        ? AppColors.accent
+                        : AppColors.textMuted.withValues(alpha: 0.4),
+                    width: active ? 1.5 : 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/images/${type.asset}',
+                      width: 22,
+                      height: 22,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _badge(type, count),
+                      style: TextStyle(
+                        fontFamily: 'Orbitron',
+                        color: active
+                            ? AppColors.accent
+                            : AppColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
   }
 }

@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart'
 import 'package:quiz_crash/core/constants.dart' show GameConstants;
 import 'package:quiz_crash/core/event_bus.dart' show GameEventBus;
 import 'package:quiz_crash/core/game_context.dart' show GameContext;
+import 'package:quiz_crash/domain/entities/meta_progress.dart' show MetaSummary;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/entities/question.dart' show Question;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
@@ -67,6 +68,7 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
   static const String overlayProfile = 'profile';
   static const String overlayWin = 'win';
   static const String overlayStudy = 'study';
+  static const String overlayScreenFlash = 'screenFlash';
 
   /// Exibe o overlay identificado por [id].
   void showOverlay(String id) => overlays.add(id);
@@ -187,6 +189,27 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
   }
 
   // ---------------------------------------------------------------------------
+  // Screen flash (F1.C — feedback de impacto em acerto/erro)
+  // ---------------------------------------------------------------------------
+
+  /// Cor do flash de tela pendente (lida pelo [ScreenFlashOverlay]).
+  Color? _flashColor;
+
+  /// Acesso somente-leitura à cor do flash pendente.
+  Color? get flashColor => _flashColor;
+
+  /// Dispara um flash de tela cheia da [color] que esmaece rapidamente.
+  ///
+  /// Reforça o impacto de acerto (verde) / erro (vermelho). O overlay
+  /// [ScreenFlashOverlay] consome a cor em [initState] e se auto-descarta.
+  /// Reexibe o overlay forçando rebuild quando já visível (flashes seguidos).
+  void flashScreen(Color color) {
+    _flashColor = color;
+    hideOverlay(overlayScreenFlash);
+    showOverlay(overlayScreenFlash);
+  }
+
+  // ---------------------------------------------------------------------------
   // Máquina de estados
   // ---------------------------------------------------------------------------
   late final GameEventBus eventBus;
@@ -201,6 +224,14 @@ class QuizCrashGame extends FlameGame with WidgetsBindingObserver {
   /// Última posição conhecida do meteoro, capturada por [PlayingState.exit]
   /// para que o [GameOverState] possa posicionar a explosão no local da colisão.
   Vector2? lastMeteorPosition;
+
+  /// Maior streak atingido na partida, capturado por [PlayingState.exit].
+  /// Usado pela progressão meta para avaliar conquistas de combo.
+  int lastMaxStreak = 0;
+
+  /// Resumo de progressão meta (XP, nível, missão, conquistas) calculado por
+  /// [GameOverState]/[WinState] no [enter] e lido pelas telas de fim de partida.
+  MetaSummary? lastMetaSummary;
 
   /// Snapshot do [Player] capturado pelo [GameOverState], ou `null` caso contrário.
   Player? get gameOverPlayer {

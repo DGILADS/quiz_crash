@@ -191,6 +191,45 @@ class DebounceConfig {
       };
 }
 
+/// Configuração do sistema de power-ups.
+///
+/// Controla a chance de conceder um power-up a cada acerto e os parâmetros
+/// de cada efeito. Totalmente opcional no JSON — se a seção `powerups`
+/// estiver ausente, usa os defaults abaixo.
+class PowerUpConfig {
+  /// Chance (0.0–1.0) de conceder um power-up aleatório a cada acerto.
+  final double spawnChance;
+  /// Duração (s) do efeito de câmera-lenta.
+  final double slowMoSeconds;
+  /// Fator de velocidade aplicado a meteoro e cronômetro durante a câmera-lenta
+  /// (ex: 0.5 = metade da velocidade).
+  final double slowMoFactor;
+  /// Quantidade de acertos com pontuação dobrada após ativar "Pontos 2×".
+  final int doublePointsAnswers;
+
+  const PowerUpConfig({
+    this.spawnChance = 0.22,
+    this.slowMoSeconds = 6.0,
+    this.slowMoFactor = 0.5,
+    this.doublePointsAnswers = 3,
+  });
+
+  factory PowerUpConfig.fromJson(Map<String, dynamic> json) => PowerUpConfig(
+        spawnChance: (json['spawn_chance'] as num?)?.toDouble() ?? 0.22,
+        slowMoSeconds: (json['slowmo_seconds'] as num?)?.toDouble() ?? 6.0,
+        slowMoFactor: (json['slowmo_factor'] as num?)?.toDouble() ?? 0.5,
+        doublePointsAnswers:
+            (json['double_points_answers'] as num?)?.toInt() ?? 3,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'spawn_chance': spawnChance,
+        'slowmo_seconds': slowMoSeconds,
+        'slowmo_factor': slowMoFactor,
+        'double_points_answers': doublePointsAnswers,
+      };
+}
+
 // ---------------------------------------------------------------------------
 // GameConfig — configuração raiz do jogo, agrega todas as sub-configs.
 // Carregada de game_config.json via rootBundle no boot.
@@ -212,6 +251,8 @@ class GameConfig {
   final PenaltyConfig penalty;
   /// Intervalos de debounce para inputs.
   final DebounceConfig debounce;
+  /// Parâmetros do sistema de power-ups (opcional — usa defaults se ausente).
+  final PowerUpConfig powerups;
 
   const GameConfig({
     required this.screen,
@@ -219,6 +260,7 @@ class GameConfig {
     required this.score,
     required this.penalty,
     required this.debounce,
+    this.powerups = const PowerUpConfig(),
   });
 
   // Desserialização hierárquica: cada seção do JSON é delegada à sua sub-classe.
@@ -232,6 +274,9 @@ class GameConfig {
             PenaltyConfig.fromJson(json['penalty'] as Map<String, dynamic>),
         debounce:
             DebounceConfig.fromJson(json['debounce'] as Map<String, dynamic>),
+        powerups: json['powerups'] != null
+            ? PowerUpConfig.fromJson(json['powerups'] as Map<String, dynamic>)
+            : const PowerUpConfig(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -240,6 +285,7 @@ class GameConfig {
         'score': score.toJson(),
         'penalty': penalty.toJson(),
         'debounce': debounce.toJson(),
+        'powerups': powerups.toJson(),
       };
 
   /// Valida invariantes de domínio. Lança [AssertionError] se violadas.

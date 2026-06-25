@@ -84,6 +84,52 @@ void main() {
       expect(updated.correctAnswers, 6);
       expect(updated.score, greaterThan(0));
     });
+
+    test('applies phase scoreMultiplier on top of streak multiplier', () {
+      // Config com 2 fases: fase 1 (×1.0) e fase 2 (×2.0).
+      final config = GameConfig(
+        screen: const ScreenConfig(width: 800, height: 600),
+        phases: [
+          const PhaseConfig(
+            number: 1,
+            timeSeconds: 30,
+            meteorSpeed: 1.0,
+            scoreMultiplier: 1.0,
+            minNetCorrect: 0,
+            difficulty: 'easy',
+          ),
+          const PhaseConfig(
+            number: 2,
+            timeSeconds: 30,
+            meteorSpeed: 1.0,
+            scoreMultiplier: 2.0,
+            minNetCorrect: 0,
+            difficulty: 'easy',
+          ),
+        ],
+        score: const ScoreConfig(
+          basePoints: 100,
+          streakBonus: 25,
+          maxStreak: 5,
+          maxMultiplier: 3.0,
+        ),
+        penalty: const PenaltyConfig(
+          wrongAnswerTimeLoss: 3,
+          wrongAnswerNetLoss: 0.5,
+        ),
+        debounce: const DebounceConfig(answerTapMs: 300, pauseButtonMs: 500),
+      );
+
+      // Mesmo jogador (streak 0), mas em fases diferentes.
+      final phase1 = const Player(phase: 0, streak: 0);
+      final phase2 = const Player(phase: 1, streak: 0);
+
+      final score1 = service.applyCorrect(phase1, _result, 1.0, config).score;
+      final score2 = service.applyCorrect(phase2, _result, 1.0, config).score;
+
+      // Fase 2 (×2.0) deve pontuar exatamente o dobro da fase 1 (×1.0).
+      expect(score2, score1 * 2);
+    });
   });
 
   group('applyWrong', () {

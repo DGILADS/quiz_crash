@@ -31,6 +31,7 @@ Princípios:
 - **Event bus FIFO** desacopla input, lógica e UI — todas as transições de estado passam por `GameEventBus.emit()`.
 - **Hand-written, no codegen**: `freezed`/`json_serializable` estão em `dev_dependencies` mas entidades e configs são Dart puro.
 - **Sprites via Canvas**: todos os componentes visuais (`Background`, `Earth`, `Meteor`, `Explosion`, `Particle`) sobrepõem `render(Canvas)`. Não há sprites compósitos ou animações baseadas em `SpriteAnimation` exceto a explosão.
+- **Juice do meteoro**: `MeteorComponent` gira proporcionalmente à velocidade, cresce até +18% de escala e ganha um halo de brilho (`MaskFilter.blur`) cuja opacidade/raio aumentam conforme se aproxima da Terra (`_approachProgress`). Acerto/erro disparam um flash de tela cheia (`ScreenFlashOverlay`, verde/vermelho) via `QuizCrashGame.flashScreen`.
 
 ---
 
@@ -166,7 +167,7 @@ final remainingRatio =
 
 | Multiplicador | Origem | Efeito |
 |---|---|---|
-| `phase.scoreMultiplier` | `DifficultyService` | Já vem incluído no `Player.phase` mas **não é aplicado ao score atual** — só influencia velocidade do meteoro e sensação de fase. |
+| `phase.scoreMultiplier` | `DifficultyService` | **Aplicado ao score**: combinado com o multiplicador de streak em `ScoreServiceImpl.applyCorrect` (`streakMult × phaseMult`). Fase 1 ×1.0 → fase 5 ×3.0. Também influencia velocidade do meteoro e sensação de fase. |
 | `streak multiplier` | `ScoreServiceImpl.calculateMultiplier` | Aplicado sobre `(base + bonusVelocidade + bonusStreak)`. Vai de 1.0 (sem streak) a `maxMultiplier` = 3.0 (streak cheio de 5). |
 
 ---
@@ -196,6 +197,19 @@ Acerto (`PlayingState._handleCorrect`):
 | Possível level-up | se `netCorrect` cruzou o threshold da próxima fase |
 
 ---
+
+## 7.5. Power-ups
+
+Sistema gerenciado por `IPowerUpService` (`PowerUpServiceImpl`), injetado no `GameContext`. Estado por-partida (resetado em `PlayingState.enter`). Config em `game_config.json → powerups`.
+
+| Power-up | Asset | Efeito |
+|---|---|---|
+| **Escudo** (`shield`) | `powerup_shield.png` | Anula um impacto do meteoro: na colisão, `consumeShield()` devolve o meteoro ao topo em vez de game over. |
+| **Câmera-lenta** (`slowMo`) | `powerup_slowmo.png` | Por `slowmo_seconds` (6s), aplica `slowmo_factor` (0.5) a meteoro **e** cronômetro via `timeScale` — bullet-time sincronizado. |
+| **Pontos 2×** (`doublePoints`) | `powerup_multiplier.png` | Dobra os pontos dos próximos `double_points_answers` (3) acertos. |
+
+- **Concessão**: a cada acerto, `maybeGrant(rng)` concede um power-up aleatório com probabilidade `spawn_chance` (0.22). Toca `playPowerUp()` + floating text.
+- **Ativação**: o jogador toca no chip do power-up na barra da HUD (`_PowerUpBar`), que chama `activate(type)`. Chips mostram quantidade ou estado ativo (tempo/uso restante).
 
 ## 8. Debounce (anti-duplo-tap)
 
@@ -312,6 +326,15 @@ Ações no overlay:
 
 ---
 
+## 12.5. Progressão Meta (retenção)
+
+Camada persistente entre sessões gerenciada por `IMetaProgressService` (`MetaProgressServiceImpl`), injetada no `GameContext`. Persiste via `MetaStore` — abstração chave-valor com `HiveMetaStore` (box `preferences` do Hive) em produção e in-memory nos testes. **Não usa adapters tipados** (evita migração de schema).
+
+- **XP & Nível**: ao fim de cada partida, `recordGameResult(GameStats)` concede XP = `score/10 + fase×25 + acertos×5` (+bônus de missão). O nível é derivado por `levelFor(xp)`: nível 2 exige 300 XP, cada nível seguinte +150.
+- **Missão diária**: "Acerte 20 perguntas hoje". Acumula acertos por data (reseta no dia seguinte); ao concluir, concede +150 XP uma única vez (`claimed`).
+- **Conquistas**: avaliadas em `recordGameResult` a partir das estatísticas finais — `firstGame`, `streak5`, `score5000`, `reachPhase5`, `sharpshooter` (enum `Achievement`). Persistidas por `key`.
+- **Surfacing**: o resumo (`MetaSummary`) é exibido em `GameOverScreen`/`WinScreen` via `MetaSummaryPanel` (XP ganho, barra de nível, missão, conquistas novas). O `MenuScreen` mostra um selo com nível + progresso da missão. O maior streak da partida é capturado em `PlayingState.exit` → `game.lastMaxStreak`.
+
 ## 13. Configuração
 
 Toda a tunagem do jogo vive em `lib/data/game_config.json`:
@@ -340,9 +363,9 @@ Estruturas Dart correspondentes em `lib/domain/entities/game_config.dart`:
 
 ## 14. Pontos de Atenção
 
-1. **Perguntas em inglês vazias**: `questions_en.json` contém `{"questions": []}`. Trocar o locale para `en` leva a `ErrorState` (loader falha).
-2. **Audio é opcional**: `AudioServiceImpl` envolve cada `FlameAudio.play()` em try/catch. Arquivos `.mp3` ausentes apenas logam warning, sem crash.
-3. **Multiplicador no HUD vs. real**: `HudOverlay._computeMultiplier` usa `maxMultiplier = 2.0` hardcoded, enquanto a pontuação real usa `config.score.maxMultiplier` (3.0). Inconsistência visual com a pontuação aplicada.
+1. **Perguntas**: `questions_pt.json` tem ~150 perguntas; `questions_en.json` ~40. O locale é forçado para `pt` em `core/app.dart`.
+2. **Áudio (SFX + BGM, opcional)**: `AudioServiceImpl` envolve cada chamada do `FlameAudio` em try/catch — assets ausentes apenas logam, sem crash. Toca **música de fundo em loop** (`bgm_menu`/`bgm_gameplay_01`/`bgm_game_over`) trocada por estado (Menu/Playing/GameOver), além dos SFX. O **mute** é persistido na box `preferences` do Hive (`audio_muted`) e exposto por um botão na HUD. Som de streak (`sfx_streak`) toca quando a sequência sobe de nível (≥2); clique (`sfx_button_click`) nos botões do menu.
+3. **Multiplicador no HUD = real**: o HUD recebe o multiplicador **efetivo** (streak × fase) calculado pelo `IScoreService` real em `game_screen.dart` e passado como prop ao `HudOverlay`/`StreakIndicator`. Não há mais fórmula duplicada no overlay.
 4. **`questionPool` embaralhado uma vez** no `enter` do `PlayingState`. Quando o pool esgota, o comportamento depende de `JsonQuizRepository.next()`.
 5. **`netCorrect` é a única métrica de progressão**. Score não influencia level-up.
 6. **`AppLifecycleListener` é fire-and-forget**: retido apenas para evitar GC.

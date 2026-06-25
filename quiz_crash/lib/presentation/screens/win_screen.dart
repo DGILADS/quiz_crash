@@ -9,6 +9,8 @@ import 'package:quiz_crash/domain/entities/quiz_result.dart' show QuizResult;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
+import 'package:quiz_crash/presentation/widgets/meta_summary_panel.dart'
+    show MetaSummaryPanel;
 
 /// Tela de vitória com resumo da partida.
 ///
@@ -118,8 +120,11 @@ class _WinScreenState extends State<WinScreen>
       child: SafeArea(
         child: Column(
           children: [
-            // Máscara escura sobre a seção de estatísticas.
-            Container(
+            // Máscara escura sobre as estatísticas — rolável para acomodar o
+            // painel de progressão sem estourar a tela em telas baixas.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Container(
               color: AppColors.surfaceDeep.withValues(alpha: 0.6),
               width: double.infinity,
               padding: const EdgeInsets.only(
@@ -220,7 +225,19 @@ class _WinScreenState extends State<WinScreen>
                       color: _accuracyColor(accuracy),
                     ),
                   ),
+                  if (widget.game.lastMetaSummary != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl),
+                      child: MetaSummaryPanel(
+                        summary: widget.game.lastMetaSummary!,
+                      ),
+                    ),
+                  ],
                 ],
+              ),
+                ),
               ),
             ),
             // Botões.

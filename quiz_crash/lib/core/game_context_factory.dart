@@ -9,7 +9,12 @@ import 'package:quiz_crash/data/hive/repositories/hive_player_repository.dart';
 import 'package:quiz_crash/data/repositories/hybrid/hybrid_game_repository.dart';
 import 'package:quiz_crash/data/repositories/json_quiz_repository.dart';
 import 'package:quiz_crash/data/services/audio_service_impl.dart';
+import 'package:hive/hive.dart' show Hive;
+
+import 'package:quiz_crash/data/hive/hive_boxes.dart';
 import 'package:quiz_crash/data/services/difficulty_service_impl.dart';
+import 'package:quiz_crash/data/services/meta_progress_service_impl.dart';
+import 'package:quiz_crash/data/services/powerup_service_impl.dart';
 import 'package:quiz_crash/data/services/score_service_impl.dart';
 import 'package:quiz_crash/data/services/timer_service_impl.dart';
 import 'package:quiz_crash/data/supabase/supabase_auth_service.dart';
@@ -50,6 +55,10 @@ class GameContextFactory {
     final scoreService = ScoreServiceImpl();
     final difficultyService = DifficultyServiceImpl();
     final audioService = AudioServiceImpl();
+    final powerupService = PowerUpServiceImpl(config.powerups);
+    final metaProgressService = MetaProgressServiceImpl(
+      HiveMetaStore(Hive.box(HiveBoxes.preferences)),
+    );
 
     // 4) Instancia serviços de persistência e autenticação (Hive + Supabase).
     final hiveGameRepo = HiveGameRepository();
@@ -75,6 +84,8 @@ class GameContextFactory {
       questions,
       gameResultRepository,
       authService,
+      powerupService,
+      metaProgressService,
     );
   }
 }

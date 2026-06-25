@@ -3,6 +3,8 @@ import 'package:quiz_crash/domain/contracts/i_audio_service.dart';
 import 'package:quiz_crash/domain/contracts/i_auth_service.dart';
 import 'package:quiz_crash/domain/contracts/i_difficulty_service.dart';
 import 'package:quiz_crash/domain/contracts/i_game_result_repository.dart';
+import 'package:quiz_crash/domain/contracts/i_meta_progress_service.dart';
+import 'package:quiz_crash/domain/contracts/i_powerup_service.dart';
 import 'package:quiz_crash/domain/contracts/i_quiz_repository.dart';
 import 'package:quiz_crash/domain/contracts/i_score_service.dart';
 import 'package:quiz_crash/domain/contracts/i_timer_service.dart';
@@ -29,6 +31,10 @@ class GameContext {
   final IDifficultyService difficultyService;
   // Serviço de áudio — opcional, embrulhado em try/catch.
   final IAudioService audioService;
+  // Serviço de power-ups — inventário e efeitos ativos da partida.
+  final IPowerUpService powerupService;
+  // Serviço de progressão meta — XP/nível, missão diária e conquistas.
+  final IMetaProgressService metaProgressService;
   // Configuração do jogo carregada de game_config.json.
   final GameConfig config;
   // Locale usado para selecionar o arquivo de perguntas (pt/en).
@@ -55,5 +61,7 @@ class GameContext {
     this.questions,
     this.gameResultRepository,
     this.authService,
+    this.powerupService,
+    this.metaProgressService,
   );
 }

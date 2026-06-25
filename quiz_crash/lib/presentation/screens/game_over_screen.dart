@@ -10,6 +10,8 @@ import 'package:quiz_crash/domain/entities/quiz_result.dart' show QuizResult;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
 import 'package:quiz_crash/presentation/game/quiz_crash_game.dart'
     show QuizCrashGame;
+import 'package:quiz_crash/presentation/widgets/meta_summary_panel.dart'
+    show MetaSummaryPanel;
 
 /// Tela de fim de jogo com resumo da partida e revisão de erros.
 ///
@@ -249,6 +251,15 @@ class _GameOverScreenState extends State<GameOverScreen>
                     ],
                   ),
                 ),
+                // Painel de progressão meta: XP, nível, missão e conquistas.
+                if (widget.game.lastMetaSummary != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+                    child: MetaSummaryPanel(
+                      summary: widget.game.lastMetaSummary!,
+                    ),
+                  ),
                 // Cabeçalho da seção de revisão — só aparece se houve erros.
                 if (player.history.any((r) => !r.isCorrect))
                   const Padding(

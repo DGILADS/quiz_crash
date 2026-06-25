@@ -4,6 +4,8 @@ import 'package:flame/extensions.dart' show Vector2;
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 
 import 'package:quiz_crash/core/motion_constants.dart' show MotionConstants;
+import 'package:quiz_crash/domain/contracts/i_meta_progress_service.dart'
+    show GameStats;
 import 'package:quiz_crash/domain/entities/game_result.dart' show GameResult;
 import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
@@ -82,12 +84,26 @@ class GameOverState implements IGameState {
       );
     }
 
-    // Áudio: explosão seguida de som de game-over.
+    // Áudio: explosão seguida de som de game-over, e troca para a trilha
+    // de game-over (em loop) sob o overlay de resumo.
     game.context?.audioService.playExplosion();
     game.context?.audioService.playGameOver();
+    game.context?.audioService.playGameOverMusic();
 
     // Persiste o resultado da partida (fire-and-forget — não bloqueia a tela).
     _saveGameResult(game);
+
+    // Registra a progressão meta (XP, nível, missão diária, conquistas) e
+    // guarda o resumo para a tela de Game Over exibir.
+    game.lastMetaSummary = game.context?.metaProgressService.recordGameResult(
+      GameStats(
+        score: finalPlayer.score,
+        phaseReached: finalPlayer.phase + 1,
+        correctAnswers: finalPlayer.correctAnswers,
+        wrongAnswers: finalPlayer.wrongAnswers,
+        maxStreak: game.lastMaxStreak,
+      ),
+    );
 
     // Personagem animado emerge detrás da Terra (renderizado atrás do
     // overlay de Game Over, que é semi-transparente).

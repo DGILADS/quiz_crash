@@ -57,6 +57,61 @@ class _MenuScreenState extends State<MenuScreen>
     super.dispose();
   }
 
+  /// Toca o som de clique e executa a ação do botão.
+  void _click(VoidCallback action) {
+    widget.game.context?.audioService.playButtonClick();
+    action();
+  }
+
+  /// Selo compacto de progressão na home: nível atual + missão diária.
+  /// Gancho de retenção visível antes mesmo de jogar. Oculto se o contexto
+  /// ainda não foi carregado (não deveria ocorrer no MenuState).
+  Widget _buildMetaBadge() {
+    final meta = widget.game.context?.metaProgressService;
+    if (meta == null) return const SizedBox.shrink();
+
+    final level = meta.currentLevel();
+    final mission = meta.currentMission();
+    final missionText = mission.isComplete
+        ? 'Missão diária concluída ✓'
+        : 'Missão: ${mission.progress}/${mission.target} acertos hoje';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.gold.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+          ),
+          child: Text(
+            'NÍVEL ${level.level}  ·  ${level.totalXp} XP',
+            style: const TextStyle(
+              fontFamily: 'Orbitron',
+              color: AppColors.gold,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          missionText,
+          style: TextStyle(
+            color: mission.isComplete
+                ? AppColors.correct
+                : AppColors.textMuted,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
+  }
+
   /// Constrói o layout do menu: fundo semi-transparente, título gradiente
   /// animado, subtítulo, botões com hover responsivo e versão no rodapé.
   @override
@@ -108,35 +163,38 @@ class _MenuScreenState extends State<MenuScreen>
             ),
             textAlign: TextAlign.center,
           ),
+          const SizedBox(height: AppSpacing.md),
+          _buildMetaBadge(),
           const Spacer(flex: 1),
           // Botão "JOGAR" — inicia a partida.
           _AnimatedMenuButton(
             label: 'JOGAR',
-            onPressed: () => widget.game.eventBus.emit(GameEvent.start),
+            onPressed: () =>
+                _click(() => widget.game.eventBus.emit(GameEvent.start)),
             style: AppButtonStyles.large,
           ),
           const SizedBox(height: AppSpacing.md),
           // Botão "COMO JOGAR" — abre o overlay de instruções.
           _AnimatedMenuButton(
             label: 'COMO JOGAR',
-            onPressed: () => widget.game
-                .showOverlay(QuizCrashGame.overlayInstructions),
+            onPressed: () => _click(() => widget.game
+                .showOverlay(QuizCrashGame.overlayInstructions)),
             style: AppButtonStyles.secondary,
           ),
           const SizedBox(height: AppSpacing.sm),
           // Botão "PERFIL" — abre o overlay de perfil.
           _AnimatedMenuButton(
             label: 'PERFIL',
-            onPressed: () => widget.game
-                .showOverlay(QuizCrashGame.overlayProfile),
+            onPressed: () => _click(() => widget.game
+                .showOverlay(QuizCrashGame.overlayProfile)),
             style: AppButtonStyles.secondary,
           ),
           const SizedBox(height: AppSpacing.sm),
           // Botão "ESTUDOS" — abre o overlay com perguntas e respostas.
           _AnimatedMenuButton(
             label: 'ESTUDOS',
-            onPressed: () => widget.game
-                .showOverlay(QuizCrashGame.overlayStudy),
+            onPressed: () => _click(() => widget.game
+                .showOverlay(QuizCrashGame.overlayStudy)),
             style: AppButtonStyles.secondary,
           ),
           const Spacer(flex: 1),

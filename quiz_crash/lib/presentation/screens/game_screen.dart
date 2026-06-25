@@ -22,6 +22,8 @@ import 'package:quiz_crash/presentation/overlays/question_overlay.dart'
     show QuestionOverlay;
 import 'package:quiz_crash/presentation/overlays/resume_countdown_overlay.dart'
     show ResumeCountdownOverlay;
+import 'package:quiz_crash/presentation/overlays/screen_flash_overlay.dart'
+    show ScreenFlashOverlay;
 import 'package:quiz_crash/presentation/overlays/error_overlay.dart'
     show ErrorOverlay;
 import 'package:quiz_crash/presentation/screens/game_over_screen.dart'
@@ -62,14 +64,41 @@ class GameScreen extends StatelessWidget {
       // O Flame ativa/desativa overlays conforme o estado do jogo muda.
       overlayBuilderMap: <String, Widget Function(BuildContext, QuizCrashGame)>{
         // HUD: barra superior com score, timer e streak (visível durante PlayingState).
-        QuizCrashGame.overlayHud: (ctx, g) => Material(
-              type: MaterialType.transparency,
-              child: HudOverlay(
-                player: g.currentPlayer,
-                phaseErrors: g.currentPhaseErrors,
-                onPause: () => game.inputHandler.onTapPause(),
-              ),
+        QuizCrashGame.overlayHud: (ctx, g) {
+          final player = g.currentPlayer;
+          // Multiplicador efetivo = streak × fase, calculado pelos serviços
+          // reais para que o HUD reflita exatamente a pontuação aplicada.
+          final gctx = g.context;
+          double multiplier = 1.0;
+          if (gctx != null) {
+            final streakMult = gctx.scoreService.calculateMultiplier(
+              player.streak,
+              gctx.config.score.maxStreak,
+              gctx.config.score.maxMultiplier,
+            );
+            final phaseIndex =
+                player.phase.clamp(0, gctx.config.phases.length - 1);
+            multiplier =
+                streakMult * gctx.config.phases[phaseIndex].scoreMultiplier;
+          }
+          return Material(
+            type: MaterialType.transparency,
+            child: HudOverlay(
+              player: player,
+              phaseErrors: g.currentPhaseErrors,
+              multiplier: multiplier,
+              onPause: () => game.inputHandler.onTapPause(),
+              isMuted: gctx?.audioService.isMuted ?? false,
+              onToggleMute: () => gctx?.audioService.toggleMuted(),
+              powerups: gctx?.powerupService,
+              onActivatePowerup: (type) {
+                if (gctx?.powerupService.activate(type) ?? false) {
+                  gctx?.audioService.playPowerUp();
+                }
+              },
             ),
+          );
+        },
         // Pergunta: painel com enunciado e alternativas (visível durante PlayingState).
         QuizCrashGame.overlayQuestion: (ctx, g) {
           final question = g.currentQuestion;
@@ -117,6 +146,8 @@ class GameScreen extends StatelessWidget {
         // Floating text: feedback rápido (ex: "−5s" em resposta errada).
         // Lê texto/cor/Y do estado pendente de QuizCrashGame.
         'floatingText': (ctx, g) => FloatingTextOverlay(game: g),
+        // Screen flash: clarão verde/vermelho de impacto em acerto/erro.
+        QuizCrashGame.overlayScreenFlash: (ctx, g) => ScreenFlashOverlay(game: g),
         // Login/Auth: tela de autenticação (sign in, sign up, recovery).
         // Envolto em Material porque o overlay do Flame cria um lookup
         // boundary separado — TextFormField (TextField) exige um Material

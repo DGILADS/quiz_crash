@@ -22,6 +22,9 @@ class MenuState implements IGameState {
     game.hideOverlay(QuizCrashGame.overlayProfile);
     game.hideOverlay(QuizCrashGame.overlayLogin);
     game.showOverlay(QuizCrashGame.overlayMenu);
+
+    // Trilha do menu — em loop, troca automaticamente ao iniciar a partida.
+    game.context?.audioService.playMenuMusic();
   }
 
   @override

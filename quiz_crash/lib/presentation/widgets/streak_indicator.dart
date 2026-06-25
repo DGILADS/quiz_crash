@@ -122,10 +122,17 @@ class _StreakIndicatorState extends State<StreakIndicator>
             shadows: _streakShadows(widget.streak),
           ),
         ),
+        const SizedBox(width: AppSpacing.sm),
+        // Medidor de combo: 5 segmentos que acendem conforme o streak,
+        // na cor do tier ativo. Reforça o objetivo de "encher o combo".
+        _ComboMeter(
+          streak: widget.streak,
+          color: _streakColor(widget.streak),
+        ),
         if (widget.multiplier > 1) ...[
           const SizedBox(width: AppSpacing.sm),
           Text(
-            '${widget.multiplier}x',
+            '${widget.multiplier.toStringAsFixed(1)}x',
             style: const TextStyle(
               fontFamily: 'Orbitron',
               color: AppColors.gold,
@@ -146,6 +153,43 @@ class _StreakIndicatorState extends State<StreakIndicator>
         );
       },
       child: content,
+    );
+  }
+}
+
+/// Medidor de combo: 5 segmentos horizontais que acendem conforme o streak
+/// (0–5) na cor do tier ativo. Segmentos apagados ficam discretos.
+class _ComboMeter extends StatelessWidget {
+  static const int _segments = 5;
+
+  final int streak;
+  final Color color;
+
+  const _ComboMeter({required this.streak, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final lit = streak.clamp(0, _segments);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(_segments, (i) {
+        final on = i < lit;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1.5),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: on ? color : color.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(2),
+              boxShadow: on
+                  ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 4)]
+                  : null,
+            ),
+          ),
+        );
+      }),
     );
   }
 }

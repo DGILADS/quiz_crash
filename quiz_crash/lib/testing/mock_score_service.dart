@@ -43,11 +43,14 @@ class MockScoreService implements IScoreService {
       Player player, QuizResult result, double remainingRatio, GameConfig config) {
     final multiplier = calculateMultiplier(
         player.streak, config.score.maxStreak, config.score.maxMultiplier);
+    // Inclui o multiplicador da fase atual — paridade com ScoreServiceImpl.
+    final phaseIndex = player.phase.clamp(0, config.phases.length - 1);
+    final phaseMultiplier = config.phases[phaseIndex].scoreMultiplier;
     final points = calculatePoints(
       config.score.basePoints,
       remainingRatio,
       player.streak,
-      multiplier,
+      multiplier * phaseMultiplier,
       config.score.maxTimeBonus,
     );
     return player.addCorrect(result).copyWith(score: player.score + points);

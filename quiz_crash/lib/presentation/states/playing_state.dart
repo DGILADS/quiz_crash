@@ -12,6 +12,8 @@ import 'package:quiz_crash/domain/entities/player.dart' show Player;
 import 'package:quiz_crash/domain/entities/question.dart' show Question;
 import 'package:quiz_crash/domain/entities/quiz_result.dart' show QuizResult;
 import 'package:quiz_crash/domain/enums/game_event.dart' show GameEvent;
+import 'package:quiz_crash/domain/enums/power_up_type.dart'
+    show PowerUpTypeInfo;
 import 'package:quiz_crash/presentation/game/components/meteor_component.dart'
     show MeteorComponent;
 import 'package:quiz_crash/presentation/game/components/particle_component.dart'
@@ -61,6 +63,12 @@ class PlayingState implements IGameState {
 
   MeteorComponent? _meteorComponent;
   ParticleComponent? _particleComponent;
+
+  /// Gerador aleatório para a concessão de power-ups a cada acerto.
+  final Random _rng = Random();
+
+  /// Maior streak atingido na partida — capturado pela progressão meta.
+  int _maxStreak = 0;
 
   /// Timestamp (ms) de quando a pergunta atual foi exibida.
   /// Usado para calcular o tempo de resposta no [QuizResult].
@@ -118,6 +126,9 @@ class PlayingState implements IGameState {
     questionPool = ctx.quizRepository.shufflePool(ctx.questions);
     usedQuestionIds = [];
 
+    // Limpa inventário e efeitos de power-up da partida anterior.
+    ctx.powerupService.reset();
+
     // Registra o timestamp de início da partida.
     game.gameStartMs = DateTime.now().millisecondsSinceEpoch.toDouble();
 
@@ -129,6 +140,9 @@ class PlayingState implements IGameState {
     // Adiciona o sistema de partículas (persiste durante toda a partida).
     _particleComponent = ParticleComponent();
     game.add(_particleComponent!);
+
+    // Troca para a trilha de gameplay (em loop).
+    ctx.audioService.playGameplayMusic();
 
     // Exibe os overlays de HUD e pergunta.
     game.showOverlay(QuizCrashGame.overlayHud);
@@ -159,6 +173,8 @@ class PlayingState implements IGameState {
       }
       game.lastMeteorPosition = _meteorComponent!.position;
     }
+    // Captura o maior streak para a progressão meta (conquistas de combo).
+    game.lastMaxStreak = _maxStreak;
     _removeMeteor(game);
     if (_particleComponent != null && _particleComponent!.isMounted) {
       _particleComponent!.removeFromParent();
@@ -184,7 +200,13 @@ class PlayingState implements IGameState {
     // Limita dt a 1/30s (~33ms) para evitar spikes de física quando o
     // jogo volta de background ou sofre lag extremo.
     final cappedDt = dt.clamp(0.0, 1.0 / 30.0);
-    game.context!.timerService.tick(cappedDt);
+
+    // Power-ups: avança os temporizadores de efeito com dt real, depois
+    // aplica o fator de tempo (câmera-lenta) ao cronômetro. O meteoro lê o
+    // mesmo fator em seu update, mantendo trajetória e timer sincronizados.
+    final powerup = game.context!.powerupService;
+    powerup.tick(cappedDt);
+    game.context!.timerService.tick(cappedDt * powerup.timeScale);
 
     // Som de tick a cada 1s quando o timer está abaixo de 5s (zona de warning).
     // _lastTickTime = -5 garante que o primeiro tick toca imediatamente ao
@@ -280,9 +302,42 @@ class PlayingState implements IGameState {
     final remainingRatio =
         limit > 0 ? (ctx.timerService.remaining / limit).clamp(0.0, 1.0) : 0.0;
 
+    // Streak e score antes de aplicar o acerto — usados para detectar subida
+    // de nível e para aplicar o multiplicador de "Pontos 2×".
+    final previousStreak = player.streak;
+    final scoreBefore = player.score;
+
     // Aplica pontuação com bônus de tempo e streak.
     player =
         ctx.scoreService.applyCorrect(player, result, remainingRatio, ctx.config);
+
+    // Power-up "Pontos 2×": se ativo, soma novamente o ganho deste acerto,
+    // depois consome um acerto da janela.
+    final pointsMult = ctx.powerupService.pointsMultiplier;
+    if (pointsMult > 1) {
+      final gained = player.score - scoreBefore;
+      player = player.copyWith(score: player.score + gained * (pointsMult - 1));
+    }
+    ctx.powerupService.onCorrectAnswer();
+
+    // Chance de conceder um power-up aleatório ao inventário (feedback
+    // diferido por ser chamado de update()).
+    final granted = ctx.powerupService.maybeGrant(_rng);
+    if (granted != null) {
+      ctx.audioService.playPowerUp();
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        game.showFloatingText('+${granted.label}', AppColors.accent, fromY: 0.3);
+      });
+    }
+
+    // Som de reforço quando a sequência de acertos sobe de nível (≥2).
+    // Reforça a sensação de "esquentando" sem poluir cada acerto isolado.
+    if (player.streak > previousStreak && player.streak >= 2) {
+      ctx.audioService.playStreakUp();
+    }
+
+    // Rastreia o maior streak da partida para conquistas de combo.
+    if (player.streak > _maxStreak) _maxStreak = player.streak;
 
     // Quantidade de partículas escala com o streak atual (após este acerto).
     // streak 0 → 8 partículas, streak 5 → 18. Reforça visualmente a
@@ -295,6 +350,12 @@ class PlayingState implements IGameState {
 
     // Som de acerto.
     ctx.audioService.playCorrect();
+
+    // Flash verde de impacto — diferido (chamado de update(), fora do ciclo
+    // de build seguro). Reforça a recompensa do acerto.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      game.flashScreen(AppColors.correct);
+    });
 
     // Camera shake curto — acerto dá um "tap" visual de recompensa.
     game.shakeCamera(
@@ -373,6 +434,8 @@ class PlayingState implements IGameState {
     final penaltyText = '−${ctx.config.penalty.wrongAnswerTimeLoss.toInt()}s';
     SchedulerBinding.instance.addPostFrameCallback((_) {
       game.showFloatingText(penaltyText, AppColors.wrong);
+      // Flash vermelho de impacto — reforça a penalidade do erro.
+      game.flashScreen(AppColors.wrong);
     });
 
     // Penalidade de tempo: reduz o timer em X segundos (configurável).

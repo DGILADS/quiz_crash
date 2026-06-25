@@ -92,11 +92,12 @@ void main() {
 
   testWidgets('HudOverlay shows multiplier when streak is high',
       (WidgetTester tester) async {
-    // streak=5 → multiplier = 1 + (5/5)*(3-1) = 3.0
+    // O multiplicador efetivo (streak × fase) é calculado pelos serviços
+    // reais e passado como prop. Aqui simulamos streak 5 na fase 1 → 3.0×.
     final player = const Player(score: 100, streak: 5);
 
     await tester.pumpWidget(_wrap(
-      HudOverlay(player: player),
+      HudOverlay(player: player, multiplier: 3.0),
     ));
 
     expect(find.textContaining('3.0x'), findsOneWidget);

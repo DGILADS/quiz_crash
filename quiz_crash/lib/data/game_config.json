@@ -69,5 +69,11 @@
   "debounce": {
     "answer_tap_ms": 300,
     "pause_button_ms": 500
+  },
+  "powerups": {
+    "spawn_chance": 0.22,
+    "slowmo_seconds": 6,
+    "slowmo_factor": 0.5,
+    "double_points_answers": 3
   }
 }

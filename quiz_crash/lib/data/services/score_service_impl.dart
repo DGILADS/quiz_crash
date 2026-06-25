@@ -68,16 +68,24 @@ class ScoreServiceImpl implements IScoreService {
   @override
   Player applyCorrect(
       Player player, QuizResult result, double remainingRatio, GameConfig config) {
-    final multiplier = calculateMultiplier(
+    final streakMultiplier = calculateMultiplier(
       player.streak,
       config.score.maxStreak,
       config.score.maxMultiplier,
     );
+
+    // Multiplicador da fase atual (cresce de 1.0 na fase 1 até 3.0 na fase 5).
+    // Antes era ignorado no score: fases avançadas pontuavam quase igual à
+    // fase 1. Agora é combinado com o multiplicador de streak para que o
+    // progresso de fase tenha payoff real na pontuação.
+    final phaseIndex = player.phase.clamp(0, config.phases.length - 1);
+    final phaseMultiplier = config.phases[phaseIndex].scoreMultiplier;
+
     final points = calculatePoints(
       config.score.basePoints,
       remainingRatio,
       player.streak,
-      multiplier,
+      streakMultiplier * phaseMultiplier,
       config.score.maxTimeBonus,
     );
     return player.addCorrect(result).copyWith(score: player.score + points);

@@ -25,6 +25,8 @@ class PausedState implements IGameState {
   void enter(QuizCrashGame game) {
     // Congela o contador regressivo da fase atual.
     game.context?.timerService.pause();
+    // Silencia a trilha de gameplay enquanto pausado.
+    game.context?.audioService.pauseMusic();
     game.showOverlay(QuizCrashGame.overlayPause);
   }
 
@@ -36,6 +38,11 @@ class PausedState implements IGameState {
     game.showOverlay(QuizCrashGame.overlayResumeCountdown);
     // Retoma o contador, mesmo se o destino for GameOver ou Menu.
     game.context?.timerService.resume();
+    // Retoma a trilha de gameplay. Necessário porque o resume restaura o
+    // PlayingState salvo SEM chamar enter() de novo (que reiniciaria a
+    // música). Se o destino for Menu/GameOver, o enter desses estados
+    // troca a faixa logo em seguida.
+    game.context?.audioService.resumeMusic();
     game.hideOverlay(QuizCrashGame.overlayPause);
   }
 
